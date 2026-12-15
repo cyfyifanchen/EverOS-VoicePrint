@@ -1,0 +1,31 @@
+# Local credentials, voiceprints, transcripts and audio
+.env
+.env.*
+!.env.example
+data/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.pem
+*.key
+
+# Generated dependencies and model weights
+.venv*/
+3D-Speaker/
+.cache/
+*.bin
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# Runtime and editor files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.DS_Store
+Thumbs.db
+*.log

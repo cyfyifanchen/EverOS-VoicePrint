@@ -1,0 +1,272 @@
+"""Offline route and storage tests. Run with python -m unittest discover -s tests -v."""
+
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import numpy as np
+import requests
+import soundfile as sf
+from fastapi import HTTPException, UploadFile
+
+
+def response(body, status=200):
+    return Mock(spec=requests.Response, status_code=status, json=Mock(return_value=body))
+
+
+def ack(status="accumulated", count=1, code=200):
+    return response({"data": {"message_count": count, "status": status}}, code)
+
+
+def wav(seconds=4, rate=16000, silence=False):
+    samples = np.arange(int(seconds * rate))
+    tone = np.sin(samples * (440 * 2 * np.pi / rate)) * (0 if silence else 0.25)
+    stream = io.BytesIO()
+    sf.write(stream, tone, rate, format="WAV")
+    stream.seek(0)
+    return UploadFile(file=stream, filename="synthetic.wav")
+
+
+def guest(uid, embedding=(1, 0)):
+    return {"id": uid, "name": uid, "guest": True, "emb": list(embedding),
+            "n": 1, "vp_id": "vp_" + uid}
+
+
+class VoiceprintTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # app.py resolves .env and data/ from its source path at import time.
+        # Import an isolated copy so even reset() cannot touch a real registry.
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        package = root / "_voiceprint_test_server"
+        package.mkdir()
+        for src in (Path(__file__).resolve().parents[1] / "server").glob("*.py"):
+            shutil.copyfile(src, package / src.name)
+        with patch.object(sys, "path", [str(root), *sys.path]), patch.dict(os.environ, clear=True):
+            from _voiceprint_test_server import app
+
+        for name in list(sys.modules):
+            if name == package.name or name.startswith(package.name + "."):
+                cls.addClassCleanup(sys.modules.pop, name, None)
+        if app.ROOT != root or app.REG_FILE.parent != root / "data":
+            raise RuntimeError("Refusing to run against a non-test registry")
+        cls.addClassCleanup(app.ASR_POOL.shutdown)
+        cls.addClassCleanup(app.IO_POOL.shutdown)
+        cls.app = app
+
+    def setUp(self):
+        app = self.app
+        post = patch.object(requests.Session, "post", side_effect=AssertionError("Unexpected POST"))
+        self.http = post.start()
+        self.addCleanup(post.stop)
+        app.everos = app.EverOS("https://test.invalid", "", "/api/v2", "app", "project")
+        app.CFG.update(room_id="room", session_mode="per_user", asr_on=True, keep_last_audio=False)
+        self.voice, self.asr = Mock(), Mock()
+        self.voice.embed.return_value = np.array([1, 0], dtype=np.float32)
+        self.asr.transcribe.return_value = "test"
+        app.MODELS.update(vp=self.voice, asr=self.asr, loading=False)
+        app.reset()
+
+    def tearDown(self):
+        self.assertFalse(self.app.BINDING)
+        self.assertFalse(self.app.IN_FLIGHT)
+
+    def assert_http(self, code, func, *args):
+        with self.assertRaises(HTTPException) as error:
+            func(*args)
+        self.assertEqual(error.exception.status_code, code)
+
+    def seed_guest(self, written=True):
+        app = self.app
+        app.STATE["speakers"]["guest"] = guest("guest")
+        app.session_for("guest")
+        for i, text in enumerate(["first", "second"]):
+            app.STATE["log"].append({"speaker_id": "guest", "ts": 1800000000000 + i,
+                                     "text": text, "mode": "remember", "written": written})
+        app.save_registry()
+
+    def bind(self, uid="owner"):
+        return self.app.bind(self.app.BindIn(guest_id="guest", user_id=uid, name="Owner"))
+
+    def test_same_question_uses_each_speakers_id(self):
+        app = self.app
+        people = [("001", [1, 0], "I like coffee."), ("002", [0, 1], "I like tea.")]
+        self.http.side_effect = [ack(), ack(), response({"data": {}}), response({"data": {}})]
+        for uid, vector, words in people:
+            self.voice.embed.return_value = np.array(vector, dtype=np.float32)
+            app.enroll(wav(), uid, uid)
+            self.asr.transcribe.return_value = words
+            result = app.utterance(wav(), "remember")
+            self.assertEqual(result["match"]["speaker_id"], uid)
+            payload = self.http.call_args.kwargs["json"]
+            self.assertEqual(payload["session_id"], "room__" + uid)
+            message, = payload["messages"]
+            self.assertEqual((message["sender_id"], message["content"]), (uid, words))
+        self.asr.transcribe.return_value = "What do I like?"
+        for uid, vector, _ in people:
+            self.voice.embed.return_value = np.array(vector, dtype=np.float32)
+            app.utterance(wav(), "ask")
+            self.assertTrue(self.http.call_args.args[0].endswith("/memory/search"))
+            payload = self.http.call_args.kwargs["json"]
+            self.assertEqual((payload["user_id"], payload["query"]), (uid, "What do I like?"))
+
+    def test_add_requires_explicit_acknowledgement(self):
+        cases = [
+            (ack(), True), (ack("extracted"), True), (ack("queued", code=202), False),
+            (ack(count=0), False), (ack(code=503), False), (response({"error": "failed"}), False),
+            (response({"status": 17, "data": {"message_count": 1, "status": "accumulated"}}), False),
+            (requests.Timeout(), False),
+        ]
+        for result, expected in cases:
+            with self.subTest(result=result):
+                self.http.side_effect = [result]
+                record = self.app.everos.add("s", "u", "U", "text", 1800000000000)
+                self.assertEqual(record["ok"], expected)
+                self.assertFalse(record["request"]["async_mode"])
+
+    def test_guest_claim_resumes_after_restart(self):
+        app = self.app
+        self.seed_guest()
+        app.STATE["sessions"].append("yesterday__guest")
+        self.http.side_effect = [ack(), requests.Timeout(), ack(), response({"data": {}})]
+        result = self.bind()
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["moved"], 1)
+        self.assertEqual(self.http.call_count, 2)
+        app.STATE.clear()
+        app.load_registry()
+        self.assertEqual(app.STATE["speakers"]["guest"]["pending_id"], "owner")
+        self.assert_http(409, self.bind, "other")
+        self.assertTrue(all(row["speaker_id"] == "guest" for row in app.STATE["log"]))
+        result = self.bind()
+        self.assertTrue(result["complete"])
+        self.assertTrue(result["cleanup"]["ok"])
+        posts = self.http.call_args_list
+        self.assertTrue(posts[-1].args[0].endswith("/memory/delete"))
+        self.assertEqual(posts[-1].kwargs["json"]["user_id"], "guest")
+        self.assertEqual([call.kwargs["json"]["messages"][0]["content"] for call in posts[:-1]],
+                         ["first", "second", "second"])
+        app.load_registry()
+        self.assertEqual(list(app.STATE["speakers"]), ["owner"])
+        self.assertTrue(all(row["speaker_id"] == "owner" and row["written"] for row in app.STATE["log"]))
+        self.assertEqual(app.STATE["sessions"], ["room__owner"])
+        self.assert_http(404, self.bind)
+
+    def test_offline_claim_preserves_unsent_status_and_blocks_remote_migration(self):
+        self.seed_guest(written=False)
+        self.app.everos.enabled = False
+        result = self.bind()
+        self.assertTrue(result["complete"] and result["local_only"])
+        self.assertTrue(all(not row["written"] for row in self.app.STATE["log"]))
+        self.app.reset()
+        self.seed_guest()
+        self.assert_http(409, self.bind)
+        self.assertIn("guest", self.app.STATE["speakers"])
+        self.http.assert_not_called()
+
+    def test_ambiguous_voices_neither_write_nor_query(self):
+        app = self.app
+        self.seed_guest()
+        app.STATE["speakers"]["similar"] = guest("similar", (.96, .28))
+        before = deepcopy(app.STATE)
+        for vector in ([1, 0], [.36, -.933]):
+            self.voice.embed.return_value = np.array(vector)
+            for mode in ("remember", "ask"):
+                self.assertEqual(app.utterance(wav(), mode)["status"], "unsure")
+            self.assertIsNone(app.identify(wav())["speaker_id"])
+        self.voice.embed.return_value = np.array([0, -1])
+        self.assertEqual(app.utterance(wav(), "ask")["status"], "unsure")
+        self.assertEqual(app.STATE, before)
+        self.http.assert_not_called()
+
+    def test_silence_and_short_audio_skip_inference(self):
+        app = self.app
+        self.assert_http(400, app.enroll, wav(silence=True), "owner", "Owner")
+        self.assertIsNone(app.identify(wav(silence=True))["speaker_id"])
+        self.assertEqual(app.utterance(wav(silence=True), "remember")["status"], "no_speech")
+        self.assertEqual(app.utterance(wav(seconds=.6), "remember")["status"], "too_short")
+        self.voice.embed.assert_not_called()
+        self.asr.transcribe.assert_not_called()
+        self.http.assert_not_called()
+
+    def test_resampling_preserves_duration(self):
+        for rate in (44100, 48000):
+            self.assertEqual(self.app.read_wav(wav(rate=rate)).shape, (64000,))
+
+    def test_failed_transcription_does_not_create_a_guest(self):
+        self.asr.transcribe.side_effect = ValueError("ASR unavailable")
+        self.assertEqual(self.app.utterance(wav(), "remember")["status"], "no_text")
+        self.assertFalse(self.app.STATE["speakers"])
+        self.assertFalse(self.app.STATE["log"])
+        self.http.assert_not_called()
+
+    def test_discard_results_owned_by_another_speaker(self):
+        self.seed_guest()
+        ids = ["guest", "foreign"]
+        data = {
+            "episodes": [{"user_id": uid, "summary": uid} for uid in ids],
+            "profiles": [{"user_id": uid, "profile_data": uid} for uid in ids],
+        }
+        data["episodes"].append({"sender_ids": ["foreign"], "summary": "foreign"})
+        self.http.side_effect = lambda *args, **kwargs: response({"data": data})
+        result = self.app.utterance(wav(), "ask")
+        self.assertEqual(result["hits"]["profiles"], ["guest"])
+        self.assertEqual(result["hits"]["episodes"][0]["summary"], "guest")
+        self.assertNotIn("foreign", json.dumps(result))
+        self.assertNotIn("foreign", json.dumps(self.app.memories("guest")))
+
+    def test_pending_requests_block_conflicting_writes_but_allow_reads(self):
+        app = self.app
+        for sending in ("utterance", "bind"):
+            app.reset()
+            self.seed_guest()
+            started, finish = threading.Event(), threading.Event()
+
+            def block(url, **kwargs):
+                started.set()
+                self.assertTrue(finish.wait(10))
+                return ack() if url.endswith("/add") else response({"data": {}})
+
+            self.http.side_effect = block
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                task = pool.submit(self.bind) if sending == "bind" else pool.submit(app.utterance, wav(), "remember")
+                try:
+                    self.assertTrue(started.wait(3))
+                    self.assert_http(409, self.bind)
+                    self.assert_http(409, app.reset)
+                    self.assert_http(409, app.delete_speaker, app.DeleteIn(user_id="guest"))
+                    self.assert_http(409, app.enroll, wav(), "guest", "Guest")
+                    self.assertIn("speakers", pool.submit(app.get_state).result(timeout=2))
+                    pool.submit(app.identify, wav()).result(timeout=2)
+                    if sending == "bind":
+                        self.assert_http(409, app.delete_speaker, app.DeleteIn(user_id="owner"))
+                        self.assertEqual(app.utterance(wav(), "remember")["status"], "unsure")
+                finally:
+                    finish.set()
+                task.result(timeout=3)
+
+    def test_failed_save_restores_registry(self):
+        self.seed_guest()
+        before = self.app.REG_FILE.read_bytes()
+        with patch.object(os, "replace", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                self.app.reset()
+        self.assertEqual(self.app.REG_FILE.read_bytes(), before)
+        self.assertEqual(self.app.STATE, json.loads(before))
+
+    def test_guest_cannot_claim_its_own_id(self):
+        self.seed_guest()
+        self.assert_http(400, self.bind, "guest")
+        self.assertIn("guest", self.app.STATE["speakers"])
+        self.http.assert_not_called()

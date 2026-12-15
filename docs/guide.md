@@ -1,0 +1,111 @@
+[EverOS VoicePrint](../README.md) &nbsp; / &nbsp; **Run and develop** &nbsp;·&nbsp; [简体中文](guide.zh-CN.md)
+
+# Run and develop
+
+[Setup](#setup) · [Configuration](#configuration) · [Guest profiles](#guest-profiles) · [Local API](#local-api) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Sources](#upstream-sources)
+
+## Setup
+
+Follow the [quick start](../README.md#quick-start) from the repository root. The default build uses CPU inference. Python 3.11 on Apple silicon is the reference setup. Linux and Windows launchers select the PyTorch CPU wheel index. Other platforms need compatible wheels for both PyTorch and TorchAudio.
+
+1. Install Git, Python with `venv` and pip, and a current Chrome or Edge browser. Some Linux distributions package `python3-venv` and `libsndfile1` separately.
+2. Run `./run.sh` or `.\run.bat`. The scripts create a project-local virtual environment and run [bootstrap.py](../bootstrap.py). Dependencies install again when the requirements change. The script creates `.env` from [the template](../.env.example) only when missing.
+3. The first run fetches the pinned 3D-Speaker source from GitHub. If you already have a compatible checkout, copy `.env.example` to `.env` before starting and set `SPEAKER_REPO` to that directory. An existing checkout is left untouched.
+4. The local service starts at [127.0.0.1:8765](http://127.0.0.1:8765). The browser can open while models are loading. ModelScope checks the local cache before downloading missing weights. Allow several GB of free space for dependencies and models.
+5. After editing `.env`, stop the process with `Ctrl+C`, start it again and reload your tab. On macOS, [重启服务.command](../重启服务.command) is an optional restart shortcut for this checkout.
+
+## Configuration
+
+Settings come from the environment and `.env`. Existing shell variables take precedence. Keep the default cloud URL with an empty key for local-only operation.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `EVEROS_BASE_URL` | `https://api.evermind.ai` | Destination for text and memory operations |
+| `EVEROS_API_KEY` | Empty | Enables [EverOS Cloud](https://everos.evermind.ai) when provided |
+| `EVEROS_API_PREFIX` | `/api/v2` | Prepended to each memory route |
+| `EVEROS_APP_ID` / `EVEROS_PROJECT_ID` | `voiceprint_poc` / `default` | App and project sent with each request |
+| `SESSION_MODE` | `per_user` | Session ID is `<room>__<user_id>`. Experimental `shared` uses the room alone |
+| `ROOM_ID` | `room_YYYYMMDD` | Set at server startup. Choose a unique name to separate demo runs |
+| `MATCH_THRESHOLD` | `0.45` | Minimum cosine similarity. The UI slider changes the running server until restart |
+| `NEW_SPEAKER_BELOW` | `0.30` | Below this score a new voice can become a guest in remember mode |
+| `NEW_SPEAKER_MIN_SECONDS` | `2.0` | Minimum trimmed duration for a new guest |
+| `MIN_SECONDS` | `1.0` | Minimum trimmed duration to process a turn |
+| `ASR` / `ASR_MODEL` | `on` / `paraformer-zh` | Set `ASR=off` for matching alone. Without transcripts there are no new memory writes or voice queries |
+| `SPEAKER_REPO` | `./3D-Speaker` | Path to the 3D-Speaker source tree |
+| `SV_MODEL_ID` | [CAM++ Chinese](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) | Supported IDs are listed in [voiceprint.py](../server/voiceprint.py). Re-enroll with a fresh registry after changing models |
+| `KEEP_LAST_AUDIO` | `off` | Set to `on` to save the latest processed utterance to `data/last_utterance.wav` during debugging |
+
+**Custom endpoints.** The client enables requests to a custom non-cloud URL even with an empty key. Use a trusted endpoint implementing the [client’s](../server/everos.py) v2 JSON contract. It needs POST routes for `/memory/add`, `/memory/flush`, `/memory/get`, `/memory/search` and guest cleanup via `/memory/delete`. Verify your server’s API before pointing the app at it. Check the [Cloud SDK examples](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/quickstart.md) for context.
+
+### What gets stored
+
+- **Local** — `data/registry.json` contains names, user IDs, embeddings, transcripts including questions, session IDs and write status. Treat it as sensitive. The request panel and `/api/state` can expose personal information. Keep the server on loopback. It has no authorization layer.
+- **EverOS** — Remember sends a timestamped message with speaker ID, name and text. Ask sends the query and user ID. Both include app and project IDs. The browser displays the returned episodes and profiles. Access control must be enforced by the backend. Using separate sessions alone cannot provide it.
+- **Deletion** — **移除** removes one local profile and its turns. **清空** resets the local registry. Delete any debug WAV separately and use your EverOS deployment’s deletion tools for remote records. Stop the service before manually managing local files. Model caches live outside the registry.
+
+## Guest profiles
+
+In remember mode, a sufficiently long, distinct new voice can get a temporary `spk_…` ID. With EverOS enabled, its transcript can be sent immediately under that ID. In ask mode, unknown speakers are skipped.
+
+**认领** links the guest to a permanent ID. An existing ID merges profiles. Check both voices first. When connected, claiming copies the guest’s remembered turns in order, including unsent local turns, then saves the merged profile. If the guest had remote writes, the app requests deletion of the old guest’s remote records. Check the cleanup result separately.
+
+After a failed transfer, **继续认领** resumes after the last acknowledged message. Losing a response after a successful write may cause a duplicate on retry. Offline claims require a local-only guest with no remote migration in progress.
+
+## Local API
+
+Use the [interactive API docs](http://127.0.0.1:8765/docs) with the service running. Use synthetic or consented data. Routes operate on the running app’s registry.
+
+| Route | Input and behavior |
+| --- | --- |
+| `GET /api/state` | Model readiness, profiles, local turns and settings |
+| `POST /api/enroll` | Multipart `audio`, `user_id`, optional `name`. A second recording for the same ID updates its embedding |
+| `POST /api/identify` | Multipart `audio`. Preview a match without transcription or updates |
+| `POST /api/utterance` | Multipart `audio` and `mode` set to `remember` or `ask` |
+| `POST /api/config` | JSON `threshold` changes the current match threshold |
+| `POST /api/bind` | JSON `guest_id`, `user_id` and optional `name` to claim or merge a guest |
+| `POST /api/flush` | Request memory extraction for tracked sessions |
+| `GET /api/memories?user_id=001` | Read episodes and profiles for that user |
+| `POST /api/speaker/delete` | JSON `user_id` removes that local profile and its turns |
+| `POST /api/reset` | Clear the entire local registry |
+
+To test without a microphone, replace the filenames with two different single-speaker clips from the same person. Use the default empty Cloud key to preview the proposed write.
+
+```bash
+curl -F 'user_id=001' -F 'name=Lin Yue' -F 'audio=@enroll.wav' http://127.0.0.1:8765/api/enroll
+curl -F 'mode=remember' -F 'audio=@turn.wav' http://127.0.0.1:8765/api/utterance
+```
+
+## Tests
+
+Run these commands in a clean Python 3.11 virtual environment to test without model downloads, a microphone or credentials. If you already ran the launcher, use its Python executable and skip the installation step.
+
+```bash
+python -m pip install -r requirements-test.txt
+python -m unittest discover -s tests -v
+```
+
+The [suite](../tests/test_voiceprint.py) isolates the registry in a temporary directory. It uses generated audio, controlled embeddings and simulated EverOS responses to check routing, uncertain matches, write acknowledgements, recovery and audio handling. It does not benchmark model accuracy.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Setup stops | Check Python architecture and pip output. Confirm access to PyPI, GitHub, ModelScope and the PyTorch CPU index where applicable. Restart after fixing connectivity |
+| Voiceprint or ASR stays unavailable | Check startup logs and `status` in `/api/state`. Try `ASR=off` to isolate speaker matching |
+| No microphone input | Open the loopback URL directly, grant OS and browser permission, and check the selected input. A WAV upload bypasses the mic |
+| Upload rejected | Use WAV under 20 MiB and at most 120 seconds, 8–192 kHz, up to eight channels. Short mono clips at 16 kHz work well. Decoded audio also has a sample limit |
+| Repeated uncertain matches | Speak longer, closer to the mic, with a pause between speakers. With default settings, a score from 0.30 up to but excluding 0.45 is uncertain. A match also needs a 0.08 lead over the runner-up. Scores represent cosine similarity |
+| Wrong speaker | Avoid overlap. Re-enroll in the same room and compare several known and unknown samples before tuning the threshold. Raising it rejects more weak matches |
+| A turn appears locally but recall is empty | Check the most recent request. The API returns `sent: false` if the request was never sent. An accepted `accumulated` message may still need extraction. Use **提取记忆**, wait, then **刷新**. Check the app, project and user ID |
+
+## Upstream sources
+
+This repository’s [MIT license](../LICENSE) covers its original work. The launcher retrieves upstream code and weights separately.
+
+| Source | Role | Terms |
+| --- | --- | --- |
+| [3D-Speaker at the pinned commit](https://github.com/modelscope/3D-Speaker/tree/065629c313eaf1a01c65c640c46d77e61e9607b4) | CAM++ architecture and feature extraction reference | [Apache-2.0](https://github.com/modelscope/3D-Speaker/blob/065629c313eaf1a01c65c640c46d77e61e9607b4/LICENSE) |
+| [FunASR](https://github.com/modelscope/FunASR) | Speech recognition toolkit | [MIT](https://github.com/modelscope/FunASR/blob/main/LICENSE) |
+| [EverOS](https://github.com/EverMind-AI/EverOS) | Memory platform | [Apache-2.0](https://github.com/EverMind-AI/EverOS/blob/main/LICENSE) for the open-source project. Hosted services have separate terms |
+
+Review the individual model cards before deploying or redistributing weights. The defaults use [CAM++](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common), [SeACo-Paraformer](https://modelscope.cn/models/iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch) and, when available, [FSMN-VAD](https://modelscope.cn/models/iic/speech_fsmn_vad_zh-cn-16k-common-pytorch) and [CT-Transformer punctuation](https://modelscope.cn/models/iic/punc_ct-transformer_cn-en-common-vocab471067-large).

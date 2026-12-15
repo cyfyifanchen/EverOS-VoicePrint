@@ -1,0 +1,60 @@
+"""Install this demo's Python dependencies and CAM++ source on first launch."""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+UPSTREAM = "https://github.com/modelscope/3D-Speaker.git"
+REVISION = "065629c313eaf1a01c65c640c46d77e61e9607b4"
+
+
+def install_packages():
+    if Path(sys.prefix).resolve() != (ROOT / ".venv").resolve():
+        raise SystemExit("Use run.sh or run.bat to install into this project's .venv.")
+    requirements = ROOT / "requirements.txt"
+    marker = ROOT / ".venv" / ".deps_installed"
+    digest = hashlib.sha256(requirements.read_bytes()).hexdigest()
+    if marker.is_file() and marker.read_text() == digest:
+        return
+    pip = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check"]
+    if sys.platform.startswith(("linux", "win")):
+        subprocess.run(pip + ["--index-url", "https://download.pytorch.org/whl/cpu",
+                             "-c", str(requirements), "torch", "torchaudio"], check=True)
+    subprocess.run(pip + ["-r", str(requirements)], check=True)
+    marker.write_text(digest)
+
+
+def prepare_speaker():
+    from dotenv import load_dotenv
+
+    config = ROOT / ".env"
+    if not config.exists():
+        example = (ROOT / ".env.example").read_bytes()
+        with config.open("xb") as stream:
+            stream.write(example)
+        if os.name == "posix":
+            config.chmod(0o600)
+    load_dotenv(config)
+    path = ROOT / (os.environ.get("SPEAKER_REPO") or "3D-Speaker")
+    if not path.exists() and path == ROOT / "3D-Speaker":
+        # Leave the destination untouched when a fetch is interrupted.
+        with tempfile.TemporaryDirectory(dir=ROOT / ".venv") as tmp:
+            checkout = Path(tmp) / "3D-Speaker"
+            subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+            git = ["git", "-C", str(checkout)]
+            subprocess.run(git + ["fetch", "--depth=1", UPSTREAM, REVISION], check=True)
+            subprocess.run(git + ["checkout", "-q", "--detach", REVISION], check=True)
+            checkout.rename(path)
+    if not (path / "speakerlab/models/campplus/DTDNN.py").is_file():
+        raise SystemExit(f"CAM++ source not found in {path}. Check SPEAKER_REPO in .env.")
+
+
+if __name__ == "__main__":
+    try:
+        install_packages()
+        prepare_speaker()
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit(exc.returncode) from exc

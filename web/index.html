@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EverOS 声纹分人记忆 POC</title>
+<style>
+/* 布局：上面是一个俯视的 3D 房间（沙粒点阵人形，说话的人亮起），控制和字幕叠在房间上；下面是比对细节，每个人的记忆，提问结果 */
+:root{
+  color-scheme:dark;
+  --bg:#0B0C0D; --surface:#131416; --sunk:#1B1C1E; --ink:#E6E4DE; --muted:#9C9C9A; --line:#2B2C2D;
+  --accent:#D1BFA2; --silver:#C2C3C2; --warn:#C5A97F; --bad:#D19483;
+  --font-body:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-mono:"SF Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- 房间 ---------- */
+.scene{position:relative;height:clamp(460px,70vh,760px);overflow:hidden;background:#0D0E10;border-bottom:1px solid var(--line);touch-action:pan-y}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#gl.drag{cursor:grabbing}
+#gl[hidden]{display:none}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,transparent 42%,rgba(6,7,8,.82) 100%)}
+.hud{position:absolute;z-index:2;pointer-events:none}
+.hud > *{pointer-events:auto}
+.hud.tl{left:24px;top:20px;max-width:min(460px,60%)}
+.hud.tr{right:24px;top:20px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;max-width:44%}
+.hud.bl{left:24px;bottom:22px;max-width:min(560px,52%)}
+.hud.br{right:24px;bottom:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.eyebrow{font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:.08em}
+h1{font-size:24px;line-height:1.3;margin:4px 0 2px;font-weight:600;letter-spacing:.01em;text-wrap:balance}
+.lede{margin:0;color:var(--muted);font-size:13px}
+.pill{font-size:11px;border:1px solid #ffffff12;border-radius:999px;padding:1px 9px 1px 7px;background:#14151780;display:inline-flex;gap:6px;align-items:center;max-width:100%;color:var(--muted);overflow-wrap:anywhere}
+.pill i{width:5px;height:5px;border-radius:50%;background:var(--silver);flex:none}
+.pill.wait i{background:transparent;border:1px solid var(--warn)} .pill.bad i{background:var(--bad)} .pill.bad{color:var(--bad)}
+.subtitle{border-left:2px solid var(--c,var(--line));padding:2px 0 2px 14px;display:flex;flex-direction:column;gap:2px}
+.subtitle .who{font-size:12px;color:var(--c,var(--muted));font-family:var(--font-mono);overflow-wrap:anywhere}
+.subtitle .txt{font-size:19px;line-height:1.5;overflow-wrap:anywhere;text-shadow:0 1px 12px #000;max-height:4.5em;overflow-y:auto;scrollbar-width:thin}
+.subtitle:has(.txt:empty){display:none}
+.hint{font-size:12px;color:var(--muted)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#btnListen{font-size:15px;padding:9px 24px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#14120E;font-weight:600}
+#btnListen.on{background:transparent;color:var(--accent)}
+#btnListen,.seg button,.btn{transition:background-color .2s,border-color .2s,color .2s}
+#btnListen:hover:not(:disabled):not(.on){background:#DFCEB3}
+#btnListen.on:hover:not(:disabled){background:#D1BFA212}
+#btnListen:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;background:rgba(20,22,25,.72);padding:3px;border-radius:999px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:5px 13px;border-radius:999px;color:var(--muted);font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--sunk);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.labels{position:absolute;inset:0;z-index:1;pointer-events:none}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;opacity:.78;transition:opacity .35s;text-shadow:0 1px 4px #0B0C0D}
+.lab b,.lab span{display:block;max-width:min(22vw,160px);overflow:hidden;text-overflow:ellipsis}
+.lab b{font-weight:500;font-size:13px;letter-spacing:.04em;color:var(--silver);transition:color .35s}
+.lab span{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:10px;color:var(--muted);opacity:0;transition:opacity .3s}
+.lab.lit span{opacity:1}
+.lab.lit{opacity:1}
+.lab.lit b{color:var(--accent)}
+.empty3d{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:1;color:var(--muted);font-size:14px;text-align:center;pointer-events:none}
+.empty3d[hidden]{display:none}
+.banner{margin:16px auto 0;max-width:1180px;border:1px solid var(--bad);color:var(--bad);border-radius:var(--r);padding:10px 14px;background:var(--surface);overflow-wrap:anywhere}
+.banner[hidden]{display:none}
+
+/* ---------- 下半部分 ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 48px;display:flex;flex-direction:column;gap:18px}
+.main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:18px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel > h2{font-size:14px;margin:0;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel > h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--line);background:var(--sunk);border-radius:8px;padding:6px 14px;font-size:14px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#14120E;font-weight:600}
+.btn.small{font-size:12px;padding:3px 10px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.strip{display:flex;align-items:flex-end;gap:2px;height:18px}
+.strip i{width:3px;background:var(--c,var(--muted));border-radius:1px;flex:none;min-height:2px;opacity:.85}
+.vph{margin:0;font-size:12px;font-weight:400;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.mrows{display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:64px minmax(0,84px) minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.mrow .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .track{position:relative;height:8px;background:var(--sunk);border-radius:4px}
+.mrow .track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--muted);opacity:.5;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.mrow .track b{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1px dashed var(--ink);opacity:.5}
+.mrow.win{color:var(--ink)}
+.mrow.win .track i{background:var(--c);opacity:1}
+.verdict{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--sunk);border:1px solid var(--line);overflow-wrap:anywhere}
+.verdict.miss{border-style:dashed}
+.thr{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.thr input{flex:1;min-width:120px;accent-color:var(--accent)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;background:var(--sunk)}
+.card.lit{border-color:#D1BFA261;box-shadow:inset 0 1px var(--accent)}
+.card .topline{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .nm{font-weight:600;font-size:14px;overflow-wrap:anywhere;color:var(--c)}
+.acts{display:flex;gap:10px;flex-shrink:0}
+.acts .claim{color:var(--accent)}
+.icon{border:0;background:none;padding:0;font-size:12px;color:var(--muted)}
+.icon:hover{color:var(--ink)}
+.card li.w{border-left:2px solid var(--c)}
+.card li.mem{border-left:2px solid var(--c);color:var(--ink);background:transparent}
+.tagauto{font-size:11px;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap}
+.card .ids{font-family:var(--font-mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere;line-height:1.5}
+.card h4{margin:4px 0 0;font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.04em}
+.card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.card li{font-size:13px;line-height:1.5;padding:5px 8px;border-radius:6px;background:var(--surface);overflow-wrap:anywhere}
+.card li small{color:var(--muted);display:block;font-size:11px}
+.card li.new{animation:land 1.6s ease-out}
+@keyframes land{0%{transform:translateY(-3px);opacity:0}25%{transform:none;opacity:1;background:#D1BFA215}}
+.card .empty{font-size:12px;color:var(--muted)}
+.card .bindform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.card .bindform button{grid-column:1/-1;justify-self:start}
+.panel[hidden]{display:none}
+.tin{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font-size:13px;min-width:0;width:100%}
+.none{color:var(--muted);font-size:14px;padding:8px 0}
+.status{font-size:13px;color:var(--muted);min-height:1.6em;overflow-wrap:anywhere}
+.answer{border-left:2px solid var(--c,var(--line));padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:8px}
+.answer .by{font-size:12px;color:var(--muted)}
+.answer .by b{color:var(--c);font-weight:500;font-family:var(--font-mono)}
+.answer .q{font-size:17px}
+.answer ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.answer .iso{font-size:13px;color:var(--silver)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 18px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+details > .body{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.readme{font-size:14px;background:var(--sunk);border-radius:8px;padding:8px 12px}
+.codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.codes h3{margin:0 0 6px;font-size:12px;font-weight:400;color:var(--muted);font-family:var(--font-mono)}
+pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:var(--font-mono);font-size:12px;line-height:1.55;overflow-x:auto;max-height:320px}
+.foot{color:var(--muted);font-size:12px;max-width:62em;margin:0}
+@media (max-width:900px){
+  .main,.codes{grid-template-columns:minmax(0,1fr)}
+  .hud.tr{top:14px;right:14px;max-width:46%;gap:4px} .hud.tl{max-width:52%} h1{font-size:20px}
+  .hud.bl{max-width:calc(100% - 48px);bottom:86px} .hud.br{left:24px;align-items:flex-start} .ctl{justify-content:flex-start}
+  .subtitle .txt{font-size:16px}
+}
+@media (max-width:520px){
+  .hud.tl{top:14px;left:16px;max-width:55%}
+  .lab span{display:none}
+  h1{font-size:18px}
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .mrow{grid-template-columns:60px minmax(0,1fr) 40px}
+  .mrow .who{display:none}
+  .people{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<section class="scene" id="scene" aria-label="房间">
+  <canvas id="gl" aria-hidden="true" title="拖动旋转视角，双击恢复默认机位"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="empty3d" id="empty3d">点「开始听」，直接说话</div>
+  <div class="hud tl">
+    <div class="eyebrow">EVEROS × 3D-SPEAKER</div>
+    <h1>谁在说话，记忆就写给谁</h1>
+  </div>
+  <div class="hud tr" id="pills"></div>
+  <div class="hud bl">
+    <div class="subtitle" id="subtitle"><span class="who"></span><span class="txt"></span></div>
+  </div>
+  <div class="hud br">
+    <div class="hint" id="micHint"></div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="听到的话怎么处理">
+        <button type="button" id="modeRemember" aria-pressed="true">记住</button>
+        <button type="button" id="modeAsk" aria-pressed="false">提问</button>
+      </div>
+      <button id="btnListen" type="button">开始听</button>
+    </div>
+  </div>
+</section>
+<div class="banner" id="banner" role="alert" hidden></div>
+
+<div class="wrap">
+  <div class="main">
+    <section class="panel" aria-label="声纹比对">
+      <h2><span>像谁</span><span class="strip" id="inStrip" aria-hidden="true"></span></h2>
+      <div class="mrows" id="mrows"></div>
+      <div class="verdict miss" id="verdict">等待声音</div>
+      <label class="thr" for="thr">阈值 <span class="mono" id="thrVal"></span>
+        <input type="range" id="thr" min="0.2" max="0.8" step="0.01">
+      </label>
+    </section>
+
+    <section class="panel" aria-label="房间里的人">
+      <h2><span>记忆</span><small id="peopleCount"></small></h2>
+      <div class="people" id="people"></div>
+      <div class="row">
+        <button class="btn" type="button" id="btnFlush">提取记忆</button>
+        <button class="btn" type="button" id="btnRefresh">刷新</button>
+        <button class="btn" type="button" id="btnReset">清空</button>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="提问结果" id="askPanel" hidden>
+    <h2><span>提问</span></h2>
+    <div class="answer" id="answer"><div class="by">还没有人提问。</div></div>
+  </section>
+
+  <details>
+    <summary>登记 / 上传音频</summary>
+    <div class="body">
+      <form id="enrollForm" class="body" style="margin:0">
+        <div class="fields">
+          <label class="field" for="enName">名字<input class="tin" id="enName" placeholder="比如 林越" autocomplete="off"></label>
+          <label class="field" for="enId">EverOS user ID<input class="tin mono" id="enId" placeholder="比如 lin_yue" autocomplete="off" required></label>
+        </div>
+        <div class="readme">请读：「今天我来登记一下我的声音，以后听到我说话，就把我说的话记到我名下。」</div>
+        <div class="row">
+          <button class="btn primary" type="submit" id="btnEnroll">录 8 秒</button>
+          <label class="hint" for="fileEnroll">或上传 WAV</label>
+          <input type="file" id="fileEnroll" accept=".wav,audio/wav,audio/x-wav">
+        </div>
+      </form>
+      <div class="row hint">
+        <label for="fileUtt">上传一句话的 WAV</label>
+        <input type="file" id="fileUtt" accept=".wav,audio/wav,audio/x-wav">
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>EverOS 请求</summary>
+    <div class="body"><div class="codes">
+      <div><h3 id="codeEp">请求</h3><pre id="codeReq">// 还没有请求</pre></div>
+      <div><h3>返回</h3><pre id="codeRes">// 还没有返回</pre></div>
+    </div></div>
+  </details>
+  <p class="foot">声纹和音频在本机处理。连接 EverOS 后会发送转写文本、说话人信息、时间和会话标识。</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+let ST = null, mode = "remember", mems = Object.create(null), drafts = Object.create(null);
+let lastLit = null, spokeAt = 0, liveSpeaker = null, freshKey = null;
+const slots = [null, null, null, null, null];           // 房间里的 5 个位置各站着谁
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+async function api(path, opts){
+  let r;
+  try { r = await fetch(path, opts); } catch (e) { throw new Error("连不上本地服务。确认终端里的服务还在运行，然后刷新页面。"); }
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && (j.detail || j.message)) || ("请求失败，状态码 " + r.status));
+  return j;
+}
+function say(msg){ $("#status").textContent = msg; }
+function fail(e){ const b = $("#banner"); b.hidden = false; b.textContent = e.message || String(e); }
+function clearFail(){ $("#banner").hidden = true; }
+function slotOf(id){ return slots.indexOf(id); }
+function colorVar(sp){ return sp.id === lastLit ? "var(--accent)" : "var(--silver)"; }
+function fillStrip(node, vals, c){ node.textContent = ""; node.style.setProperty("--c", c); (vals || []).forEach(v => { const i = el("i"); i.style.height = Math.max(2, Math.round(v * 18)) + "px"; node.append(i); }); }
+function speaker(id){ return ST && ST.speakers.find(s => s.id === id); }
+function syncSlots(){
+  const ids = new Set(ST.speakers.map(s => s.id));
+  for (let i = 0; i < 5; i++) if (slots[i] && !ids.has(slots[i])) slots[i] = null;
+  ST.speakers.forEach(s => { if (slotOf(s.id) < 0){ const free = slots.indexOf(null); if (free >= 0) slots[free] = s.id; } });
+  $("#empty3d").hidden = G.ok && slots.some(Boolean);
+  renderLabels();
+}
+
+/* ---------- 状态和卡片 ---------- */
+function setState(s){ ST = s; syncSlots(); renderPills(); renderPeople(); const t = s.config.threshold; if (document.activeElement !== $("#thr")) $("#thr").value = t; $("#thrVal").textContent = Number(t).toFixed(2); }
+function renderPills(){
+  const p = $("#pills"), st = ST.status; p.textContent = "";
+  const add = (cls, text, tip) => { const x = el("span", "pill " + cls); x.append(el("i"), text); if (tip) x.title = tip; p.append(x); };
+  if (st.voiceprint.ready) add("ok", "声纹", "声纹模型就绪"); else if (st.voiceprint.error) add("bad", st.voiceprint.error); else add("wait", "声纹加载中");
+  if (!st.asr.on) add("wait", "转写关闭", "只认人，不写入"); else if (st.asr.ready) add("ok", "转写", "转写模型就绪"); else if (st.asr.error) add("bad", st.asr.error); else add("wait", "转写加载中");
+  if (st.everos.enabled) add("ok", "EverOS", st.everos.base + " · " + st.everos.app_id); else add("wait", "EverOS 未连接", "没填 API key：只认人，不写入");
+}
+let labelNodes = [];
+function renderLabels(){
+  const box = $("#labels"); box.textContent = "";
+  labelNodes = [];
+  slots.forEach((id, i) => { if (!id) return; const sp = speaker(id); if (!sp) return;
+    const d = el("div", "lab");
+    d.dataset.slot = i;
+    d.append(el("b", "", sp.name));
+    if (sp.name !== sp.id) d.append(el("span", "", sp.id));
+    box.append(d);
+    labelNodes.push(d);
+  });
+}
+const openBind = new Set(), binding = new Set();
+async function claimSpeaker(sp, draft){
+  const id = draft.id.trim();
+  if (binding.has(sp.id) || resetting) return;
+  if (!id || id === sp.id) { say("请填写与临时 ID 不同的 user ID"); return; }
+  binding.add(sp.id);
+  renderPeople();
+  say("正在认领 " + sp.name);
+  try {
+    const result = await api("/api/bind", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({guest_id: sp.id, user_id: id, name: draft.name.trim()})
+    });
+    clearFail();
+    if (result.complete === false) {
+      setState(result.state);
+      showCode(result.everos);
+      say("已迁移 " + result.moved + " / " + result.total + " 句。临时档案已保留，请重试认领。");
+      return;
+    }
+    delete drafts[sp.id];
+    delete mems[sp.id];
+    delete mems[id];
+    openBind.delete(sp.id);
+    const slot = slotOf(sp.id);
+    if (slot >= 0) slots[slot] = slotOf(id) >= 0 ? null : id;
+    if (lastLit === sp.id) lastLit = id;
+    clearResult();
+    setState(result.state);
+    const cleanupFailed = result.cleanup && !result.cleanup.ok;
+    showCode(cleanupFailed ? result.cleanup : result.everos);
+    let message = "已并入 " + id + " · " + result.moved + " 句";
+    if (result.local_only) message += "（仅本地）";
+    if (cleanupFailed) message += "，云端原档案清理失败";
+    say(message);
+  } catch (e) {
+    fail(e);
+    say("认领失败，临时档案已保留");
+  } finally {
+    binding.delete(sp.id);
+    renderPeople();
+  }
+}
+
+async function removeSpeaker(id){
+  try {
+    const state = await api("/api/speaker/delete", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({user_id: id})
+    });
+    if (resetting) return;
+    delete drafts[id];
+    delete mems[id];
+    openBind.delete(id);
+    if (lastLit === id) lastLit = null;
+    clearResult();
+    setState(state);
+    say("已移除 " + id);
+  } catch (e) { fail(e); }
+}
+
+function renderPeople(){
+  const box = $("#people"), focus = document.activeElement;
+  const restore = box.contains(focus) && focus.tagName === "INPUT";
+  const selection = restore && [focus.selectionStart, focus.selectionEnd];
+  box.textContent = "";
+  const cnt = ST.speakers.length;
+  $("#peopleCount").textContent = cnt ? (cnt > 5 ? `${cnt} 人 · 房间最多显示 5 人` : `${cnt} 人`) : "";
+  if (!ST.speakers.length){ box.append(el("div", "none", "还没有人")); return; }
+  ST.speakers.forEach(sp => {
+    const c = colorVar(sp), card = el("article", "card" + (lastLit === sp.id ? " lit" : "")); card.style.setProperty("--c", c);
+    const top = el("div", "topline"), acts = el("span", "acts"); top.append(el("span", "nm", sp.name));
+    if (sp.guest) {
+      const eb = el("button", "icon claim", openBind.has(sp.id) ? "收起" : sp.pending_id ? "继续认领" : "认领");
+      eb.type = "button";
+      eb.disabled = binding.has(sp.id);
+      eb.onclick = () => {
+        if (openBind.has(sp.id)) openBind.delete(sp.id);
+        else openBind.add(sp.id);
+        renderPeople();
+      };
+      acts.append(eb);
+    }
+    const rm = el("button", "icon", "移除");
+    rm.type = "button";
+    rm.disabled = binding.has(sp.id);
+    rm.onclick = () => removeSpeaker(sp.id);
+    acts.append(rm); top.append(acts); card.append(top);
+    if (sp.id !== sp.name) card.append(el("div", "ids", sp.id));
+    const strip = el("div", "strip"); fillStrip(strip, sp.strip, c); card.append(strip);
+    if (sp.guest && openBind.has(sp.id)){
+      const d = drafts[sp.id] || (drafts[sp.id] = {id: sp.pending_id || "", name: ""});
+      const f = el("form", "bindform");
+      const i1 = el("input", "tin mono"); i1.placeholder = "user ID"; i1.value = d.id; i1.id = "bind-id-" + sp.id; i1.setAttribute("aria-label", "要绑定的 user ID，填已有的就是合并"); i1.oninput = () => d.id = i1.value;
+      const i2 = el("input", "tin"); i2.placeholder = "名字"; i2.value = d.name; i2.id = "bind-name-" + sp.id; i2.setAttribute("aria-label", "名字"); i2.oninput = () => d.name = i2.value;
+      const b = el("button", "btn small", "保存"); b.type = "submit"; b.title = "填已有的 user ID 就是合并两个人";
+      i1.required = true;
+      i1.readOnly = !!sp.pending_id;
+      b.disabled = i1.disabled = i2.disabled = binding.has(sp.id);
+      if (b.disabled) b.textContent = "迁移中";
+      else if (sp.pending_id) b.textContent = "重试认领";
+      f.append(i1, i2, b);
+      f.onsubmit = ev => { ev.preventDefault(); return claimSpeaker(sp, d); };
+      card.append(f);
+    }
+    if (sp.utterances.length){ const ul = el("ul"); sp.utterances.slice(-4).forEach(u => { const li = el("li", (freshKey === sp.id + ":" + u.ts ? "new " : "") + (u.written ? "w" : ""), u.text); li.title = u.written ? "已写入 EverOS" : "未写入 EverOS"; ul.append(li); }); card.append(ul); }
+    const m = mems[sp.id];
+    if (m && m.error) card.append(el("div", "empty", "部分记忆读取失败，请重试"));
+    if (m && m.sent && (m.ok || m.episodes.length)){
+      card.append(el("h4", "", "EverOS 记忆"));
+      if (!m.episodes.length) card.append(el("div", "empty", "暂无"));
+      else { const ul = el("ul"); m.episodes.forEach(e => { const li = el("li", "mem", e.summary); if (e.facts && e.facts.length) li.title = e.facts.join("；"); ul.append(li); }); card.append(ul); }
+    }
+    box.append(card);
+  });
+  if (restore) {
+    const input = document.getElementById(focus.id);
+    input?.focus({preventScroll: true});
+    input?.setSelectionRange(...selection);
+  }
+}
+function showCode(ev){ if (!ev) return; $("#codeEp").textContent = ev.endpoint || "请求"; $("#codeReq").textContent = JSON.stringify(ev.request || {}, null, 2);
+  $("#codeRes").textContent = ev.sent ? JSON.stringify({status_code: ev.status_code, error: ev.error, response: ev.response}, null, 2) : "// " + (ev.note || "没有发出"); }
+
+/* ---------- 一句话的结果 ---------- */
+function clearResult(){
+  $("#subtitle").style.removeProperty("--c");
+  $("#subtitle .who").textContent = "";
+  $("#subtitle .txt").textContent = "";
+  $("#inStrip").replaceChildren();
+  $("#mrows").replaceChildren();
+  $("#verdict").className = "verdict miss";
+  $("#verdict").textContent = "等待声音";
+  $("#askPanel").hidden = true;
+  $("#answer").replaceChildren();
+  $("#codeEp").textContent = "请求";
+  $("#codeReq").textContent = "// 还没有请求";
+  $("#codeRes").textContent = "// 还没有返回";
+}
+
+function showUtterance(r){
+  clearFail();
+  clearResult();
+  const id = r.match?.speaker_id;
+  const sp = r.state.speakers.find(person => person.id === id);
+  lastLit = id || null;
+  spokeAt = performance.now();
+  freshKey = sp && r.mode === "remember" && r.text && sp.utterances.length
+    ? id + ":" + sp.utterances.at(-1).ts : null;
+  setState(r.state);
+  const sub = $("#subtitle"), who = sub.querySelector(".who"), txt = sub.querySelector(".txt");
+  if (sp) {
+    sub.style.setProperty("--c", colorVar(sp));
+    who.textContent = sp.name + (sp.name === id ? "" : " · " + id) + (r.mode === "ask" ? " · 提问" : "");
+    txt.textContent = r.text || r.message || "";
+  } else {
+    txt.textContent = r.message;
+    $("#verdict").textContent = r.message;
+    say(r.message);
+    if (!r.match) return;
+  }
+  fillStrip($("#inStrip"), r.incoming_strip, sp ? colorVar(sp) : "var(--muted)");
+  const box = $("#mrows");
+  const hit = r.match.decision === "hit";
+  r.match.rows.forEach(row => {
+    const rsp = speaker(row.id) || row, win = hit && row.id === r.match.speaker_id;
+    const d = el("div", "mrow" + (win ? " win" : "")); d.style.setProperty("--c", colorVar(rsp));
+    d.append(el("span", "mono", row.vp_id), el("span", "who", row.name));
+    const tr = el("div", "track"), f = el("i"), th = el("b"); f.style.width = Math.max(0, Math.min(1, row.score)) * 100 + "%"; th.style.left = r.threshold * 100 + "%"; tr.append(f, th);
+    d.append(tr, el("span", "mono", row.score.toFixed(2))); box.append(d);
+  });
+  if (!sp) return;
+  const verdict = $("#verdict");
+  if (hit) {
+    verdict.className = "verdict";
+    verdict.textContent = r.match.rows[0].score.toFixed(2) + " → " + id;
+  } else {
+    verdict.textContent = "新的声音 → " + sp.name;
+  }
+  if (r.everos) showCode(r.everos);
+  if (r.status === "no_text") { say(r.message); return; }
+  const asking = r.mode === "ask";
+  if (asking) showAnswer(r, colorVar(sp));
+  if (!r.everos?.sent) say(asking ? "EverOS 未连接，无法检索" : "已认人，仅保存在本机");
+  else if (!r.everos.ok) say(asking ? "检索失败，见下方请求" : "写入失败，见下方请求");
+  else say((asking ? "已检索 · " : "已写入 · ") + id);
+}
+function showAnswer(r, c){
+  $("#askPanel").hidden = false;
+  const box = $("#answer"); box.textContent = ""; box.style.setProperty("--c", c);
+  const by = el("div", "by"); by.append(el("b", "", r.match.speaker_id)); box.append(by);
+  box.append(el("div", "q", r.text));
+  const eps = (r.hits && r.hits.episodes) || [];
+  if (!r.everos.sent) box.append(el("div", "by", "EverOS 未连接"));
+  else if (!r.everos.ok) box.append(el("div", "by", "检索失败，见下方请求"));
+  else if (!eps.length) box.append(el("div", "by", "没有相关记忆。先点「提取记忆」再问。"));
+  else {
+    const ul = el("ul");
+    eps.forEach(e => ul.append(el("li", "", e.summary)));
+    box.append(ul);
+  }
+}
+
+/* ---------- 麦克风 ---------- */
+let ctx = null, stream = null, processor = null, openingMic = false;
+let listening = false, enrolling = null, hearing = false, micLevel = 0;
+let processing = null, resetting = false;
+const queue = [];
+const V = {noise: 0.005, pre: [], cur: null, voiced: 0, silent: 0, speech: 0, mode: null, idAt: 0};
+function hint(t){ $("#micHint").textContent = t; }
+
+function updateControls(){
+  const blocked = resetting || openingMic || !!enrolling;
+  $("#btnListen").disabled = blocked;
+  $("#btnListen").textContent = listening ? "停止听" : "开始听";
+  $("#btnListen").classList.toggle("on", listening);
+  for (const id of ["#btnEnroll", "#fileEnroll", "#enId", "#enName"]) {
+    $(id).disabled = blocked || listening;
+  }
+  $("#fileUtt").disabled = blocked;
+  $("#btnReset").disabled = blocked;
+  if (!enrolling) $("#btnEnroll").textContent = "录 8 秒";
+}
+
+function clearSegment(){
+  Object.assign(V, {pre: [], cur: null, voiced: 0, silent: 0, speech: 0, mode: null, idAt: 0});
+  hearing = false;
+  liveSpeaker = null;
+}
+
+function releaseMic(){
+  listening = false;
+  clearSegment();
+  V.noise = 0.005;
+  micLevel = 0;
+  if (processor) {
+    processor.onaudioprocess = null;
+    processor.disconnect();
+    processor = null;
+  }
+  if (stream) {
+    for (const track of stream.getTracks()) {
+      track.onended = null;
+      track.stop();
+    }
+    stream = null;
+  }
+  if (ctx) {
+    ctx.close().catch(() => {});
+    ctx = null;
+  }
+  hint("");
+  updateControls();
+}
+
+async function startMic(enrollment = null){
+  if (openingMic || listening || enrolling || resetting) return;
+  openingMic = true;
+  enrolling = enrollment;
+  updateControls();
+  hint("正在打开麦克风");
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("请用 Chrome 或 Edge 打开 http://localhost:8765 以使用麦克风。");
+    const acquired = await navigator.mediaDevices.getUserMedia({
+      audio: {channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true}
+    });
+    if (!openingMic) {
+      acquired.getTracks().forEach(track => track.stop());
+      return;
+    }
+    stream = acquired;
+    ctx = new AudioContext();
+    if (ctx.state === "suspended") await ctx.resume();
+    const source = ctx.createMediaStreamSource(stream), mute = ctx.createGain();
+    processor = ctx.createScriptProcessor(2048, 1, 1);
+    mute.gain.value = 0;
+    source.connect(processor);
+    processor.connect(mute);
+    mute.connect(ctx.destination);
+    processor.onaudioprocess = e => onFrame(new Float32Array(e.inputBuffer.getChannelData(0)));
+    stream.getAudioTracks()[0].onended = () => {
+      enrolling = null;
+      releaseMic();
+      fail(new Error("麦克风已断开，请检查设备后重新开始。"));
+    };
+    listening = !enrolling;
+    hearing = !!enrolling;
+    clearFail();
+    hint(listening ? "正在听" : "正在登记声纹");
+  } catch (e) {
+    enrolling = null;
+    releaseMic();
+    if (e.name === "NotAllowedError") fail(new Error("请在浏览器地址栏允许使用麦克风，再试一次。"));
+    else if (e.name === "NotFoundError") fail(new Error("没有找到麦克风，请检查设备后再试。"));
+    else fail(e);
+  } finally {
+    openingMic = false;
+    updateControls();
+  }
+}
+window.addEventListener("pagehide", () => {
+  if (openingMic || (processor && enrolling)) enrolling = null;
+  openingMic = false;
+  releaseMic();
+});
+
+let identifying = null;
+async function liveIdentify(frames){
+  if (identifying === frames) return;
+  identifying = frames;
+  try {
+    const fd = new FormData();
+    fd.append("audio", wavBlob(frames), "part.wav");
+    const result = await api("/api/identify", {method: "POST", body: fd});
+    // 前一句的请求可能在下一句开口后才返回。
+    if (V.cur === frames) liveSpeaker = result.speaker_id;
+  } catch (e) {
+    if (V.cur === frames) hint("实时比对暂不可用，说完后再识别");
+  } finally {
+    if (identifying === frames) identifying = null;
+  }
+}
+
+function finishSegment(){
+  if (V.cur && V.speech >= 0.8) {
+    enqueue(wavBlob(V.cur), V.mode);
+    hint("正在听");
+  }
+  else if (V.cur) hint("太短，没处理");
+  clearSegment();
+}
+
+function onFrame(f){
+  let energy = 0;
+  for (const sample of f) energy += sample * sample;
+  const rms = Math.sqrt(energy / f.length);
+  micLevel = Math.min(1, rms * 9);
+  if (enrolling) {
+    enrolling.frames.push(f);
+    enrolling.n += f.length;
+    const left = Math.ceil(8 - enrolling.n / ctx.sampleRate);
+    if (left > 0) $("#btnEnroll").textContent = "正在录，还剩 " + left + " 秒";
+    else {
+      const blob = wavBlob(enrolling.frames);
+      releaseMic();
+      sendEnroll(blob);
+    }
+    return;
+  }
+  if (!listening) return;
+  const frameSec = f.length / ctx.sampleRate, loud = rms > Math.max(0.012, V.noise * 3.5);
+  if (!V.cur) {
+    V.pre.push(f);
+    if (V.pre.length > Math.max(3, Math.ceil(0.25 / frameSec))) V.pre.shift();
+    if (!loud) {
+      V.voiced = 0;
+      V.noise = V.noise * 0.95 + rms * 0.05;
+      return;
+    }
+    if (V.voiced === 0) V.mode = mode;
+    if (++V.voiced >= 2) {
+      V.cur = V.pre.slice();
+      V.speech = V.voiced * frameSec;
+      hearing = true;
+      hint("正在听");
+    }
+    return;
+  }
+  V.cur.push(f);
+  if (loud) {
+    V.silent = 0;
+    V.speech += frameSec;
+  } else V.silent += frameSec;
+  if (V.silent >= 0.75 || V.cur.length * frameSec >= 15) finishSegment();
+  else if (V.speech - V.idAt >= 1.4 && ST?.speakers.length) {
+    V.idAt = V.speech;
+    liveIdentify(V.cur);
+  }
+}
+function wavBlob(frames){
+  let n = 0; frames.forEach(f => n += f.length); const x = new Float32Array(n); let o = 0; frames.forEach(f => { x.set(f, o); o += f.length; });
+  // 保留原始采样率，由后端统一做抗混叠重采样。
+  const sr = Math.round(ctx ? ctx.sampleRate : 16000);
+  const buf = new ArrayBuffer(44 + x.length * 2), v = new DataView(buf), w = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + x.length * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, x.length * 2, true);
+  for (let i = 0; i < x.length; i++){ const s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+  return new Blob([buf], {type: "audio/wav"});
+}
+function enqueue(blob, jobMode){
+  if (resetting) return;
+  queue.push({blob, mode: jobMode});
+  if (!processing) processing = pump();
+}
+
+async function pump(){
+  try {
+    while (queue.length) {
+      const job = queue.shift();
+      say("识别中");
+      try {
+        const fd = new FormData();
+        fd.append("audio", job.blob, "utt.wav");
+        fd.append("mode", job.mode);
+        const result = await api("/api/utterance", {method: "POST", body: fd});
+        if (!resetting) showUtterance(result);
+      } catch (e) {
+        if (!resetting) { fail(e); say("识别失败"); }
+      }
+    }
+  } finally {
+    processing = null;
+  }
+}
+
+/* ---------- 交互 ---------- */
+$("#btnListen").onclick = () => {
+  if (!listening) return startMic();
+  finishSegment();
+  releaseMic();
+};
+function setMode(m){
+  mode = m;
+  $("#modeRemember").setAttribute("aria-pressed", m === "remember");
+  $("#modeAsk").setAttribute("aria-pressed", m === "ask");
+  if (V.cur) hint(V.mode === mode ? "正在听" : "下一句起切换模式");
+}
+$("#modeRemember").onclick = () => setMode("remember");
+$("#modeAsk").onclick = () => setMode("ask");
+
+let thrTimer = 0;
+$("#thr").oninput = () => {
+  const threshold = Number($("#thr").value);
+  $("#thrVal").textContent = threshold.toFixed(2);
+  clearTimeout(thrTimer);
+  thrTimer = setTimeout(async () => {
+    try {
+      const state = await api("/api/config", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({threshold})
+      });
+      if (ST && threshold === Number($("#thr").value)) ST.config.threshold = state.config.threshold;
+    } catch (e) {
+      if (ST) $("#thr").value = $("#thrVal").textContent = ST.config.threshold.toFixed(2);
+      fail(e);
+    }
+  }, 250);
+};
+
+async function sendEnroll(blob){
+  const fd = new FormData();
+  fd.append("audio", blob, "enroll.wav");
+  fd.append("user_id", enrolling.id);
+  fd.append("name", enrolling.name);
+  $("#btnEnroll").textContent = "登记中";
+  try {
+    const state = await api("/api/enroll", {method: "POST", body: fd});
+    clearFail();
+    lastLit = enrolling.id;
+    spokeAt = performance.now();
+    setState(state);
+    say("已登记 · " + enrolling.id);
+    $("#enId").value = "";
+    $("#enName").value = "";
+  } catch (e) {
+    fail(e);
+    say("登记失败");
+  } finally {
+    enrolling = null;
+    updateControls();
+  }
+}
+
+function startEnrollment(file){
+  if (openingMic || listening || enrolling || resetting) return;
+  const id = $("#enId").value.trim(), name = $("#enName").value.trim();
+  if (!id) {
+    fail(new Error("请先填 user ID。"));
+    $("#enId").focus();
+    return;
+  }
+  if (!file) return startMic({id, name, frames: [], n: 0});
+  enrolling = {id, name};
+  updateControls();
+  return sendEnroll(file);
+}
+$("#enrollForm").onsubmit = ev => { ev.preventDefault(); return startEnrollment(); };
+$("#fileEnroll").onchange = ev => {
+  const file = ev.target.files[0];
+  ev.target.value = "";
+  if (file) return startEnrollment(file);
+};
+$("#fileUtt").onchange = ev => {
+  const file = ev.target.files[0];
+  ev.target.value = "";
+  if (file) enqueue(file, mode);
+};
+
+let refreshId = 0, flushId = 0, flushTimer = 0;
+async function refreshMems(){
+  if (resetting) return;
+  if (!ST?.speakers.length) { say("还没有声纹档案"); return; }
+  if (!ST.status.everos.enabled) { say("EverOS 未连接"); return; }
+  const request = ++refreshId;
+  $("#btnRefresh").disabled = true;
+  say("读取中");
+  const people = ST.speakers;
+  let failed = 0;
+  await Promise.all(people.map(async sp => {
+    let result;
+    try {
+      result = await api("/api/memories?user_id=" + encodeURIComponent(sp.id));
+    } catch (e) {
+      result = {error: e.message, episodes: [], profiles: []};
+    }
+    if (request !== refreshId || speaker(sp.id)?.vp_id !== sp.vp_id) return;
+    if (!result.sent || !result.ok) {
+      failed++;
+      result.error ||= "读取失败";
+    }
+    mems[sp.id] = result;
+  }));
+  if (request !== refreshId) return;
+  $("#btnRefresh").disabled = false;
+  renderPeople();
+  say(failed ? failed + " 人的记忆读取失败，请重试" : "已刷新");
+}
+$("#btnRefresh").onclick = refreshMems;
+
+$("#btnFlush").onclick = async () => {
+  const btn = $("#btnFlush"), request = ++flushId;
+  btn.disabled = true;
+  clearTimeout(flushTimer);
+  try {
+    if (processing) { say("等待识别完成后提取"); await processing; }
+    if (request !== flushId) return;
+    say("正在提取记忆");
+    const {results} = await api("/api/flush", {method: "POST"});
+    if (request !== flushId) return;
+    if (!results.length) { say("还没有写入过"); return; }
+    const failures = results.filter(r => !r.sent || !r.ok);
+    showCode(failures[0] || results[results.length - 1]);
+    if (results.every(r => !r.sent)) { say("EverOS 未连接"); return; }
+    if (failures.length) {
+      say(failures.length + " / " + results.length + " 个会话提取失败，见下方请求");
+      return;
+    }
+    say("已提交提取，5 秒后刷新");
+    flushTimer = setTimeout(refreshMems, 5000);
+  } catch (e) {
+    if (request === flushId) { fail(e); say("提取失败"); }
+  } finally {
+    if (request === flushId) btn.disabled = false;
+  }
+};
+
+let resetTimer = 0;
+function disarmReset(){
+  clearTimeout(resetTimer);
+  resetTimer = 0;
+  $("#btnReset").textContent = "清空";
+}
+$("#btnReset").onclick = async () => {
+  if (resetting || enrolling || openingMic) return;
+  if (binding.size) { say("请等认领完成再清空"); return; }
+  if (!resetTimer) {
+    $("#btnReset").textContent = "再点一次确认";
+    resetTimer = setTimeout(disarmReset, 4000);
+    return;
+  }
+  disarmReset();
+  resetting = true;
+  releaseMic();
+  queue.length = 0;
+  clearTimeout(flushTimer);
+  refreshId++;
+  flushId++;
+  $("#people").inert = true;
+  $("#btnRefresh").disabled = true;
+  $("#btnFlush").disabled = true;
+  try {
+    // 中断 fetch 并不能撤销服务端写入。等当前这一句完成后再清空。
+    if (processing) { say("等待当前识别完成后清空"); await processing; }
+    const state = await api("/api/reset", {method: "POST"});
+    mems = Object.create(null);
+    drafts = Object.create(null);
+    openBind.clear();
+    lastLit = freshKey = null;
+    spokeAt = 0;
+    clearFail();
+    clearResult();
+    setState(state);
+    say("已清空本地声纹");
+  } catch (e) {
+    fail(e);
+    say("清空失败");
+  } finally {
+    resetting = false;
+    $("#people").inert = false;
+    $("#btnRefresh").disabled = false;
+    $("#btnFlush").disabled = false;
+    updateControls();
+  }
+};
+
+/* ---------- 3D 房间：沙粒点阵 ---------- */
+const DEG = Math.PI / 180;
+const SLOT_ANGLES = [214, 326, 270, 159, 21].map(d => d * DEG), SLOT_R = 2.28, FIG = 1.22;
+const CENTERS = SLOT_ANGLES.map(a => [Math.cos(a) * SLOT_R, 0, Math.sin(a) * SLOT_R]);
+const HOME_PITCH = 28 * DEG, FOV = 52 * DEG;
+const G = {form: new Float32Array(5), act: new Float32Array(5), hear: 0, level: 0, yaw: 0, pitch: HOME_PITCH, drift: 0, drag: null, ok: false, vp: null};
+function rnd(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function buildParticles(){
+  const pos = [], from = [], meta = [], normals = [], layers = [];
+  const push = (p, f, kind, slot, seed, size, normal = [0, 1, 0]) => {
+    pos.push(...p); from.push(...f); meta.push(kind, slot, seed, size); normals.push(...normal);
+  };
+  // 地面先画，人物和中央设备按视角从远到近绘制。
+  const r = rnd(7);
+  for (let rad = .55; rad < 4.5; rad += .2){
+    const n = Math.floor(6.2832 * rad / .084);
+    for (let i = 0; i < n; i++){
+      const a = (i + r() * .3) / n * 6.2832, p = [Math.cos(a) * rad, 0, Math.sin(a) * rad];
+      push(p, p, 1, 9, r(), .016 + r() * .012);
+    }
+  }
+  const groundCount = pos.length / 3;
+  for (let s = 0; s < 5; s++){
+    const r = rnd(1000 + s * 77), c = CENTERS[s];
+    const yaw = Math.atan2(-c[0], -c[2] - (c[2] > 0 ? 1.36 : 0));
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const start = pos.length / 3;
+    for (let i = 0; i < 124; i++){
+      const a = i / 124 * 6.2832, p = [c[0] + Math.cos(a) * .62, .012, c[2] + Math.sin(a) * .62];
+      push(p, p, 2, s, i / 124, .019);
+    }
+    for (let i = 0; i < 42; i++){
+      const t = .28 + i / 42 * .61, p = [c[0] * (1 - t), .015, c[2] * (1 - t)];
+      push(p, p, 4, s, i / 42, .019);
+    }
+    // 留一层落在脚边的细砂，位置固定在地面。
+    for (let i = 0; i < 510; i++){
+      const a = r() * 6.2832, radius = .56 * Math.sqrt(r());
+      const p = [c[0] + Math.cos(a) * radius, .004, c[2] + Math.sin(a) * radius];
+      push(p, p, 5, s, r(), .008 + r() * .012);
+    }
+    const rotate = ([x, y, z]) => [x * cy + z * sy, y, -x * sy + z * cy];
+    const add = (point, normal) => {
+      const [x, y, z] = rotate(point), a = r() * 6.2832, d = Math.sqrt(r()) * .82;
+      push([c[0] + x * FIG, y * FIG, c[2] + z * FIG], [c[0] + Math.cos(a) * d, .01, c[2] + Math.sin(a) * d],
+        0, s, r(), .01 + r() * .015, rotate(normal));
+    };
+    // 每一层定义高度、左右半径、前后半径、横向偏移、前后偏移。
+    // 沿截面之间的斜面采样，肩颈与四肢连续过渡，侧光跟随表面坡度。
+    const loft = (sections, side = 1) => {
+      for (let j = 1; j < sections.length; j++){
+        const [y, rx, rz, x, z] = sections[j - 1], [y1, rx1, rz1, x1, z1] = sections[j];
+        const dy = y1 - y, dx = rx1 - rx, dz = rz1 - rz;
+        const n = Math.ceil(20400 * (rx + rz + rx1 + rz1) * .25 * Math.hypot(dy, dx, dz));
+        for (let i = 0; i < n; i++){
+          const t = r(), a = r() * 6.2832, u = Math.cos(a), v = Math.sin(a);
+          const width = rx + dx * t, depth = rz + dz * t, grain = (r() - .5) * .013;
+          const nx = u / width, nz = v / depth;
+          const ny = -(nx * (x1 - x + dx * u) + nz * (z1 - z + dz * v)) / dy;
+          add([side * (x + (x1 - x) * t + (width + grain) * u), y + dy * t, z + (z1 - z) * t + (depth + grain) * v],
+            [side * nx, ny, nz]);
+        }
+      }
+    };
+    loft([
+      [.76,.11,.062,0,0], [.84,.17,.115,0,-.01], [.97,.145,.10,0,0],
+      [1.13,.17,.115,0,0], [1.26,.208,.132,0,0], [1.355,.224,.103,0,-.008],
+      [1.39,.16,.093,0,0], [1.43,.07,.072,0,.012], [1.5,.06,.066,0,.022]
+    ]);
+    loft([
+      [1.465,.04,.055,0,.058], [1.515,.086,.106,0,.036], [1.62,.108,.128,0,.022],
+      [1.69,.092,.109,0,.018], [1.727,.056,.066,0,.016], [1.74,.006,.006,0,.015]
+    ]);
+    for (const m of [-1, 1]){
+      const step = m * (c[2] > 0 ? -.052 : .052);
+      loft([
+        [.68,.018,.025,.248,.08], [.75,.03,.049,.247,.07], [.82,.031,.036,.255,.056],
+        [.97,.05,.056,.267,.012], [1.04,.044,.052,.267,-.015], [1.19,.056,.067,.248,-.015],
+        [1.31,.065,.08,.22,-.01], [1.365,.032,.048,.206,-.008]
+      ], m);
+      loft([
+        [.007,.057,.122,.122,.064+step], [.046,.054,.114,.122,.06+step],
+        [.098,.037,.045,.12,step], [.285,.06,.07,.114,step-.018],
+        [.44,.057,.063,.11,.025+step*.6], [.61,.074,.089,.104,.01+step*.32],
+        [.815,.085,.10,.089,-.008]
+      ], m);
+    }
+    layers.push({center: c, slot: s, start, count: pos.length / 3 - start});
+  }
+  // 中间的设备
+  const start = pos.length / 3;
+  for (let i = 0; i < 1050; i++){
+    const a = r() * 6.2832, h = i < 860 ? r() : 1, rr = .22 * (1 - h * .35);
+    const p = [Math.cos(a) * rr, .02 + h * .46, Math.sin(a) * rr];
+    push(p, p, 3, 9, r(), .01 + r() * .008);
+  }
+  layers.push({center:[0,0,0], slot:-1, start, count:pos.length / 3 - start});
+  return {pos: new Float32Array(pos), from: new Float32Array(from), meta: new Float32Array(meta), normals: new Float32Array(normals), groundCount, layers};
+}
+const VS = `
+attribute vec3 aPos, aFrom, aNormal; attribute vec4 aMeta;
+uniform mat4 uVP; uniform float uT, uPx, uLevel, uHear, uCalm;
+uniform vec3 uCenter[5], uEye; uniform float uForm[5]; uniform float uAct[5];
+varying vec4 vCol;
+void main(){
+  float kind = aMeta.x, seed = aMeta.z, size = aMeta.w;
+  vec3 p = aPos, c = vec3(0.); float a = .3, form = 1., act = 0.;
+  for (int i = 0; i < 5; i++){ if (abs(aMeta.y - float(i)) < .5){ form = uForm[i]; act = uAct[i]; c = uCenter[i]; } }
+  vec3 silver = vec3(.78,.79,.79), gold = vec3(.94,.85,.71);
+  vec3 col = mix(silver, gold, act);
+  if (kind < .5){
+    if (form <= 0.) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      gl_PointSize = 1.;
+      vCol = vec4(0.);
+      return;
+    }
+    float h = clamp(aPos.y / 2.15, 0., 1.);
+    float delay = h * .46 + seed * .14;
+    float k = smoothstep(delay, delay + .4, form);
+    p = mix(aFrom, aPos, k);
+    vec2 offset = aFrom.xz - c.xz;
+    p.xz += vec2(-offset.y, offset.x) * k * (1. - k) * .8;
+    vec3 l = aPos - c;
+    float wave = sin(uT * 6. - l.y * 7. + seed) * act * uLevel;
+    p.xz += normalize(l.xz + vec2(.0001)) * wave * .024 * k;
+    p += .006 * uCalm * vec3(sin(uT + seed * 41.), sin(uT * 1.3 + seed * 73.), cos(uT * .9 + seed * 97.));
+    // 侧光与轮廓光保留明暗层次，背面的颗粒透过来少一些。
+    vec3 n = normalize(aNormal), view = normalize(uEye - aPos);
+    float facing = dot(n, view);
+    float key = max(0., dot(n, vec3(-.65, .74, .18)));
+    float rim = 1. - smoothstep(.02, .48, abs(facing));
+    float glint = pow(max(0., sin(seed * 127. + uT * 1.2)), 10.);
+    float light = .49 + .4 * key + .34 * rim + .3 * glint;
+    col *= min(1.04, light) * mix(.85, 1., act);
+    a = mix(.68, .96, act) * mix(.37, 1., smoothstep(-.55,.1,facing));
+    a *= (.2 + .8 * k) * smoothstep(0., .18, form);
+    size *= 1. + .08 * act;
+  } else if (kind < 1.5){
+    float y = 0.;
+    for (int i = 0; i < 5; i++){ float d = distance(aPos.xz, uCenter[i].xz); y += uAct[i] * uLevel * .08 * sin(d * 8. - uT * 6.) * exp(-d * .7); }
+    float d0 = length(aPos.xz);
+    y += uHear * uLevel * .06 * sin(d0 * 8. - uT * 6.) * exp(-d0 * .6);
+    p.y += y;
+    a = (.26 + abs(y) * 7.) * (1. - smoothstep(2.6, 4.6, d0));
+    col = mix(vec3(.51,.52,.53), gold, min(1., abs(y) * 12.));
+  } else if (kind < 2.5){
+    a = .035 + .32 * form + act * .52;
+  } else if (kind < 3.5){
+    col = mix(silver, gold, uHear);
+    a = .22 + .26 * seed + .22 * aPos.y + .25 * uHear;
+    p.y += .022 * sin(uT * 3. + seed * 30.) * (.2 + uHear);
+    p.xz *= 1. + .2 * uHear * uLevel;
+  } else if (kind < 4.5){
+    float pulse = 1. - smoothstep(0., .24, abs(seed - (fract(uT * .65) * 1.5 - .25)));
+    a = act * (.24 + .65 * pulse);
+  } else {
+    a = form * (.22 + .3 * act) * (1. - smoothstep(.05, .56, distance(c.xz, p.xz)));
+  }
+  gl_Position = uVP * vec4(p, 1.);
+  gl_PointSize = max(1., size * uPx / gl_Position.w);
+  vCol = vec4(col, a);
+}`;
+const FS = `precision mediump float; varying vec4 vCol;
+void main(){
+  vec2 d = gl_PointCoord - .5;
+  float alpha = vCol.a * (1. - smoothstep(.035, .25, dot(d, d)));
+  gl_FragColor = vec4(vCol.rgb * alpha, alpha);
+}`;
+function mul(a, b){ const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++){ let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+function persp(fov, asp, n, f){ const t = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+function lookAt(e, c){ let z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]]; let l = Math.hypot(...z); z = z.map(v => v / l); let x = [z[2], 0, -z[0]]; l = Math.hypot(...x); x = x.map(v => v / l);
+  const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]); }
+function showRoomFallback(){
+  G.ok = false;
+  $("#gl").hidden = true;
+  $("#labels").hidden = true;
+  $("#empty3d").textContent = "3D 画面暂不可用，仍可在下方查看声纹和记忆。";
+  $("#empty3d").hidden = false;
+}
+function initGL(){
+  const cv = $("#gl"), gl = cv.getContext("webgl", {antialias: false, alpha: false});
+  if (!gl) return showRoomFallback();
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  const P = buildParticles();
+  const bind = (name, data, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); const loc = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); };
+  bind("aPos", P.pos, 3); bind("aFrom", P.from, 3); bind("aMeta", P.meta, 4); bind("aNormal", P.normals, 3);
+  const U = n => gl.getUniformLocation(pr, n);
+  gl.uniform3fv(U("uCenter"), new Float32Array(CENTERS.flat()));
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0.052, 0.056, 0.064, 1);
+  Object.assign(G, {ok: true, gl, layers: P.layers, groundCount: P.groundCount, u: {vp: U("uVP"), eye: U("uEye"), t: U("uT"), px: U("uPx"), level: U("uLevel"), hear: U("uHear"), calm: U("uCalm"), form: U("uForm"), act: U("uAct")}});
+  cv.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    G.drag = {x: e.clientX, y: e.clientY, yaw: G.yaw, pitch: G.pitch};
+    cv.setPointerCapture(e.pointerId);
+    cv.classList.add("drag");
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!e.isPrimary || !G.drag) return;
+    G.yaw = G.drag.yaw - (e.clientX - G.drag.x) * .006;
+    G.pitch = Math.max(12 * DEG, Math.min(77 * DEG, G.drag.pitch + (e.clientY - G.drag.y) * .004));
+  });
+  cv.addEventListener("lostpointercapture", () => { G.drag = null; cv.classList.remove("drag"); });
+  cv.addEventListener("dblclick", () => { G.yaw = 0; G.pitch = HOME_PITCH; G.drift = 0; });
+}
+// 机位绕人物中心转动。用移轴取景减轻广角下画面两侧的人物外倾。
+function roomCamera(w, h, yaw, pitch){
+  const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+  const shift = Math.min(pitch * .72, (Math.PI / 2 - pitch) * .45);
+  const lens = pitch - shift, sl = Math.sin(lens), cl = Math.cos(lens), cs = Math.cos(shift);
+  const target = 1.05, projection = persp(FOV, w / h, .1, 60);
+  projection[9] = -projection[5] * Math.tan(shift);
+  // 旋转时也按每个已入场人物的头顶、脚底和左右边界留出空间。
+  const base = 4.95, front = Math.max(G.form[3], G.form[4]);
+  let dist = base;
+  const bottom = w <= 900 ? Math.max(.29, 1 - 330 / h) : Math.min(.64, 1 - 200 / h);
+  for (let i = 0; i < CENTERS.length; i++){
+    if (!G.form[i]) continue;
+    const [x,,z] = CENTERS[i];
+    // 自动环绕只改变视角，预留这段弧长，避免镜头来回变焦。
+    const side = x * Math.cos(G.yaw) - z * Math.sin(G.yaw);
+    const depth = x * Math.sin(G.yaw) + z * Math.cos(G.yaw);
+    for (const y of [-target, 1.98 * FIG - target]){
+      const v = y * cp - depth * sp;
+      const vertical = projection[5] * Math.abs(v) / (cs * (v > 0 ? .82 : bottom));
+      const horizontal = projection[0] * (Math.abs(side) + .65) / .95;
+      const fit = (Math.max(vertical, horizontal) + y * sl + depth * cl) / cs;
+      dist = Math.max(dist, base + (fit - base) * G.form[i]);
+    }
+  }
+  dist = Math.max(dist, base + .66 * front);
+  const eye = [sy * cp * dist, target + sp * dist, cy * cp * dist];
+  const aim = [eye[0] - sy * cl, eye[1] - sl, eye[2] - cy * cl];
+  return {eye, vp: mul(projection, lookAt(eye, aim)), px: projection[5] * h * .5};
+}
+function placeLabels(vp, px, w, h){
+  const items = labelNodes.map(node => {
+    const slot = +node.dataset.slot, [x,,z] = CENTERS[slot], y = 1.98 * FIG;
+    const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+    const left = (1 + (vp[0] * x + vp[4] * y + vp[8] * z + vp[12]) / cw) * w / 2;
+    const top = (1 - (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / cw) * h / 2;
+    const foot = (1 - (vp[1] * x + vp[9] * z + vp[13]) / (cw - vp[7] * y)) * h / 2;
+    return {node, slot, left, top, foot, scale: px / cw, half: node.offsetWidth / 2};
+  });
+  // 拖动经过其他人时，把姓名让到身侧。当前说话人优先。
+  const occupied = [];
+  items.sort((a,b) => G.act[b.slot] - G.act[a.slot]);
+  for (const item of items){
+    const {node, left, top, scale, half} = item;
+    const offset = .38 * scale + half;
+    const options = [left, left - offset, left + offset].map(x => Math.min(w - half - 8, Math.max(half + 8, x)));
+    const free = options.find(x =>
+      !occupied.some(b => Math.abs(x - b.x) < half + b.half + 5 && Math.abs(top - b.top) < 25) &&
+      !items.some(b => b !== item && top > b.top + .24 * b.scale && top < b.foot + 20 && Math.abs(x - b.left) < half + b.scale * .31)
+    );
+    const x = free ?? options[0];
+    node.style.visibility = free == null && G.act[item.slot] < .4 ? "hidden" : "visible";
+    node.style.transform = `translate(${x.toFixed(1)}px,${top.toFixed(1)}px) translate(-50%,-100%)`;
+    if (node.style.visibility === "visible") occupied.push({x, top, half});
+  }
+}
+let lastT = 0;
+function frame(now){
+  if (!G.ok) return;
+  requestAnimationFrame(frame);
+  if (!G.drag && !hearing && now - lastT < 32) return;
+  const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
+  const ease = (cur, tgt, rate) => reduce ? tgt : cur + (tgt - cur) * Math.min(1, dt * rate);
+  const recent = spokeAt > 0 && now - spokeAt < 3600;
+  const activeId = hearing ? liveSpeaker : (recent ? lastLit : null);
+  for (let i = 0; i < 5; i++){
+    const id = slots[i];
+    if (reduce) G.form[i] = id ? 1 : 0;
+    else G.form[i] = id ? Math.min(1, G.form[i] + dt / 1.6) : Math.max(0, G.form[i] - dt / 0.9);
+    const on = id && activeId === id;
+    G.act[i] = ease(G.act[i], on ? 1 : 0, on ? 7 : 2.2);
+  }
+  G.hear = ease(G.hear, hearing ? 1 : 0, 6);
+  G.level = ease(G.level, hearing && !reduce ? micLevel : 0, 10);
+  for (let i = 0; i < labelNodes.length; i++){ const d = labelNodes[i]; d.classList.toggle("lit", G.act[+d.dataset.slot] > 0.4); }
+  const gl = G.gl, cv = gl.canvas, dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (!reduce && !G.drag) G.drift += dt;
+  const yaw = G.yaw + Math.sin(G.drift / 11) * .045;
+  const {eye, vp, px} = roomCamera(w, h, yaw, G.pitch);
+  G.vp = vp;
+  gl.uniformMatrix4fv(G.u.vp, false, vp); gl.uniform3fv(G.u.eye, eye);
+  gl.uniform1f(G.u.t, reduce ? 0 : now / 1000); gl.uniform1f(G.u.px, px * dpr);
+  gl.uniform1f(G.u.level, G.level); gl.uniform1f(G.u.hear, G.hear); gl.uniform1f(G.u.calm, reduce ? 0 : 1);
+  gl.uniform1fv(G.u.form, G.form); gl.uniform1fv(G.u.act, G.act);
+  gl.drawArrays(gl.POINTS, 0, G.groundCount);
+  for (const layer of G.layers) layer.depth = layer.center[0] * eye[0] + layer.center[2] * eye[2];
+  G.layers.sort((a, b) => a.depth - b.depth);
+  for (const layer of G.layers){
+    if (layer.slot >= 0 && G.form[layer.slot] === 0) continue;
+    gl.drawArrays(gl.POINTS, layer.start, layer.count);
+  }
+  placeLabels(vp, px, w, h);
+}
+async function boot(){
+  try { setState(await api("/api/state")); clearFail(); if (ST.status.loading) setTimeout(boot, 3000); }
+  catch (e) { fail(e); setTimeout(boot, 5000); }
+}
+$("#gl").addEventListener("webglcontextlost", showRoomFallback);
+try { initGL(); } catch (e) { showRoomFallback(); }
+requestAnimationFrame(frame); boot();
+</script>
+</body>
+</html>
