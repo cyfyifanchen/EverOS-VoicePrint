@@ -1,14 +1,14 @@
-"""声纹：用 3D-Speaker 的 CAM++ 模型把一段语音变成一个向量。
+"""Extract speaker embeddings with CAM++ from 3D-Speaker.
 
-模型结构来自 3D-Speaker 仓库（speakerlab.models.campplus），权重从 ModelScope 下载。
-特征提取和 speakerlab/bin/infer_sv.py 保持一致：80 维 FBank，做均值归一。
+The model uses speakerlab.models.campplus with weights from ModelScope.
+Feature extraction follows speakerlab/bin/infer_sv.py with 80 mean-centered filter banks.
 """
 import sys
 from pathlib import Path
 
 import numpy as np
 
-# model_id -> (revision, 权重文件名, embedding 维度)，取自 3D-Speaker 的 infer_sv.py
+# Map model IDs to (revision, weights filename, embedding size) as in 3D-Speaker infer_sv.py.
 SUPPORTED = {
     "iic/speech_campplus_sv_zh-cn_16k-common": ("v1.0.0", "campplus_cn_common.bin", 192),
     "iic/speech_campplus_sv_zh_en_16k-common_advanced": ("v1.0.0", "campplus_cn_en_common.pt", 192),
@@ -16,7 +16,7 @@ SUPPORTED = {
 
 
 def speech_region(wav: np.ndarray):
-    """用 20 ms 帧能量估计有效时长，声纹两端保留 120 ms，保留句中停顿。"""
+    """Estimate speech from 20 ms frames. Keep pauses and up to 120 ms of padding per side."""
     frame_len = 320
     n_frames = len(wav) // frame_len
     if not n_frames:
@@ -36,11 +36,11 @@ def speech_region(wav: np.ndarray):
 class Voiceprint:
     def __init__(self, repo_dir: str, model_id: str):
         if model_id not in SUPPORTED:
-            raise ValueError(f"暂不支持的声纹模型 {model_id}，可选：{list(SUPPORTED)}")
+            raise ValueError(f"Unsupported voiceprint model {model_id}. Choose one of {list(SUPPORTED)}.")
         repo = Path(repo_dir).resolve()
         if not (repo / "speakerlab").is_dir():
             raise FileNotFoundError(
-                f"没找到 3D-Speaker 代码：{repo}。先运行 git clone https://github.com/modelscope/3D-Speaker.git"
+                f"3D-Speaker source missing at {repo}. Run the project launcher or check SPEAKER_REPO."
             )
         if str(repo) not in sys.path:
             sys.path.insert(0, str(repo))
@@ -64,7 +64,7 @@ class Voiceprint:
         self.dim = dim
 
     def embed(self, wav: np.ndarray) -> np.ndarray:
-        """wav：16k 单声道 float32，范围 [-1, 1]。返回归一化后的向量。"""
+        """Return a unit embedding for 16 kHz mono float32 samples in [-1, 1]."""
         torch = self._torch
         with torch.no_grad():
             x = torch.from_numpy(wav).unsqueeze(0)

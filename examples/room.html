@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EverOS · 声场视角对比</title>
+<title>EverOS Voiceprint · Camera preview</title>
 <style>
 
-/* 布局：上面是一个俯视的 3D 房间（沙粒点阵人形，说话的人亮起），控制和字幕叠在房间上；下面是比对细节，每个人的记忆，提问结果 */
+/* The active speaker lights up inside the particle room. */
 :root{
   color-scheme:dark;
   --bg:#0B0C0D; --surface:#131416; --sunk:#1B1C1E; --ink:#E6E4DE; --muted:#9C9C9A; --line:#2B2C2D;
   --accent:#D1BFA2; --silver:#C2C3C2; --warn:#C5A97F; --bad:#D19483;
-  --font-body:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"SF Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --r:10px;
 }
@@ -22,7 +22,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* ---------- 房间 ---------- */
+/* ---------- Room ---------- */
 .scene{position:relative;height:clamp(460px,70vh,760px);overflow:hidden;background:#0D0E10;border-bottom:1px solid var(--line);touch-action:pan-y}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #gl.drag{cursor:grabbing}
@@ -100,40 +100,47 @@ output{width:36px;font-family:var(--font-mono);color:var(--ink)}
  h1{font-size:19px}
 }
 @media(max-width:540px){
- .controlbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px 20px}
+ .controlbar{display:grid;grid-template-columns:1fr 1.2fr;gap:12px 8px;padding:14px 12px 20px}
  label{gap:6px;white-space:nowrap}
  input[type=range]{width:100%}
  .switch{justify-content:stretch}
- .switch button{padding:6px 0;flex:1}
+ .switch button{padding:6px 5px;flex:1}
  .angle{grid-row:3;grid-column:1/-1}
  .reset{grid-column:2;grid-row:1}
  .hud.bl,.hud.br{bottom:14px}
  .lab span{display:none}
+ .controlbar select{padding:7px 8px;min-width:0;max-width:100%}
+ .hud.bl{max-width:51%}
+ .hud.tr{max-width:38%;text-align:right}
+}
+@media(max-width:370px){
+ .controlbar label:not(.angle){flex-direction:column;align-items:stretch;gap:2px}
+ .hud.tr{max-width:29%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <section class="scene">
   <canvas id="now"></canvas><canvas id="then" hidden></canvas>
   <div id="labels" class="labels"></div>
-  <div id="empty3d" class="empty3d" hidden>请使用支持 WebGL 的浏览器查看</div>
-  <div class="hud tl"><div class="eyebrow">EVEROS × 3D-SPEAKER</div><h1>声场视角对比</h1></div>
-  <div class="hud tr"><span class="note">离线预览 · 模拟声纹</span></div>
-  <div class="hud bl"><p class="note">拖动旋转视角，双击复位</p></div>
+  <div id="empty3d" class="empty3d" hidden>Please use a browser with WebGL support.</div>
+  <div class="hud tl"><div class="eyebrow">EVEROS VOICEPRINT</div><h1>Camera preview</h1></div>
+  <div class="hud tr"><span class="note">Simulated voices</span></div>
+  <div class="hud bl"><p class="note">Drag to rotate. Double-click to reset.</p></div>
   <div class="hud br"><span class="note" id="fov"></span></div>
 </section>
 <div class="controlbar">
-  <div class="switch" role="group" aria-label="选择版本">
-    <button id="previous" aria-pressed="false">原版</button><button id="new" aria-pressed="true">新版</button>
+  <div class="switch" role="group" aria-label="Camera preset">
+    <button id="previous" aria-pressed="false">Original</button><button id="new" aria-pressed="true">Current</button>
   </div>
-  <label>人数 <select id="count"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
-  <label>说话人 <select id="active"></select></label>
-  <label class="angle">俯角 <input type="range" id="pitch" min="12" max="77" value="28"><output for="pitch" id="val">28°</output></label>
-  <button class="reset" id="reset">恢复机位</button>
+  <label>People <select id="count"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+  <label>Speaker <select id="active"></select></label>
+  <label class="angle">Pitch <input type="range" id="pitch" min="12" max="77" value="28"><output for="pitch" id="val">28°</output></label>
+  <button class="reset" id="reset">Reset camera</button>
 </div>
 <script>
 const $ = s=>document.querySelector(s);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const names=["林月","Alex","周言","许言心","纪彤"];
+const names=["Lin Yue","Xiaoman","Zhou Yan","Alex","Mia"];
 let slots=[],labelNodes=[],hearing=true,liveSpeaker=names[0],lastLit=null,spokeAt=0,micLevel=0;
 const api=[
 function(canvas){
@@ -147,7 +154,7 @@ function buildParticles(){
   const push = (p, f, kind, slot, seed, size, normal = [0, 1, 0]) => {
     pos.push(...p); from.push(...f); meta.push(kind, slot, seed, size); normals.push(...normal);
   };
-  // 人形：在椭球和胶囊体的表面撒点
+  // Sample points on ellipsoid and capsule surfaces.
   for (let s = 0; s < 5; s++){
     const r = rnd(1000 + s * 77), c = CENTERS[s], yaw = Math.atan2(-c[0], -c[2]), cy = Math.cos(yaw), sy = Math.sin(yaw);
     const dir = () => { const u = r() * 2 - 1, t = r() * 6.2832, q = Math.sqrt(1 - u * u); return [q * Math.cos(t), u, q * Math.sin(t)]; };
@@ -169,27 +176,27 @@ function buildParticles(){
         add(a.map((v, j) => v + (b[j] - v) * t + d[j] * k), d);
       }
     };
-    ell(0, 1.60, 0, .115, .14, .125, 260);                       // 头
-    cap([0, 1.42, 0], [0, 1.47, 0], .05, 40);                    // 颈
-    cap([-.20, 1.345, 0], [.20, 1.345, 0], .078, 195);          // 肩
-    ell(0, 1.13, 0, .195, .28, .12, 550);                       // 躯干
-    ell(0, .86, 0, .17, .12, .11, 170);                          // 髋
+    ell(0, 1.60, 0, .115, .14, .125, 260);                       // Head
+    cap([0, 1.42, 0], [0, 1.47, 0], .05, 40);                    // Neck
+    cap([-.20, 1.345, 0], [.20, 1.345, 0], .078, 195);          // Shoulders
+    ell(0, 1.13, 0, .195, .28, .12, 550);                       // Torso
+    ell(0, .86, 0, .17, .12, .11, 170);                          // Hips
     for (const m of [-1, 1]){
-      cap([m * .235, 1.33, 0], [m * .28, 1.03, .01], .056, 115); // 上臂
-      cap([m * .28, 1.03, .01], [m * .26, .79, .06], .042, 90);  // 前臂
-      ell(m * .26, .735, .067, .031, .072, .046, 40);            // 手
-      cap([m * .10, .82, 0], [m * .11, .45, .01], .072, 150);    // 大腿
-      cap([m * .11, .45, .01], [m * .11, .07, 0], .055, 130);    // 小腿
-      ell(m * .11, .03, .06, .05, .03, .11, 40);                 // 脚
+      cap([m * .235, 1.33, 0], [m * .28, 1.03, .01], .056, 115); // Upper arm
+      cap([m * .28, 1.03, .01], [m * .26, .79, .06], .042, 90);  // Forearm
+      ell(m * .26, .735, .067, .031, .072, .046, 40);            // Hand
+      cap([m * .10, .82, 0], [m * .11, .45, .01], .072, 150);    // Thigh
+      cap([m * .11, .45, .01], [m * .11, .07, 0], .055, 130);    // Lower leg
+      ell(m * .11, .03, .06, .05, .03, .11, 40);                 // Foot
     }
-    // 脚下的虚线圈，和通向中间设备的虚线
+    // Dotted rings and connectors to the microphone
     for (let i = 0; i < 96; i++){ const a = i / 96 * 6.2832; const p = [c[0] + Math.cos(a) * .62, .012, c[2] + Math.sin(a) * .62]; push(p, p, 2, s, i / 96, .023); }
     for (let i = 0; i < 34; i++){ const t = .32 + i / 34 * .54; const p = [c[0] * (1 - t), .015, c[2] * (1 - t)]; push(p, p, 4, s, i / 34, .023); }
   }
-  // 地面：一圈一圈的点
+  // Concentric dots on the floor
   const r = rnd(7);
   for (let rad = .55; rad < 4.5; rad += .2){ const n = Math.floor(6.2832 * rad / .1); for (let i = 0; i < n; i++){ const a = (i + r() * .3) / n * 6.2832; const p = [Math.cos(a) * rad, 0, Math.sin(a) * rad]; push(p, p, 1, 9, r(), .022 + r() * .012); } }
-  // 中间的设备
+  // Center microphone
   for (let i = 0; i < 620; i++){
     const a = r() * 6.2832, h = r(), rr = .22 * (1 - h * .35);
     const p = [Math.cos(a) * rr, .02 + h * .46, Math.sin(a) * rr];
@@ -225,7 +232,7 @@ void main(){
     float wave = sin(uT * 6. - l.y * 7. + seed) * act * uLevel;
     p.xz += normalize(l.xz + vec2(.0001)) * wave * .024 * k;
     p += .006 * uCalm * vec3(sin(uT + seed * 41.), sin(uT * 1.3 + seed * 73.), cos(uT * .9 + seed * 97.));
-    // 侧光与轮廓光保留明暗层次，背面的颗粒透过来少一些。
+    // Side and rim lighting define the silhouette. Fade particles on the far side.
     vec3 n = normalize(aNormal), view = normalize(uEye - aPos);
     float facing = dot(n, view);
     float key = max(0., dot(n, vec3(-.65, .74, .18)));
@@ -274,7 +281,7 @@ function showRoomFallback(){
   G.ok = false;
   $("#gl").hidden = true;
   $("#labels").hidden = true;
-  $("#empty3d").textContent = "3D 画面暂不可用，仍可在下方查看声纹和记忆。";
+  $("#empty3d").textContent = "3D preview unavailable. Check that WebGL is enabled.";
   $("#empty3d").hidden = false;
 }
 function initGL(){
@@ -318,7 +325,7 @@ function frame(now){
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
   const fov = 0.62, yaw = G.yaw + (reduce ? 0 : Math.sin(now / 12000) * .06);
-  // 前排有人时稍向后取景，让两排姓名错开，也给底部字幕留出空间。
+  // Pull back when the front row is occupied to keep names clear of the subtitles.
   const front = Math.max(G.form[3], G.form[4]);
   const dist = Math.max(w < 700 ? 11.8 : 8.8, 8.6 * h / w) * (1 + front * (w <= 900 ? .22 : .1));
   const eye = [Math.sin(yaw) * Math.cos(G.pitch) * dist, Math.sin(G.pitch) * dist + 0.6, Math.cos(yaw) * Math.cos(G.pitch) * dist];
@@ -354,7 +361,7 @@ function buildParticles(){
   const push = (p, f, kind, slot, seed, size, normal = [0, 1, 0]) => {
     pos.push(...p); from.push(...f); meta.push(kind, slot, seed, size); normals.push(...normal);
   };
-  // 地面先画，人物和中央设备按视角从远到近绘制。
+  // Draw the floor first, then sort the people and microphone from back to front.
   const r = rnd(7);
   for (let rad = .55; rad < 4.5; rad += .2){
     const n = Math.floor(6.2832 * rad / .084);
@@ -377,7 +384,7 @@ function buildParticles(){
       const t = .28 + i / 42 * .61, p = [c[0] * (1 - t), .015, c[2] * (1 - t)];
       push(p, p, 4, s, i / 42, .019);
     }
-    // 留一层落在脚边的细砂，位置固定在地面。
+    // Keep a layer of stationary grains around the feet.
     for (let i = 0; i < 510; i++){
       const a = r() * 6.2832, radius = .56 * Math.sqrt(r());
       const p = [c[0] + Math.cos(a) * radius, .004, c[2] + Math.sin(a) * radius];
@@ -389,8 +396,8 @@ function buildParticles(){
       push([c[0] + x * FIG, y * FIG, c[2] + z * FIG], [c[0] + Math.cos(a) * d, .01, c[2] + Math.sin(a) * d],
         0, s, r(), .01 + r() * .015, rotate(normal));
     };
-    // 每一层定义高度、左右半径、前后半径、横向偏移、前后偏移。
-    // 沿截面之间的斜面采样，肩颈与四肢连续过渡，侧光跟随表面坡度。
+    // Each section defines height, lateral and depth radii, then lateral and depth offsets.
+    // Sample between sections for smooth joints and side lighting that follows the surface.
     const loft = (sections, side = 1) => {
       for (let j = 1; j < sections.length; j++){
         const [y, rx, rz, x, z] = sections[j - 1], [y1, rx1, rz1, x1, z1] = sections[j];
@@ -431,7 +438,7 @@ function buildParticles(){
     }
     layers.push({center: c, slot: s, start, count: pos.length / 3 - start});
   }
-  // 中间的设备
+  // Center microphone
   const start = pos.length / 3;
   for (let i = 0; i < 1050; i++){
     const a = r() * 6.2832, h = i < 860 ? r() : 1, rr = .22 * (1 - h * .35);
@@ -469,7 +476,7 @@ void main(){
     float wave = sin(uT * 6. - l.y * 7. + seed) * act * uLevel;
     p.xz += normalize(l.xz + vec2(.0001)) * wave * .024 * k;
     p += .006 * uCalm * vec3(sin(uT + seed * 41.), sin(uT * 1.3 + seed * 73.), cos(uT * .9 + seed * 97.));
-    // 侧光与轮廓光保留明暗层次，背面的颗粒透过来少一些。
+    // Side and rim lighting define the silhouette. Fade particles on the far side.
     vec3 n = normalize(aNormal), view = normalize(uEye - aPos);
     float facing = dot(n, view);
     float key = max(0., dot(n, vec3(-.65, .74, .18)));
@@ -520,7 +527,7 @@ function showRoomFallback(){
   G.ok = false;
   $("#gl").hidden = true;
   $("#labels").hidden = true;
-  $("#empty3d").textContent = "3D 画面暂不可用，仍可在下方查看声纹和记忆。";
+  $("#empty3d").textContent = "3D preview unavailable. Check that WebGL is enabled.";
   $("#empty3d").hidden = false;
 }
 function initGL(){
@@ -551,21 +558,21 @@ function initGL(){
   cv.addEventListener("lostpointercapture", () => { G.drag = null; cv.classList.remove("drag"); });
   cv.addEventListener("dblclick", () => { G.yaw = 0; G.pitch = HOME_PITCH; G.drift = 0; });
 }
-// 机位绕人物中心转动。用移轴取景减轻广角下画面两侧的人物外倾。
+// Orbit around the group. Lens shift reduces the lean of figures at the edges.
 function roomCamera(w, h, yaw, pitch){
   const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
   const shift = Math.min(pitch * .72, (Math.PI / 2 - pitch) * .45);
   const lens = pitch - shift, sl = Math.sin(lens), cl = Math.cos(lens), cs = Math.cos(shift);
   const target = 1.05, projection = persp(FOV, w / h, .1, 60);
   projection[9] = -projection[5] * Math.tan(shift);
-  // 旋转时也按每个已入场人物的头顶、脚底和左右边界留出空间。
+  // Keep the full extent of each figure in frame while rotating.
   const base = 4.95, front = Math.max(G.form[3], G.form[4]);
   let dist = base;
   const bottom = w <= 900 ? Math.max(.29, 1 - 330 / h) : Math.min(.64, 1 - 200 / h);
   for (let i = 0; i < CENTERS.length; i++){
     if (!G.form[i]) continue;
     const [x,,z] = CENTERS[i];
-    // 自动环绕只改变视角，预留这段弧长，避免镜头来回变焦。
+    // Allow for the full orbit arc to avoid zoom changes.
     const side = x * Math.cos(G.yaw) - z * Math.sin(G.yaw);
     const depth = x * Math.sin(G.yaw) + z * Math.cos(G.yaw);
     for (const y of [-target, 1.98 * FIG - target]){
@@ -590,7 +597,7 @@ function placeLabels(vp, px, w, h){
     const foot = (1 - (vp[1] * x + vp[9] * z + vp[13]) / (cw - vp[7] * y)) * h / 2;
     return {node, slot, left, top, foot, scale: px / cw, half: node.offsetWidth / 2};
   });
-  // 拖动经过其他人时，把姓名让到身侧。当前说话人优先。
+  // Move overlapping labels to the side, prioritizing the current speaker.
   const occupied = [];
   items.sort((a,b) => G.act[b.slot] - G.act[a.slot]);
   for (const item of items){
@@ -658,7 +665,7 @@ function fill(){
  slots=names.slice(0,count);
  if(!slots.includes(liveSpeaker) && liveSpeaker!==null)liveSpeaker=slots[0];
  const list=$("#active");
- list.replaceChildren(...slots.map(name=>new Option(name,name)),new Option("静默",""));
+ list.replaceChildren(...slots.map(name=>new Option(name,name)),new Option("Silent",""));
  list.value=liveSpeaker||"";
  labelNodes=slots.map((name,i)=>{
    const d=document.createElement("div"),b=document.createElement("b");
@@ -677,7 +684,7 @@ function use(version){
  if(!current.G.ok)return;
  $("#previous").setAttribute("aria-pressed",String(!index));
  $("#new").setAttribute("aria-pressed",String(!!index));
- $("#fov").textContent="垂直视野 "+(index?"52°":"35.5°");
+ $("#fov").textContent="Vertical FOV "+(index?"52°":"35.5°");
  $("#pitch").min=index?"12":"26";
  current.G.form.set(names.map(name=>slots.includes(name)?1:0));
  current.G.act.set(names.map(name=>name===liveSpeaker?1:0));

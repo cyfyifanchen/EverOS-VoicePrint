@@ -1,12 +1,15 @@
-"""转写：3D-Speaker 不做语音转文字，这里用同一生态的 FunASR。"""
+"""Transcribe speech locally with FunASR alongside 3D-Speaker voice matching."""
 import os
 import tempfile
 
 import numpy as np
 import soundfile as sf
 
-# FunASR 的短名对应的 ModelScope 模型
+DEFAULT_MODEL = "paraformer-en"
+
+# Map FunASR aliases to ModelScope model IDs.
 NAMES = {
+    "paraformer-en": "iic/speech_paraformer-large-vad-punc_asr_nat-en-16k-common-vocab10020",
     "paraformer-zh": "iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
     "ct-punc": "iic/punc_ct-transformer_cn-en-common-vocab471067-large",
     "fsmn-vad": "iic/speech_fsmn_vad_zh-cn-16k-common-pytorch",
@@ -14,7 +17,7 @@ NAMES = {
 
 
 def fetch(model_id: str, revision=None) -> str:
-    """模型已经下载过就直接用本机的，不联网检查；断网或者被限流时也能启动。"""
+    """Use cached weights when available so startup can succeed offline."""
     from modelscope.hub.snapshot_download import snapshot_download
 
     kw = {"revision": revision} if revision else {}
@@ -25,11 +28,11 @@ def fetch(model_id: str, revision=None) -> str:
 
 
 class ASR:
-    def __init__(self, model: str = "paraformer-zh"):
+    def __init__(self, model: str = DEFAULT_MODEL):
         from funasr import AutoModel
 
         kw = {"model": fetch(NAMES.get(model, model)), "disable_update": True}
-        # 标点和人声检测拿不到也不影响转写：没有标点，或者杂音可能被转成乱字
+        # Transcription still works without punctuation or voice activity detection.
         for key, name in (("punc_model", "ct-punc"), ("vad_model", "fsmn-vad")):
             try:
                 kw[key] = fetch(NAMES[name])
@@ -38,7 +41,7 @@ class ASR:
         self.model = AutoModel(**kw)
 
     def transcribe(self, wav: np.ndarray) -> str:
-        # FunASR 原生支持直接传 16kHz float32 数组，避免频繁写临时 WAV；不支持时自动回退文件方式
+        # Pass 16 kHz float32 samples directly. Older backends may require a temporary WAV file.
         try:
             res = self.model.generate(input=np.ascontiguousarray(wav, dtype=np.float32))
         except (TypeError, ValueError, AttributeError):

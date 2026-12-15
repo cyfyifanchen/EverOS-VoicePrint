@@ -1,6 +1,7 @@
-"""EverOS × 3D-Speaker 声纹分人记忆 POC：本地服务。
+"""EverOS Voiceprint local service.
 
-流程：浏览器录一句话 -> 声纹向量 -> 和登记过的人比对 -> 转写 -> 带着 sender_id 写入 EverOS。
+Match a speaker and transcribe each turn locally, then use the speaker ID
+to save or retrieve memories in EverOS.
 """
 import io
 import json
@@ -22,6 +23,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from .asr import DEFAULT_MODEL as DEFAULT_ASR_MODEL
 from .everos import EverOS
 from .voiceprint import speech_region
 
@@ -42,16 +44,16 @@ def env(name, default=""):
 CFG = {
     "threshold": float(env("MATCH_THRESHOLD", "0.45")),
     "min_seconds": float(env("MIN_SECONDS", "1.0")),
-    # 最高分低于这个值，才认为是一个没听过的新声音
+    # Create a guest only if every existing profile scores below this threshold.
     "new_below": float(env("NEW_SPEAKER_BELOW", "0.30")),
-    # 新声音至少要这么长才自动建档，太短的片段建出来的声纹不可靠
+    # Short clips produce unreliable voiceprints.
     "new_min_seconds": float(env("NEW_SPEAKER_MIN_SECONDS", "2.0")),
     "session_mode": env("SESSION_MODE", "per_user"),
     "room_id": env("ROOM_ID", "room_" + datetime.now().strftime("%Y%m%d")),
     "sv_model": env("SV_MODEL_ID", "iic/speech_campplus_sv_zh-cn_16k-common"),
     "asr_on": env("ASR", "on").lower() in ("on", "1", "true", "yes"),
     "keep_last_audio": env("KEEP_LAST_AUDIO", "off").lower() in ("on", "1", "true", "yes"),
-    "asr_model": env("ASR_MODEL", "paraformer-zh"),
+    "asr_model": env("ASR_MODEL", DEFAULT_ASR_MODEL),
 }
 everos = EverOS(env("EVEROS_BASE_URL", "https://api.evermind.ai"), env("EVEROS_API_KEY"),
                 env("EVEROS_API_PREFIX", "/api/v2"), env("EVEROS_APP_ID", "voiceprint_poc"),
@@ -61,14 +63,14 @@ MODELS = {"vp": None, "asr": None, "vp_error": None, "asr_error": None, "loading
 VP_LOCK = threading.Lock()
 ASR_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="asr")
 IO_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="everos")
-STATE_LOCK = threading.Lock()    # 注册表读写串行（不包裹网络请求）
+STATE_LOCK = threading.Lock()  # Serialize registry access. Release before network calls.
 STATE = {"speakers": {}, "log": [], "sessions": []}
 IN_FLIGHT = Counter()
 BINDING = set()
 REGISTRY_EPOCH = 0
 
 
-# ---------- 注册表 ----------
+# ---------- Registry ----------
 def load_registry():
     saved = {"speakers": {}, "log": [], "sessions": []}
     if REG_FILE.exists():
@@ -78,7 +80,7 @@ def load_registry():
 
 
 def save_registry():
-    """调用方持有 STATE_LOCK。写盘失败时回到上次成功保存的状态。"""
+    """Save under STATE_LOCK and restore the last saved state if the write fails."""
     tmp = None
     try:
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=REG_FILE.parent,
@@ -105,7 +107,7 @@ def normalize(v):
 
 
 def strip_of(emb):
-    """给页面画声纹条用：取向量前 36 维的绝对值，缩放到 0~1。"""
+    """Scale the first 36 embedding magnitudes to [0, 1] for the voiceprint bars."""
     a = np.abs(np.asarray(emb[:36], dtype=np.float32))
     return [round(float(x), 3) for x in (a / (a.max() + 1e-9))]
 
@@ -146,24 +148,24 @@ def session_for(sender_id):
     return sid
 
 
-# ---------- 音频 ----------
+# ---------- Audio ----------
 def read_wav(audio: UploadFile) -> np.ndarray:
     data = audio.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(413, "音频文件太大（超过 20MB），请裁短后再试。")
+        raise HTTPException(413, "This file exceeds 20 MiB. Trim the recording and try again.")
     try:
         with sf.SoundFile(io.BytesIO(data)) as source:
             sr = source.samplerate
             if not 8000 <= sr <= 192000 or source.channels > 8:
-                raise HTTPException(400, "请上传 8–192 kHz、最多 8 声道的音频。")
+                raise HTTPException(400, "Use a sample rate of 8 to 192 kHz and up to 8 channels.")
             if source.frames > 120 * sr or source.frames * source.channels > MAX_UPLOAD_BYTES:
-                raise HTTPException(413, "音频过长，请截取两分钟以内的片段。")
+                raise HTTPException(413, "Too many audio samples. Try a shorter clip, up to two minutes.")
             wav = source.read(dtype="float32", always_2d=True)
     except (ValueError, RuntimeError, OSError):
-        raise HTTPException(400, "读不了这段音频。请用 WAV 文件，或者直接用页面上的麦克风。")
+        raise HTTPException(400, "Could not read this audio. Upload a WAV file or use the microphone.")
     if not wav.size or not np.isfinite(wav).all():
-        raise HTTPException(400, "录音为空或音频数据异常，请重新录制。")
-    # 多声道录制时，麦克风可能只在其中一路。
+        raise HTTPException(400, "This recording is empty or invalid. Record a new clip.")
+    # A multichannel recording may carry the microphone signal on only one channel.
     channel = np.argmax(np.mean(np.square(wav), axis=0))
     wav = wav[:, channel]
     if sr != 16000:
@@ -174,7 +176,7 @@ def read_wav(audio: UploadFile) -> np.ndarray:
 
 def need_vp():
     if MODELS["vp"] is None:
-        raise HTTPException(503, MODELS["vp_error"] or "声纹模型还在加载，第一次启动要下载模型，请等一会儿。")
+        raise HTTPException(503, MODELS["vp_error"] or "Loading the voiceprint model. Allow time for the first download.")
     return MODELS["vp"]
 
 
@@ -182,23 +184,23 @@ def embed_wav(vp, wav: np.ndarray) -> np.ndarray:
     with VP_LOCK:
         emb = vp.embed(wav)
     if not np.isfinite(emb).all() or np.linalg.norm(emb) < 1e-6:
-        raise HTTPException(400, "未能提取有效声纹，请重新录制。")
+        raise HTTPException(400, "Could not extract a voiceprint. Please record again.")
     return emb
 
 
-# ---------- 启动 ----------
+# ---------- Startup ----------
 def load_models():
     try:
         from .voiceprint import Voiceprint
         MODELS["vp"] = Voiceprint(str((ROOT / env("SPEAKER_REPO", "./3D-Speaker")).resolve()), CFG["sv_model"])
-    except Exception as e:  # 把原因带到页面上，而不是让服务起不来
-        MODELS["vp_error"] = f"声纹模型加载失败：{e}"
+    except Exception as e:  # Keep the UI available to report model loading errors.
+        MODELS["vp_error"] = f"Could not load the voiceprint model. {e}"
     if CFG["asr_on"]:
         try:
             from .asr import ASR
             MODELS["asr"] = ASR(CFG["asr_model"])
         except Exception as e:
-            MODELS["asr_error"] = f"转写模型加载失败：{e}"
+            MODELS["asr_error"] = f"Could not load the transcription model. {e}"
     MODELS["loading"] = False
 
 
@@ -210,7 +212,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="EverOS x 3D-Speaker voiceprint POC", lifespan=lifespan)
+app = FastAPI(title="EverOS Voiceprint", lifespan=lifespan)
 
 
 @app.get("/")
@@ -235,28 +237,28 @@ def set_config(body: ConfigIn):
         return public_state()
 
 
-# ---------- 登记 ----------
+# ---------- Enrollment ----------
 @app.post("/api/enroll")
 def enroll(audio: UploadFile = File(...), user_id: str = Form(...), name: str = Form("")):
     user_id = user_id.strip()
     if not user_id:
-        raise HTTPException(400, "user ID 不能为空。")
+        raise HTTPException(400, "Enter a user ID.")
     vp = need_vp()
     epoch = REGISTRY_EPOCH
     wav = read_wav(audio)
     if len(wav) / 16000 < 3:
-        raise HTTPException(400, "登记用的录音太短，至少要 3 秒，建议 8 秒以上。")
+        raise HTTPException(400, "Record at least 3 seconds for enrollment. Aim for 8 seconds or more.")
     wav, active = speech_region(wav)
     if active < 1.5:
-        raise HTTPException(400, "有效声音不足 1.5 秒，请检查麦克风，靠近一点再录。")
+        raise HTTPException(400, "Record at least 1.5 seconds of speech. Try moving closer to the microphone.")
     emb = embed_wav(vp, wav)
     with STATE_LOCK:
         check_epoch(epoch)
         require_idle(user_id)
         s = STATE["speakers"].get(user_id)
         if s and s.get("pending_id"):
-            raise HTTPException(409, "这个临时档案有未完成的认领，请先重试认领。")
-        if s:  # 同一个人再录一次：和已有向量取平均，更稳
+            raise HTTPException(409, "Finish claiming this guest profile before enrolling again.")
+        if s:  # Average new samples into the existing embedding.
             s["emb"] = normalize(np.asarray(s["emb"]) * s["n"] + emb).tolist()
             s["n"] += 1
             s["guest"] = False
@@ -269,7 +271,7 @@ def enroll(audio: UploadFile = File(...), user_id: str = Form(...), name: str = 
         return public_state()
 
 
-# ---------- 一句话进来 ----------
+# ---------- Speaker matching and transcription ----------
 def match(emb):
     rows = []
     for s in STATE["speakers"].values():
@@ -286,7 +288,7 @@ def confident(rows, threshold):
 
 
 def user_result(res, user_id):
-    """只返回属于当前用户的条目，原始请求面板也使用过滤后的响应。"""
+    """Filter out records attributed to other users, including in the request panel."""
     response = res.get("response")
     data = response.get("data") if isinstance(response, dict) else None
     if not isinstance(data, dict):
@@ -319,37 +321,37 @@ def simplify_hits(res):
 
 def check_epoch(epoch):
     if epoch != REGISTRY_EPOCH:
-        raise HTTPException(409, "录音处理期间档案已被移除，请重试。")
+        raise HTTPException(409, "A profile was removed while processing the recording. Please try again.")
 
 
 def require_idle(*ids):
     if any(uid in BINDING or IN_FLIGHT[uid] for uid in ids):
-        raise HTTPException(409, "档案正在处理其他请求，请稍后重试。")
+        raise HTTPException(409, "This profile is busy. Please try again shortly.")
 
 
 def select_speaker(rows, emb, duration, mode, can_update):
-    """在注册表锁内作决定。低置信度的声音不参与声纹学习、写入和检索。"""
+    """Match under STATE_LOCK. Ambiguous turns skip profile updates, writes and searches."""
     if confident(rows, CFG["threshold"]):
         sp = STATE["speakers"][rows[0]["id"]]
         if sp["id"] in BINDING:
-            return None, "这个档案正在认领，请稍后再说。"
+            return None, "A claim is in progress. Please try again shortly."
         if sp["guest"] and sp["n"] < 20 and can_update and mode == "remember":
             sp["emb"] = normalize(np.asarray(sp["emb"]) * sp["n"] + emb).tolist()
             sp["n"] += 1
         return sp, "hit"
     if rows and rows[0]["score"] >= CFG["threshold"]:
-        return None, "前两位的声纹分数太接近，请单独再说一句。"
+        return None, "Two voices sound too similar. Please speak one at a time."
     if rows and rows[0]["score"] >= CFG["new_below"]:
-        return None, "相似度低于匹配阈值，请再说一句长一点的话。"
+        return None, "The match score is too low. Try a longer sentence."
     if mode == "ask":
-        return None, "没认出提问的人，请先登记声纹或在「记住」模式下说话。"
+        return None, "Unrecognized voice. Enroll or speak in Remember mode first."
     if not can_update:
-        return None, "转写还未就绪，请稍后重试。"
+        return None, "Transcription is not ready yet. Please try again shortly."
     if duration < CFG["new_min_seconds"]:
-        return None, f'首次建档需要至少 {CFG["new_min_seconds"]:.1f} 秒，请说长一点。'
+        return None, f'Speak for at least {CFG["new_min_seconds"]:.1f} seconds to create a guest profile.'
     STATE["auto_n"] = STATE.get("auto_n", 0) + 1
     gid = "spk_" + secrets.token_hex(6)
-    sp = {"id": gid, "name": f'说话人 {STATE["auto_n"]}', "vp_id": new_vp_id(), "guest": True,
+    sp = {"id": gid, "name": f'Speaker {STATE["auto_n"]}', "vp_id": new_vp_id(), "guest": True,
           "emb": emb.tolist(), "n": 1, "created": time.time()}
     STATE["speakers"][gid] = sp
     return sp, "new_guest"
@@ -358,7 +360,7 @@ def select_speaker(rows, emb, duration, mode, can_update):
 @app.post("/api/utterance")
 def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
     if mode not in ("remember", "ask"):
-        raise HTTPException(400, "请选择记住或提问模式。")
+        raise HTTPException(400, "Select Remember or Ask mode.")
     epoch = REGISTRY_EPOCH
     vp = need_vp()
     wav = read_wav(audio)
@@ -367,9 +369,10 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
     out = {"status": "ok", "mode": mode, "duration": round(len(wav) / 16000, 2),
            "threshold": CFG["threshold"]}
     if active == 0:
-        return {**out, "status": "no_speech", "message": "没有听到声音，请检查麦克风。", "state": get_state()}
+        return {**out, "status": "no_speech", "message": "No speech detected. Check your microphone.",
+                "state": get_state()}
     if duration < CFG["min_seconds"] or active < 0.4:
-        return {**out, "status": "too_short", "message": "有效声音太短，请再说一句长一点的话。",
+        return {**out, "status": "too_short", "message": "The clip was too short. Try a longer sentence.",
                 "state": get_state()}
 
     asr = MODELS["asr"]
@@ -379,9 +382,10 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
         text = transcription.result() if transcription else ""
     except Exception as error:
         return {**out, "status": "no_text", "asr_error": str(error),
-                "message": "转写失败，请重试。", "state": get_state()}
+                "message": "Transcription failed. Please try again.", "state": get_state()}
     if asr and not text:
-        return {**out, "status": "no_speech", "message": "没听清，请再说一次。", "state": get_state()}
+        return {**out, "status": "no_speech", "message": "Could not hear you clearly. Please repeat that.",
+                "state": get_state()}
 
     with STATE_LOCK:
         check_epoch(epoch)
@@ -403,9 +407,10 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
             if sp["guest"] and not CFG["asr_on"]:
                 save_registry()
             return {**out, "status": "no_text", "message": MODELS["asr_error"] or
-                    ("转写模型加载中" if CFG["asr_on"] else "转写已关闭，只识别说话人。"), "state": public_state()}
+                    ("Loading transcription." if CFG["asr_on"] else "Transcription is off. Matching speakers only."),
+                    "state": public_state()}
 
-        # 网络中断时仍保留本地原句。写入回执只更新这一条记录。
+        # Keep the local transcript if the network fails. Update only this entry on acknowledgement.
         entry = {"ts": int(time.time() * 1000), "speaker_id": uid, "text": text,
                  "mode": mode, "written": False}
         sid = session_for(uid) if mode == "remember" else None
@@ -433,7 +438,7 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
 
 @app.post("/api/identify")
 def identify(audio: UploadFile = File(...)):
-    """只点亮明确命中的说话人，不转写、建档或更新声纹。"""
+    """Preview a confident match without transcribing or changing profiles."""
     vp = need_vp()
     speech, active = speech_region(read_wav(audio))
     if len(speech) / 16000 < CFG["min_seconds"] or active < 0.4:
@@ -445,7 +450,7 @@ def identify(audio: UploadFile = File(...)):
         return {"speaker_id": uid, "score": rows[0]["score"] if rows else None}
 
 
-# ---------- 临时档案认领 ----------
+# ---------- Guest claims ----------
 class BindIn(BaseModel):
     guest_id: str
     user_id: str
@@ -454,7 +459,7 @@ class BindIn(BaseModel):
 
 @contextmanager
 def reserve_binding(guest_id, new_id):
-    """迁移过程中只保护涉及的两个档案，其他人仍可正常说话。"""
+    """Reserve both profiles for the transfer while other speakers continue talking."""
     with STATE_LOCK:
         require_idle(guest_id, new_id)
         BINDING.update((guest_id, new_id))
@@ -490,26 +495,26 @@ def merge_speakers(guest_id, new_id, name):
 def bind(body: BindIn):
     guest_id, new_id = body.guest_id, body.user_id.strip()
     if not new_id or new_id == guest_id:
-        raise HTTPException(400, "请填写与临时 ID 不同的 user ID。")
+        raise HTTPException(400, "Enter a user ID different from the guest ID.")
     with reserve_binding(guest_id, new_id):
         with STATE_LOCK:
             guest = STATE["speakers"].get(guest_id)
             if not guest or not guest["guest"]:
-                raise HTTPException(404, "没有这个临时档案。")
+                raise HTTPException(404, "Guest profile not found.")
             if guest.get("pending_id", new_id) != new_id:
-                raise HTTPException(409, "已有部分记忆迁移，请使用上次的 user ID 继续。")
+                raise HTTPException(409, "Some memories have moved. Resume with the same user ID.")
             target = STATE["speakers"].get(new_id)
             if target and target.get("pending_id"):
-                raise HTTPException(409, "目标档案有未完成的认领，请先完成它。")
+                raise HTTPException(409, "Finish the pending claim on the target profile first.")
             name = target["name"] if target else (body.name.strip() or new_id)
             pending = [entry for entry in STATE["log"]
                        if entry["speaker_id"] == guest_id and entry["mode"] == "remember"]
             copied = guest.get("copied", 0)
             has_remote = any(entry["written"] for entry in pending)
             if not everos.enabled and (has_remote or copied):
-                raise HTTPException(409, "已有云端记忆，请连接 EverOS 后重试认领。")
+                raise HTTPException(409, "This guest has remote memories. Reconnect to EverOS to resume the claim.")
 
-        # 按原顺序写入。每收到一次成功回执就保存进度，重试时跳过已确认的前缀。
+        # Copy turns in order and save each acknowledgement so retries skip confirmed writes.
         result = None
         if everos.enabled:
             for entry in pending[copied:]:
@@ -523,7 +528,7 @@ def bind(body: BindIn):
                     STATE["speakers"][guest_id].update(pending_id=new_id, copied=copied)
                     save_registry()
 
-        # 只有新档案已写入且本地已成功落盘，才可清理原 ID。
+        # Only request remote cleanup after the merged profile is safely on disk.
         with STATE_LOCK:
             merge_speakers(guest_id, new_id, name)
         cleanup = everos.delete_user(guest_id) if has_remote else None
@@ -531,10 +536,10 @@ def bind(body: BindIn):
                 "local_only": not everos.enabled, "everos": result, "cleanup": cleanup, "state": get_state()}
 
 
-# ---------- EverOS 侧 ----------
+# ---------- EverOS memory ----------
 @app.post("/api/flush")
 def flush():
-    """让 EverOS 现在就把各个 session 里的话提取成记忆。"""
+    """Ask EverOS to extract memories for all tracked sessions."""
     with STATE_LOCK:
         sessions = list(STATE["sessions"])
     return {"results": list(IO_POOL.map(everos.flush, sessions))}
@@ -549,7 +554,7 @@ def memories(user_id: str):
     failed = next((r for r in (ep, pf) if not r.get("ok")), None)
     error = None
     if failed:
-        error = failed.get("error") or failed.get("note") or "EverOS 读取失败"
+        error = failed.get("error") or failed.get("note") or "Could not retrieve memories from EverOS."
     return {"user_id": user_id, "sent": ep.get("sent") or pf.get("sent"), "ok": failed is None,
             "status_code": (failed or ep).get("status_code"), "error": error, **hits}
 
@@ -560,7 +565,7 @@ class DeleteIn(BaseModel):
 
 @app.post("/api/speaker/delete")
 def delete_speaker(body: DeleteIn):
-    """只删本地的声纹和记录，不动 EverOS 里的记忆。"""
+    """Remove one local profile and its turns. Keep remote memories in EverOS."""
     global REGISTRY_EPOCH
     with STATE_LOCK:
         require_idle(body.user_id)
@@ -573,11 +578,11 @@ def delete_speaker(body: DeleteIn):
 
 @app.post("/api/reset")
 def reset():
-    """清空本地声纹库和记录，不动 EverOS 里的记忆。"""
+    """Clear local profiles and turns. Keep remote memories in EverOS."""
     global REGISTRY_EPOCH
     with STATE_LOCK:
         if IN_FLIGHT or BINDING:
-            raise HTTPException(409, "还有正在处理的记忆，请稍后重试。")
+            raise HTTPException(409, "Memory requests are still in progress. Please try again shortly.")
         STATE.update(speakers={}, log=[], sessions=[], auto_n=0)
         save_registry()
         REGISTRY_EPOCH += 1

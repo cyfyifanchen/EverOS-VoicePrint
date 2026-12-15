@@ -1,9 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/title-dark.svg">
-    <img src="docs/media/title-light.svg" alt="EverOS VoicePrint" width="424">
-  </picture>
-</p>
+<h1 align="center">EverOS Voiceprint</h1>
 
 <p align="center">
   <strong>One mic. A memory for every voice.</strong><br>
@@ -14,7 +9,7 @@
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#the-coffee-test">Demo</a> &nbsp;·&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="docs/guide.md">Guide</a>
 </p>
 
 <p align="center">
@@ -33,13 +28,13 @@
 
 **“What’s my usual order?”** For Lin Yue, it’s an iced Americano with no sugar. For Zhou Yan, it’s a hot latte with extra milk. Neither has to say their name.
 
-VoicePrint is a local prototype for conversations around a shared microphone. It matches each turn to a speaker, transcribes it, then uses that speaker’s ID to save or search memories in [EverOS](https://github.com/EverMind-AI/EverOS). The animation summarizes the results on cards. The live app shows the memory excerpts returned by EverOS.
+EverOS Voiceprint is a local prototype for conversations around a shared microphone. It matches each turn to a speaker, transcribes it, then uses that speaker’s ID to save or search memories in [EverOS](https://github.com/EverMind-AI/EverOS). The animation summarizes the results on cards. The live app shows the memory excerpts returned by EverOS.
 
 <br>
 
 ## Quick start
 
-Use **Git**, **Python 3.11** with `venv`, and **Chrome or Edge**. Have a microphone or a WAV file ready. The interface is in Chinese and the default transcription model is for Mandarin. The English animation is translated.
+Use **Git**, **Python 3.11** with `venv`, and **Chrome or Edge**. Have a microphone or a WAV file ready. New installations transcribe English by default. For Mandarin, set `ASR_MODEL=paraformer-zh` in `.env` and restart.
 
 ```bash
 git clone https://github.com/cyfyifanchen/EverOS-VoicePrint.git
@@ -51,9 +46,9 @@ cd EverOS-VoicePrint
 | macOS / Linux | `./run.sh` |
 | Windows PowerShell | `.\run.bat` |
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765) and wait for **声纹** (voiceprint) and **转写** (transcription) to finish loading. The launcher creates `.venv` and `.env`, installs dependencies and fetches a pinned copy of 3D-Speaker. On first run, ModelScope downloads roughly **2 GB** of model files in addition to the Python packages.
+Open [127.0.0.1:8765](http://127.0.0.1:8765) and wait for **Voiceprint** and **Transcription** to finish loading. The launcher creates `.venv` and `.env`, installs dependencies and fetches a pinned copy of 3D-Speaker. On first run, ModelScope downloads roughly **2 GB** of model files in addition to the Python packages.
 
-**No key needed for local matching and transcription.** With the default settings, **EverOS 未连接** means memory requests stay on your machine. You can inspect them in **EverOS 请求**. To explore just the animation, open [examples/room.html](examples/room.html) from the cloned folder in a WebGL browser. It uses simulated speakers and needs no installation.
+**No key needed for local matching and transcription.** With the default settings, **EverOS offline** means memory requests stay on your machine. You can inspect them in **EverOS request**. To explore just the animation, open [examples/room.html](examples/room.html) from the cloned folder in a WebGL browser. It uses simulated speakers and needs no installation.
 
 <details>
 <summary>Choose a Python version or troubleshoot startup</summary>
@@ -75,9 +70,9 @@ Ask everyone for permission before recording. Use a dedicated test project and a
 
 ### 1. Enroll two or three voices
 
-Expand **登记 / 上传音频** (enroll or upload). Enter a name in **名字** and a stable **EverOS user ID**. Choose **录 8 秒** and read the prompt alone, or upload a WAV with at least 3 seconds of audio and 1.5 seconds of speech. Repeat for each speaker.
+Open **Enroll / Upload audio**. Enter a name and a stable **EverOS user ID**. Select **Record 8 s** and read the prompt aloud, or upload a WAV with at least 3 seconds of audio and 1.5 seconds of speech. Repeat for each speaker.
 
-You can also start in **记住** (remember) and let new speakers talk for a few seconds. Use **认领** (claim) to assign a guest to an ID. [Read how guest records move](docs/guide.md#guest-profiles) before merging with an existing user.
+You can also start in **Remember** and let new speakers talk for a few seconds. Use **Claim** to assign a guest to an ID. [Read how guest records move](docs/guide.md#guest-profiles) before merging with an existing user.
 
 ### 2. Connect EverOS for recall
 
@@ -95,21 +90,21 @@ Use app and project IDs appropriate for your account. Reload the browser tab and
 
 ### 3. Give each voice a different preference
 
-Select **记住**, click **开始听** (listen) and allow microphone access. Speak one at a time with a short pause between turns. For a file-based demo, use **上传一句话的 WAV** to submit one clip per turn.
+Select **Remember**, click **Start listening** and allow microphone access. Speak one at a time with a short pause between turns. For a file-based demo, use **Upload a WAV for one turn** to submit one clip per turn.
 
-| Speaker | ID | Say in Mandarin | Preference |
-| --- | --- | --- | --- |
-| Lin Yue | `001` | 我爱喝冰美式，不加糖。 | Iced Americano, no sugar |
-| Zhou Yan | `002` | 我喜欢热拿铁，多加奶。 | Hot latte, extra milk |
-| Xiaoman | `003` | 我喜欢喝少冰的柠檬茶。 | Lemon tea, less ice |
+| Speaker | ID | What to say |
+| --- | --- | --- |
+| Lin Yue | `001` | “I like my iced coffee without sugar. Please remember my usual order.” |
+| Zhou Yan | `002` | “I like hot lattes with extra milk.” |
+| Xiaoman | `003` | “I like lemon tea with less ice.” |
 
-Check the highlighted figure, the scores under **像谁** and the transcript under **记忆**. After each turn, check **EverOS 请求** before the next person speaks. It shows only the latest request. Verify that `/memory/add` succeeded with the expected `sender_id`.
+Watch the matching figure light up. Compare the scores under **Voice match** with the transcript under **Memories**. Open **EverOS request** to verify that `/memory/add` succeeded with the expected `sender_id`. Check after each turn, as the panel shows only the latest request.
 
 ### 4. Ask the same question twice
 
-Click **提取记忆** (extract memories). The app refreshes after five seconds. If extraction is still running, wait and click **刷新** (refresh).
+Click **Extract memories**. The app refreshes after five seconds. If extraction is still running, wait and click **Refresh**.
 
-Switch to **提问** (ask). Have Lin Yue and Zhou Yan each say **“我平时喝什么？”** Check `user_id` after each question. The two searches should carry different values. Compare the returned memories with each speaker’s order above. Click **停止听** to release the microphone.
+Switch to **Ask**. Have Lin Yue and Zhou Yan each ask **“What is my usual order?”** Check `user_id` after each question. The first search should use `001` and the second `002`. Compare the retrieved memories with the orders above. Click **Stop listening** to release the microphone.
 
 <details>
 <summary>See the running interface with sample data</summary>
@@ -128,13 +123,13 @@ The browser splits speech at pauses. On the local server, [CAM++](server/voicepr
 
 | Turn | Local match | EverOS operation |
 | --- | --- | --- |
-| “I like iced Americanos.” | Lin Yue · `001` | `/memory/add` with `messages[0].sender_id = "001"` |
+| “I like my iced coffee without sugar.” | Lin Yue · `001` | `/memory/add` with `messages[0].sender_id = "001"` |
 | “What’s my usual order?” | Lin Yue · `001` | `/memory/search` with `user_id = "001"` |
 | “What’s my usual order?” | Zhou Yan · `002` | `/memory/search` with `user_id = "002"` |
 
 By default, each ID gets a separate room session. Ambiguous matches skip writing, retrieval and voiceprint updates. Two people speaking over each other can still be misidentified. Use one voice per turn.
 
-**Privacy.** This prototype has no authentication. Keep it on loopback and treat a voice match as a routing hint, never proof of identity. The local registry stores voice embeddings, IDs and transcripts. When connected, the app also sends text, IDs and related metadata to EverOS. Audio and voice embeddings stay on the machine. **移除** and **清空** affect local records only.
+**Privacy.** This prototype has no authentication. Keep it on loopback and treat a voice match as a routing hint, never proof of identity. The local registry stores voice embeddings, IDs and transcripts. When connected, the app also sends text, IDs and related metadata to EverOS. Audio and voice embeddings stay on the machine. **Remove** and **Clear** affect local records only.
 
 [Settings and data retention](docs/guide.md#configuration) · [API and tests](docs/guide.md#local-api) · [Troubleshooting](docs/guide.md#troubleshooting)
 
@@ -145,7 +140,7 @@ By default, each ID gets a separate room session. Ambiguous matches skip writing
 Thank you to the speech researchers at **Alibaba** and to the open-source contributors who made it possible to run both speech models locally.
 
 - [3D-Speaker](https://github.com/modelscope/3D-Speaker) provides the speaker toolkit. See [Yafeng Chen et al., *3D-Speaker-Toolkit*](https://arxiv.org/abs/2403.19971) and [Hui Wang et al., *CAM++*, Interspeech 2023](https://www.isca-archive.org/interspeech_2023/wang23ha_interspeech.html).
-- [FunASR](https://github.com/modelscope/FunASR) provides Mandarin transcription. See [Zhifu Gao et al., *FunASR*](https://arxiv.org/abs/2305.11013). [ModelScope](https://github.com/modelscope/modelscope) distributes the [speaker](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) and [transcription](https://modelscope.cn/models/iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch) models.
+- [FunASR](https://github.com/modelscope/FunASR) provides speech transcription. See [Zhifu Gao et al., *FunASR*](https://arxiv.org/abs/2305.11013). [ModelScope](https://github.com/modelscope/modelscope) distributes the [CAM++ speaker model](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) and [English Paraformer model](https://modelscope.cn/models/iic/speech_paraformer-large-vad-punc_asr_nat-en-16k-common-vocab10020).
 - [EverMind’s EverOS](https://github.com/EverMind-AI/EverOS) provides memory storage, extraction and retrieval. [PyTorch](https://github.com/pytorch/pytorch), [TorchAudio](https://github.com/pytorch/audio) and [FastAPI](https://github.com/fastapi/fastapi) power the local service.
 
 The monochrome particle room takes visual inspiration from the moving pin displays in *Man of Steel* (2013). The [WebGL scene](web/index.html) is original to this project.

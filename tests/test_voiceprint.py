@@ -99,6 +99,17 @@ class VoiceprintTests(unittest.TestCase):
     def bind(self, uid="owner"):
         return self.app.bind(self.app.BindIn(guest_id="guest", user_id=uid, name="Owner"))
 
+    def test_english_default_and_mandarin_override(self):
+        from _voiceprint_test_server import asr
+
+        self.assertEqual(self.app.CFG["asr_model"], "paraformer-en")
+        backend = Mock()
+        with patch.dict(sys.modules, {"funasr": backend}), patch.object(asr, "fetch", side_effect=lambda name: name):
+            asr.ASR()
+            self.assertIn("nat-en-16k", backend.AutoModel.call_args.kwargs["model"])
+            asr.ASR("paraformer-zh")
+            self.assertIn("nat-zh-cn-16k", backend.AutoModel.call_args.kwargs["model"])
+
     def test_same_question_uses_each_speakers_id(self):
         app = self.app
         people = [("001", [1, 0], "I like coffee."), ("002", [0, 1], "I like tea.")]

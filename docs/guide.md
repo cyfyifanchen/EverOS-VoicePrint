@@ -1,4 +1,4 @@
-[EverOS VoicePrint](../README.md) &nbsp; / &nbsp; **Run and develop** &nbsp;·&nbsp; [简体中文](guide.zh-CN.md)
+[EverOS Voiceprint](../README.md)
 
 # Run and develop
 
@@ -12,7 +12,7 @@ Follow the [quick start](../README.md#quick-start) from the repository root. The
 2. Run `./run.sh` or `.\run.bat`. The scripts create a project-local virtual environment and run [bootstrap.py](../bootstrap.py). Dependencies install again when the requirements change. The script creates `.env` from [the template](../.env.example) only when missing.
 3. The first run fetches the pinned 3D-Speaker source from GitHub. If you already have a compatible checkout, copy `.env.example` to `.env` before starting and set `SPEAKER_REPO` to that directory. An existing checkout is left untouched.
 4. The local service starts at [127.0.0.1:8765](http://127.0.0.1:8765). The browser can open while models are loading. ModelScope checks the local cache before downloading missing weights. Allow several GB of free space for dependencies and models.
-5. After editing `.env`, stop the process with `Ctrl+C`, start it again and reload your tab. On macOS, [重启服务.command](../重启服务.command) is an optional restart shortcut for this checkout.
+5. After editing `.env`, stop the process with `Ctrl+C`, start it again and reload your tab. On macOS, [scripts/restart.command](../scripts/restart.command) is an optional restart shortcut for this checkout.
 
 ## Configuration
 
@@ -30,10 +30,12 @@ Settings come from the environment and `.env`. Existing shell variables take pre
 | `NEW_SPEAKER_BELOW` | `0.30` | Below this score a new voice can become a guest in remember mode |
 | `NEW_SPEAKER_MIN_SECONDS` | `2.0` | Minimum trimmed duration for a new guest |
 | `MIN_SECONDS` | `1.0` | Minimum trimmed duration to process a turn |
-| `ASR` / `ASR_MODEL` | `on` / `paraformer-zh` | Set `ASR=off` for matching alone. Without transcripts there are no new memory writes or voice queries |
+| `ASR` / `ASR_MODEL` | `on` / `paraformer-en` | Set `ASR=off` for matching alone. Without transcripts there are no new memory writes or voice queries |
 | `SPEAKER_REPO` | `./3D-Speaker` | Path to the 3D-Speaker source tree |
 | `SV_MODEL_ID` | [CAM++ Chinese](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) | Supported IDs are listed in [voiceprint.py](../server/voiceprint.py). Re-enroll with a fresh registry after changing models |
 | `KEEP_LAST_AUDIO` | `off` | Set to `on` to save the latest processed utterance to `data/last_utterance.wav` during debugging |
+
+**Transcription language.** Fresh installs use `paraformer-en` for English. For Mandarin, set `ASR_MODEL=paraformer-zh` in `.env`. A previously configured model stays selected after an update. Restart the service and reload the browser after switching. The first use of each model downloads its weights. Changing the transcription model leaves the voiceprint registry intact.
 
 **Custom endpoints.** The client enables requests to a custom non-cloud URL even with an empty key. Use a trusted endpoint implementing the [client’s](../server/everos.py) v2 JSON contract. It needs POST routes for `/memory/add`, `/memory/flush`, `/memory/get`, `/memory/search` and guest cleanup via `/memory/delete`. Verify your server’s API before pointing the app at it. Check the [Cloud SDK examples](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/quickstart.md) for context.
 
@@ -41,15 +43,15 @@ Settings come from the environment and `.env`. Existing shell variables take pre
 
 - **Local** — `data/registry.json` contains names, user IDs, embeddings, transcripts including questions, session IDs and write status. Treat it as sensitive. The request panel and `/api/state` can expose personal information. Keep the server on loopback. It has no authorization layer.
 - **EverOS** — Remember sends a timestamped message with speaker ID, name and text. Ask sends the query and user ID. Both include app and project IDs. The browser displays the returned episodes and profiles. Access control must be enforced by the backend. Using separate sessions alone cannot provide it.
-- **Deletion** — **移除** removes one local profile and its turns. **清空** resets the local registry. Delete any debug WAV separately and use your EverOS deployment’s deletion tools for remote records. Stop the service before manually managing local files. Model caches live outside the registry.
+- **Deletion** — **Remove** removes one local profile and its turns. **Clear** resets the local registry. Delete any debug WAV separately and use your EverOS deployment’s deletion tools for remote records. Stop the service before manually managing local files. Model caches live outside the registry.
 
 ## Guest profiles
 
 In remember mode, a sufficiently long, distinct new voice can get a temporary `spk_…` ID. With EverOS enabled, its transcript can be sent immediately under that ID. In ask mode, unknown speakers are skipped.
 
-**认领** links the guest to a permanent ID. An existing ID merges profiles. Check both voices first. When connected, claiming copies the guest’s remembered turns in order, including unsent local turns, then saves the merged profile. If the guest had remote writes, the app requests deletion of the old guest’s remote records. Check the cleanup result separately.
+**Claim** links the guest to a permanent ID. An existing ID merges profiles. Check both voices first. When connected, claiming copies the guest’s remembered turns in order, including unsent local turns, then saves the merged profile. If the guest had remote writes, the app requests deletion of the old guest’s remote records. Check the cleanup result separately.
 
-After a failed transfer, **继续认领** resumes after the last acknowledged message. Losing a response after a successful write may cause a duplicate on retry. Offline claims require a local-only guest with no remote migration in progress.
+After a failed transfer, **Resume claim** resumes after the last acknowledged message. Losing a response after a successful write may cause a duplicate on retry. Offline claims require a local-only guest with no remote migration in progress.
 
 ## Local API
 
@@ -96,7 +98,7 @@ The [suite](../tests/test_voiceprint.py) isolates the registry in a temporary di
 | Upload rejected | Use WAV under 20 MiB and at most 120 seconds, 8–192 kHz, up to eight channels. Short mono clips at 16 kHz work well. Decoded audio also has a sample limit |
 | Repeated uncertain matches | Speak longer, closer to the mic, with a pause between speakers. With default settings, a score from 0.30 up to but excluding 0.45 is uncertain. A match also needs a 0.08 lead over the runner-up. Scores represent cosine similarity |
 | Wrong speaker | Avoid overlap. Re-enroll in the same room and compare several known and unknown samples before tuning the threshold. Raising it rejects more weak matches |
-| A turn appears locally but recall is empty | Check the most recent request. The API returns `sent: false` if the request was never sent. An accepted `accumulated` message may still need extraction. Use **提取记忆**, wait, then **刷新**. Check the app, project and user ID |
+| A turn appears locally but recall is empty | Check the most recent request. The API returns `sent: false` if the request was never sent. An accepted `accumulated` message may still need extraction. Use **Extract memories**, wait, then **Refresh**. Check the app, project and user ID |
 
 ## Upstream sources
 
@@ -108,4 +110,4 @@ This repository’s [MIT license](../LICENSE) covers its original work. The laun
 | [FunASR](https://github.com/modelscope/FunASR) | Speech recognition toolkit | [MIT](https://github.com/modelscope/FunASR/blob/main/LICENSE) |
 | [EverOS](https://github.com/EverMind-AI/EverOS) | Memory platform | [Apache-2.0](https://github.com/EverMind-AI/EverOS/blob/main/LICENSE) for the open-source project. Hosted services have separate terms |
 
-Review the individual model cards before deploying or redistributing weights. The defaults use [CAM++](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common), [SeACo-Paraformer](https://modelscope.cn/models/iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch) and, when available, [FSMN-VAD](https://modelscope.cn/models/iic/speech_fsmn_vad_zh-cn-16k-common-pytorch) and [CT-Transformer punctuation](https://modelscope.cn/models/iic/punc_ct-transformer_cn-en-common-vocab471067-large).
+Review the individual model cards before deploying or redistributing weights. The defaults use [CAM++](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common), [Paraformer English](https://modelscope.cn/models/iic/speech_paraformer-large-vad-punc_asr_nat-en-16k-common-vocab10020) and, when available, [FSMN-VAD](https://modelscope.cn/models/iic/speech_fsmn_vad_zh-cn-16k-common-pytorch) and [CT-Transformer punctuation](https://modelscope.cn/models/iic/punc_ct-transformer_cn-en-common-vocab471067-large). The optional Mandarin model is [SeACo-Paraformer](https://modelscope.cn/models/iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch).

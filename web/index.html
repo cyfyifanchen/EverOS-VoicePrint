@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EverOS 声纹分人记忆 POC</title>
+<title>EverOS Voiceprint</title>
 <style>
-/* 布局：上面是一个俯视的 3D 房间（沙粒点阵人形，说话的人亮起），控制和字幕叠在房间上；下面是比对细节，每个人的记忆，提问结果 */
+/* The active speaker lights up in the room. Match scores and memories appear below. */
 :root{
   color-scheme:dark;
   --bg:#0B0C0D; --surface:#131416; --sunk:#1B1C1E; --ink:#E6E4DE; --muted:#9C9C9A; --line:#2B2C2D;
   --accent:#D1BFA2; --silver:#C2C3C2; --warn:#C5A97F; --bad:#D19483;
-  --font-body:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"SF Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --r:10px;
 }
@@ -22,7 +22,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* ---------- 房间 ---------- */
+/* ---------- Room ---------- */
 .scene{position:relative;height:clamp(460px,70vh,760px);overflow:hidden;background:#0D0E10;border-bottom:1px solid var(--line);touch-action:pan-y}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #gl.drag{cursor:grabbing}
@@ -63,12 +63,12 @@ h1{font-size:24px;line-height:1.3;margin:4px 0 2px;font-weight:600;letter-spacin
 .lab.lit span{opacity:1}
 .lab.lit{opacity:1}
 .lab.lit b{color:var(--accent)}
-.empty3d{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:1;color:var(--muted);font-size:14px;text-align:center;pointer-events:none}
+.empty3d{position:absolute;left:50%;top:44%;width:min(84%,420px);transform:translate(-50%,-50%);z-index:1;color:var(--muted);font-size:14px;text-align:center;pointer-events:none}
 .empty3d[hidden]{display:none}
 .banner{margin:16px auto 0;max-width:1180px;border:1px solid var(--bad);color:var(--bad);border-radius:var(--r);padding:10px 14px;background:var(--surface);overflow-wrap:anywhere}
 .banner[hidden]{display:none}
 
-/* ---------- 下半部分 ---------- */
+/* ---------- Match scores, memories and settings ---------- */
 .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 48px;display:flex;flex-direction:column;gap:18px}
 .main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:18px;align-items:start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -80,6 +80,7 @@ h1{font-size:24px;line-height:1.3;margin:4px 0 2px;font-weight:600;letter-spacin
 .btn.small{font-size:12px;padding:3px 10px}
 .btn:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input[type=file]{max-width:100%;min-width:0;font-size:13px}
 .strip{display:flex;align-items:flex-end;gap:2px;height:18px}
 .strip i{width:3px;background:var(--c,var(--muted));border-radius:1px;flex:none;min-height:2px;opacity:.85}
 .vph{margin:0;font-size:12px;font-weight:400;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
@@ -94,11 +95,11 @@ h1{font-size:24px;line-height:1.3;margin:4px 0 2px;font-weight:600;letter-spacin
 .verdict{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--sunk);border:1px solid var(--line);overflow-wrap:anywhere}
 .verdict.miss{border-style:dashed}
 .thr{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
-.thr input{flex:1;min-width:120px;accent-color:var(--accent)}
+.thr input{flex:1;min-width:0;accent-color:var(--accent)}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;background:var(--sunk)}
 .card.lit{border-color:#D1BFA261;box-shadow:inset 0 1px var(--accent)}
-.card .topline{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .topline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .card .nm{font-weight:600;font-size:14px;overflow-wrap:anywhere;color:var(--c)}
 .acts{display:flex;gap:10px;flex-shrink:0}
 .acts .claim{color:var(--accent)}
@@ -121,7 +122,7 @@ h1{font-size:24px;line-height:1.3;margin:4px 0 2px;font-weight:600;letter-spacin
 .tin{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font-size:13px;min-width:0;width:100%}
 .none{color:var(--muted);font-size:14px;padding:8px 0}
 .status{font-size:13px;color:var(--muted);min-height:1.6em;overflow-wrap:anywhere}
-.answer{border-left:2px solid var(--c,var(--line));padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:8px}
+.answer{overflow-wrap:anywhere;border-left:2px solid var(--c,var(--line));padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:8px}
 .answer .by{font-size:12px;color:var(--muted)}
 .answer .by b{color:var(--c);font-weight:500;font-family:var(--font-mono)}
 .answer .q{font-size:17px}
@@ -140,11 +141,22 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
 @media (max-width:900px){
   .main,.codes{grid-template-columns:minmax(0,1fr)}
   .hud.tr{top:14px;right:14px;max-width:46%;gap:4px} .hud.tl{max-width:52%} h1{font-size:20px}
-  .hud.bl{max-width:calc(100% - 48px);bottom:86px} .hud.br{left:24px;align-items:flex-start} .ctl{justify-content:flex-start}
+  .hud.bl{max-width:calc(100% - 48px);bottom:92px}
+  .scene:has(#micHint:not(:empty)) .hud.bl{bottom:104px} .hud.br{left:24px;align-items:flex-start} .ctl{justify-content:flex-start}
   .subtitle .txt{font-size:16px}
 }
 @media (max-width:520px){
-  .hud.tl{top:14px;left:16px;max-width:55%}
+  .hud.tl{top:14px;left:16px;max-width:53%}
+  .hud.tr{right:16px;max-width:40%}
+  .hud.bl,.hud.br{left:16px;right:16px;max-width:none}
+  .eyebrow{font-size:10px}
+  .ctl{gap:8px}
+  #btnListen{font-size:14px;padding:9px 16px}
+  .seg button{padding:6px 10px}
+  .wrap{padding:16px 14px 36px;gap:14px}
+  .panel,details{padding:14px}
+  .panel > .row{gap:8px}
+  .panel > .row .btn{padding:7px 10px;font-size:13px}
   .lab span{display:none}
   h1{font-size:18px}
   .fields{grid-template-columns:minmax(0,1fr)}
@@ -152,17 +164,25 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
   .mrow .who{display:none}
   .people{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:359px){
+  h1{font-size:16px}
+  .pill{font-size:10px;padding-inline:6px;gap:4px}
+  .seg button{font-size:12px;padding:6px 8px}
+  #btnListen{font-size:13px;padding:9px 12px}
+  .panel > .row .btn{padding:7px;font-size:12px}
+  #inStrip{gap:1px}
+}
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
 </head>
 <body>
-<section class="scene" id="scene" aria-label="房间">
-  <canvas id="gl" aria-hidden="true" title="拖动旋转视角，双击恢复默认机位"></canvas>
+<section class="scene" id="scene" aria-label="Room">
+  <canvas id="gl" aria-hidden="true" title="Drag to rotate the view. Double-click to reset."></canvas>
   <div class="labels" id="labels"></div>
-  <div class="empty3d" id="empty3d">点「开始听」，直接说话</div>
+  <div class="empty3d" id="empty3d">Select Start listening and speak.</div>
   <div class="hud tl">
-    <div class="eyebrow">EVEROS × 3D-SPEAKER</div>
-    <h1>谁在说话，记忆就写给谁</h1>
+    <div class="eyebrow">3D-SPEAKER × FUNASR</div>
+    <h1>EverOS Voiceprint</h1>
   </div>
   <div class="hud tr" id="pills"></div>
   <div class="hud bl">
@@ -171,11 +191,11 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
   <div class="hud br">
     <div class="hint" id="micHint"></div>
     <div class="ctl">
-      <div class="seg" role="group" aria-label="听到的话怎么处理">
-        <button type="button" id="modeRemember" aria-pressed="true">记住</button>
-        <button type="button" id="modeAsk" aria-pressed="false">提问</button>
+      <div class="seg" role="group" aria-label="Listening mode">
+        <button type="button" id="modeRemember" aria-pressed="true">Remember</button>
+        <button type="button" id="modeAsk" aria-pressed="false">Ask</button>
       </div>
-      <button id="btnListen" type="button">开始听</button>
+      <button id="btnListen" type="button">Start listening</button>
     </div>
   </div>
 </section>
@@ -183,62 +203,62 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
 
 <div class="wrap">
   <div class="main">
-    <section class="panel" aria-label="声纹比对">
-      <h2><span>像谁</span><span class="strip" id="inStrip" aria-hidden="true"></span></h2>
+    <section class="panel" aria-label="Voice match">
+      <h2><span>Voice match</span><span class="strip" id="inStrip" aria-hidden="true"></span></h2>
       <div class="mrows" id="mrows"></div>
-      <div class="verdict miss" id="verdict">等待声音</div>
-      <label class="thr" for="thr">阈值 <span class="mono" id="thrVal"></span>
+      <div class="verdict miss" id="verdict">Waiting for speech</div>
+      <label class="thr" for="thr">Threshold <span class="mono" id="thrVal"></span>
         <input type="range" id="thr" min="0.2" max="0.8" step="0.01">
       </label>
     </section>
 
-    <section class="panel" aria-label="房间里的人">
-      <h2><span>记忆</span><small id="peopleCount"></small></h2>
+    <section class="panel" aria-label="Speakers in the room">
+      <h2><span>Memories</span><small id="peopleCount"></small></h2>
       <div class="people" id="people"></div>
       <div class="row">
-        <button class="btn" type="button" id="btnFlush">提取记忆</button>
-        <button class="btn" type="button" id="btnRefresh">刷新</button>
-        <button class="btn" type="button" id="btnReset">清空</button>
+        <button class="btn" type="button" id="btnFlush">Extract memories</button>
+        <button class="btn" type="button" id="btnRefresh">Refresh</button>
+        <button class="btn" type="button" id="btnReset" title="Clear local voiceprints and transcripts">Clear</button>
       </div>
       <div class="status" id="status" aria-live="polite"></div>
     </section>
   </div>
 
-  <section class="panel" aria-label="提问结果" id="askPanel" hidden>
-    <h2><span>提问</span></h2>
-    <div class="answer" id="answer"><div class="by">还没有人提问。</div></div>
+  <section class="panel" aria-label="Search results" id="askPanel" hidden>
+    <h2><span>Search results</span></h2>
+    <div class="answer" id="answer"><div class="by">No questions yet.</div></div>
   </section>
 
   <details>
-    <summary>登记 / 上传音频</summary>
+    <summary>Enroll / Upload audio</summary>
     <div class="body">
       <form id="enrollForm" class="body" style="margin:0">
         <div class="fields">
-          <label class="field" for="enName">名字<input class="tin" id="enName" placeholder="比如 林越" autocomplete="off"></label>
-          <label class="field" for="enId">EverOS user ID<input class="tin mono" id="enId" placeholder="比如 lin_yue" autocomplete="off" required></label>
+          <label class="field" for="enName">Name<input class="tin" id="enName" placeholder="Lin Yue" autocomplete="off"></label>
+          <label class="field" for="enId">EverOS user ID<input class="tin mono" id="enId" placeholder="lin_yue" autocomplete="off" required></label>
         </div>
-        <div class="readme">请读：「今天我来登记一下我的声音，以后听到我说话，就把我说的话记到我名下。」</div>
+        <div class="readme"><strong>Read aloud</strong><br>“I’m recording my voice today so the app can recognize me when I speak and remember what I say.”</div>
         <div class="row">
-          <button class="btn primary" type="submit" id="btnEnroll">录 8 秒</button>
-          <label class="hint" for="fileEnroll">或上传 WAV</label>
+          <button class="btn primary" type="submit" id="btnEnroll">Record 8 s</button>
+          <label class="hint" for="fileEnroll">or upload a WAV</label>
           <input type="file" id="fileEnroll" accept=".wav,audio/wav,audio/x-wav">
         </div>
       </form>
       <div class="row hint">
-        <label for="fileUtt">上传一句话的 WAV</label>
+        <label for="fileUtt">Upload a WAV for one turn</label>
         <input type="file" id="fileUtt" accept=".wav,audio/wav,audio/x-wav">
       </div>
     </div>
   </details>
 
   <details>
-    <summary>EverOS 请求</summary>
+    <summary>EverOS request</summary>
     <div class="body"><div class="codes">
-      <div><h3 id="codeEp">请求</h3><pre id="codeReq">// 还没有请求</pre></div>
-      <div><h3>返回</h3><pre id="codeRes">// 还没有返回</pre></div>
+      <div><h3 id="codeEp">Request</h3><pre id="codeReq">// No request yet</pre></div>
+      <div><h3>Response</h3><pre id="codeRes">// No response yet</pre></div>
     </div></div>
   </details>
-  <p class="foot">声纹和音频在本机处理。连接 EverOS 后会发送转写文本、说话人信息、时间和会话标识。</p>
+  <p class="foot">This device processes voiceprints and audio locally. When connected, the app sends transcripts, speaker details, timestamps and session IDs to EverOS.</p>
 </div>
 
 <script>
@@ -246,14 +266,14 @@ const $ = s => document.querySelector(s);
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 let ST = null, mode = "remember", mems = Object.create(null), drafts = Object.create(null);
 let lastLit = null, spokeAt = 0, liveSpeaker = null, freshKey = null;
-const slots = [null, null, null, null, null];           // 房间里的 5 个位置各站着谁
+const slots = [null, null, null, null, null];           // Speaker IDs for the five positions in the room
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 async function api(path, opts){
   let r;
-  try { r = await fetch(path, opts); } catch (e) { throw new Error("连不上本地服务。确认终端里的服务还在运行，然后刷新页面。"); }
+  try { r = await fetch(path, opts); } catch (e) { throw new Error("Cannot reach the local server. Check that it is running and reload the page."); }
   let j = null; try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error((j && (j.detail || j.message)) || ("请求失败，状态码 " + r.status));
+  if (!r.ok) throw new Error((j && (j.detail || j.message)) || ("Request failed with HTTP status " + r.status));
   return j;
 }
 function say(msg){ $("#status").textContent = msg; }
@@ -271,14 +291,14 @@ function syncSlots(){
   renderLabels();
 }
 
-/* ---------- 状态和卡片 ---------- */
+/* ---------- Status and speaker cards ---------- */
 function setState(s){ ST = s; syncSlots(); renderPills(); renderPeople(); const t = s.config.threshold; if (document.activeElement !== $("#thr")) $("#thr").value = t; $("#thrVal").textContent = Number(t).toFixed(2); }
 function renderPills(){
   const p = $("#pills"), st = ST.status; p.textContent = "";
   const add = (cls, text, tip) => { const x = el("span", "pill " + cls); x.append(el("i"), text); if (tip) x.title = tip; p.append(x); };
-  if (st.voiceprint.ready) add("ok", "声纹", "声纹模型就绪"); else if (st.voiceprint.error) add("bad", st.voiceprint.error); else add("wait", "声纹加载中");
-  if (!st.asr.on) add("wait", "转写关闭", "只认人，不写入"); else if (st.asr.ready) add("ok", "转写", "转写模型就绪"); else if (st.asr.error) add("bad", st.asr.error); else add("wait", "转写加载中");
-  if (st.everos.enabled) add("ok", "EverOS", st.everos.base + " · " + st.everos.app_id); else add("wait", "EverOS 未连接", "没填 API key：只认人，不写入");
+  if (st.voiceprint.ready) add("ok", "Voiceprint", "Voiceprint model ready"); else if (st.voiceprint.error) add("bad", st.voiceprint.error); else add("wait", "Loading voiceprint");
+  if (!st.asr.on) add("wait", "Transcription off", "Speaker matching only. No new memories will be saved."); else if (st.asr.ready) add("ok", "Transcription", "Transcription model ready"); else if (st.asr.error) add("bad", st.asr.error); else add("wait", "Loading transcription");
+  if (st.everos.enabled) add("ok", "EverOS", st.everos.base + " · " + st.everos.app_id); else add("wait", "EverOS offline", "Set an EverOS API key to save and search memories.");
 }
 let labelNodes = [];
 function renderLabels(){
@@ -297,10 +317,10 @@ const openBind = new Set(), binding = new Set();
 async function claimSpeaker(sp, draft){
   const id = draft.id.trim();
   if (binding.has(sp.id) || resetting) return;
-  if (!id || id === sp.id) { say("请填写与临时 ID 不同的 user ID"); return; }
+  if (!id || id === sp.id) { say("Enter a user ID different from the guest ID."); return; }
   binding.add(sp.id);
   renderPeople();
-  say("正在认领 " + sp.name);
+  say("Claiming " + sp.name);
   try {
     const result = await api("/api/bind", {
       method: "POST", headers: {"Content-Type": "application/json"},
@@ -310,7 +330,7 @@ async function claimSpeaker(sp, draft){
     if (result.complete === false) {
       setState(result.state);
       showCode(result.everos);
-      say("已迁移 " + result.moved + " / " + result.total + " 句。临时档案已保留，请重试认领。");
+      say("Copied " + result.moved + " / " + result.total + " turns. The guest profile is intact. Resume the claim to finish.");
       return;
     }
     delete drafts[sp.id];
@@ -324,13 +344,13 @@ async function claimSpeaker(sp, draft){
     setState(result.state);
     const cleanupFailed = result.cleanup && !result.cleanup.ok;
     showCode(cleanupFailed ? result.cleanup : result.everos);
-    let message = "已并入 " + id + " · " + result.moved + " 句";
-    if (result.local_only) message += "（仅本地）";
-    if (cleanupFailed) message += "，云端原档案清理失败";
+    let message = "Linked to " + id + " · " + result.moved + (result.moved === 1 ? " turn" : " turns");
+    if (result.local_only) message += " (local only)";
+    if (cleanupFailed) message += ". Could not remove the old guest profile from EverOS.";
     say(message);
   } catch (e) {
     fail(e);
-    say("认领失败，临时档案已保留");
+    say("Claim failed. The guest profile is intact.");
   } finally {
     binding.delete(sp.id);
     renderPeople();
@@ -349,7 +369,7 @@ async function removeSpeaker(id){
     if (lastLit === id) lastLit = null;
     clearResult();
     setState(state);
-    say("已移除 " + id);
+    say("Removed " + id);
   } catch (e) { fail(e); }
 }
 
@@ -359,13 +379,13 @@ function renderPeople(){
   const selection = restore && [focus.selectionStart, focus.selectionEnd];
   box.textContent = "";
   const cnt = ST.speakers.length;
-  $("#peopleCount").textContent = cnt ? (cnt > 5 ? `${cnt} 人 · 房间最多显示 5 人` : `${cnt} 人`) : "";
-  if (!ST.speakers.length){ box.append(el("div", "none", "还没有人")); return; }
+  $("#peopleCount").textContent = cnt ? (cnt > 5 ? `${cnt} speakers · 5 visible` : `${cnt} ${cnt === 1 ? "speaker" : "speakers"}`) : "";
+  if (!ST.speakers.length){ box.append(el("div", "none", "No speakers yet")); return; }
   ST.speakers.forEach(sp => {
     const c = colorVar(sp), card = el("article", "card" + (lastLit === sp.id ? " lit" : "")); card.style.setProperty("--c", c);
     const top = el("div", "topline"), acts = el("span", "acts"); top.append(el("span", "nm", sp.name));
     if (sp.guest) {
-      const eb = el("button", "icon claim", openBind.has(sp.id) ? "收起" : sp.pending_id ? "继续认领" : "认领");
+      const eb = el("button", "icon claim", openBind.has(sp.id) ? "Cancel" : sp.pending_id ? "Resume claim" : "Claim");
       eb.type = "button";
       eb.disabled = binding.has(sp.id);
       eb.onclick = () => {
@@ -375,8 +395,9 @@ function renderPeople(){
       };
       acts.append(eb);
     }
-    const rm = el("button", "icon", "移除");
+    const rm = el("button", "icon", "Remove");
     rm.type = "button";
+    rm.title = "Remove this local profile and its transcripts";
     rm.disabled = binding.has(sp.id);
     rm.onclick = () => removeSpeaker(sp.id);
     acts.append(rm); top.append(acts); card.append(top);
@@ -385,25 +406,25 @@ function renderPeople(){
     if (sp.guest && openBind.has(sp.id)){
       const d = drafts[sp.id] || (drafts[sp.id] = {id: sp.pending_id || "", name: ""});
       const f = el("form", "bindform");
-      const i1 = el("input", "tin mono"); i1.placeholder = "user ID"; i1.value = d.id; i1.id = "bind-id-" + sp.id; i1.setAttribute("aria-label", "要绑定的 user ID，填已有的就是合并"); i1.oninput = () => d.id = i1.value;
-      const i2 = el("input", "tin"); i2.placeholder = "名字"; i2.value = d.name; i2.id = "bind-name-" + sp.id; i2.setAttribute("aria-label", "名字"); i2.oninput = () => d.name = i2.value;
-      const b = el("button", "btn small", "保存"); b.type = "submit"; b.title = "填已有的 user ID 就是合并两个人";
+      const i1 = el("input", "tin mono"); i1.placeholder = "User ID"; i1.value = d.id; i1.id = "bind-id-" + sp.id; i1.setAttribute("aria-label", "User ID. An existing ID merges the two profiles."); i1.oninput = () => d.id = i1.value;
+      const i2 = el("input", "tin"); i2.placeholder = "Name"; i2.value = d.name; i2.id = "bind-name-" + sp.id; i2.setAttribute("aria-label", "Name"); i2.oninput = () => d.name = i2.value;
+      const b = el("button", "btn small", "Save"); b.type = "submit"; b.title = "An existing user ID merges the two profiles.";
       i1.required = true;
       i1.readOnly = !!sp.pending_id;
       b.disabled = i1.disabled = i2.disabled = binding.has(sp.id);
-      if (b.disabled) b.textContent = "迁移中";
-      else if (sp.pending_id) b.textContent = "重试认领";
+      if (b.disabled) b.textContent = "Moving turns";
+      else if (sp.pending_id) b.textContent = "Retry claim";
       f.append(i1, i2, b);
       f.onsubmit = ev => { ev.preventDefault(); return claimSpeaker(sp, d); };
       card.append(f);
     }
-    if (sp.utterances.length){ const ul = el("ul"); sp.utterances.slice(-4).forEach(u => { const li = el("li", (freshKey === sp.id + ":" + u.ts ? "new " : "") + (u.written ? "w" : ""), u.text); li.title = u.written ? "已写入 EverOS" : "未写入 EverOS"; ul.append(li); }); card.append(ul); }
+    if (sp.utterances.length){ const ul = el("ul"); sp.utterances.slice(-4).forEach(u => { const li = el("li", (freshKey === sp.id + ":" + u.ts ? "new " : "") + (u.written ? "w" : ""), u.text); li.title = u.written ? "Saved to EverOS" : "Not saved to EverOS"; ul.append(li); }); card.append(ul); }
     const m = mems[sp.id];
-    if (m && m.error) card.append(el("div", "empty", "部分记忆读取失败，请重试"));
+    if (m && m.error) card.append(el("div", "empty", "Some memories could not load. Try again."));
     if (m && m.sent && (m.ok || m.episodes.length)){
-      card.append(el("h4", "", "EverOS 记忆"));
-      if (!m.episodes.length) card.append(el("div", "empty", "暂无"));
-      else { const ul = el("ul"); m.episodes.forEach(e => { const li = el("li", "mem", e.summary); if (e.facts && e.facts.length) li.title = e.facts.join("；"); ul.append(li); }); card.append(ul); }
+      card.append(el("h4", "", "EverOS memories"));
+      if (!m.episodes.length) card.append(el("div", "empty", "No memories yet"));
+      else { const ul = el("ul"); m.episodes.forEach(e => { const li = el("li", "mem", e.summary); if (e.facts && e.facts.length) li.title = e.facts.join(" · "); ul.append(li); }); card.append(ul); }
     }
     box.append(card);
   });
@@ -413,10 +434,10 @@ function renderPeople(){
     input?.setSelectionRange(...selection);
   }
 }
-function showCode(ev){ if (!ev) return; $("#codeEp").textContent = ev.endpoint || "请求"; $("#codeReq").textContent = JSON.stringify(ev.request || {}, null, 2);
-  $("#codeRes").textContent = ev.sent ? JSON.stringify({status_code: ev.status_code, error: ev.error, response: ev.response}, null, 2) : "// " + (ev.note || "没有发出"); }
+function showCode(ev){ if (!ev) return; $("#codeEp").textContent = ev.endpoint || "Request"; $("#codeReq").textContent = JSON.stringify(ev.request || {}, null, 2);
+  $("#codeRes").textContent = ev.sent ? JSON.stringify({status_code: ev.status_code, error: ev.error, response: ev.response}, null, 2) : "// " + (ev.note || "Request not sent"); }
 
-/* ---------- 一句话的结果 ---------- */
+/* ---------- Results for one turn ---------- */
 function clearResult(){
   $("#subtitle").style.removeProperty("--c");
   $("#subtitle .who").textContent = "";
@@ -424,12 +445,12 @@ function clearResult(){
   $("#inStrip").replaceChildren();
   $("#mrows").replaceChildren();
   $("#verdict").className = "verdict miss";
-  $("#verdict").textContent = "等待声音";
+  $("#verdict").textContent = "Waiting for speech";
   $("#askPanel").hidden = true;
   $("#answer").replaceChildren();
-  $("#codeEp").textContent = "请求";
-  $("#codeReq").textContent = "// 还没有请求";
-  $("#codeRes").textContent = "// 还没有返回";
+  $("#codeEp").textContent = "Request";
+  $("#codeReq").textContent = "// No request yet";
+  $("#codeRes").textContent = "// No response yet";
 }
 
 function showUtterance(r){
@@ -445,7 +466,7 @@ function showUtterance(r){
   const sub = $("#subtitle"), who = sub.querySelector(".who"), txt = sub.querySelector(".txt");
   if (sp) {
     sub.style.setProperty("--c", colorVar(sp));
-    who.textContent = sp.name + (sp.name === id ? "" : " · " + id) + (r.mode === "ask" ? " · 提问" : "");
+    who.textContent = sp.name + (sp.name === id ? "" : " · " + id) + (r.mode === "ask" ? " · Ask" : "");
     txt.textContent = r.text || r.message || "";
   } else {
     txt.textContent = r.message;
@@ -469,15 +490,15 @@ function showUtterance(r){
     verdict.className = "verdict";
     verdict.textContent = r.match.rows[0].score.toFixed(2) + " → " + id;
   } else {
-    verdict.textContent = "新的声音 → " + sp.name;
+    verdict.textContent = "New voice → " + sp.name;
   }
   if (r.everos) showCode(r.everos);
   if (r.status === "no_text") { say(r.message); return; }
   const asking = r.mode === "ask";
   if (asking) showAnswer(r, colorVar(sp));
-  if (!r.everos?.sent) say(asking ? "EverOS 未连接，无法检索" : "已认人，仅保存在本机");
-  else if (!r.everos.ok) say(asking ? "检索失败，见下方请求" : "写入失败，见下方请求");
-  else say((asking ? "已检索 · " : "已写入 · ") + id);
+  if (!r.everos?.sent) say(asking ? "Connect to EverOS to search memories." : "Speaker identified. Saved locally.");
+  else if (!r.everos.ok) say(asking ? "Search failed. Check the EverOS request below." : "Save failed. Check the EverOS request below.");
+  else say((asking ? "Searched · " : "Saved · ") + id);
 }
 function showAnswer(r, c){
   $("#askPanel").hidden = false;
@@ -485,9 +506,9 @@ function showAnswer(r, c){
   const by = el("div", "by"); by.append(el("b", "", r.match.speaker_id)); box.append(by);
   box.append(el("div", "q", r.text));
   const eps = (r.hits && r.hits.episodes) || [];
-  if (!r.everos.sent) box.append(el("div", "by", "EverOS 未连接"));
-  else if (!r.everos.ok) box.append(el("div", "by", "检索失败，见下方请求"));
-  else if (!eps.length) box.append(el("div", "by", "没有相关记忆。先点「提取记忆」再问。"));
+  if (!r.everos.sent) box.append(el("div", "by", "EverOS offline"));
+  else if (!r.everos.ok) box.append(el("div", "by", "Search failed. Check the EverOS request below."));
+  else if (!eps.length) box.append(el("div", "by", "No matching memories. Select Extract memories, then ask again."));
   else {
     const ul = el("ul");
     eps.forEach(e => ul.append(el("li", "", e.summary)));
@@ -495,7 +516,7 @@ function showAnswer(r, c){
   }
 }
 
-/* ---------- 麦克风 ---------- */
+/* ---------- Microphone ---------- */
 let ctx = null, stream = null, processor = null, openingMic = false;
 let listening = false, enrolling = null, hearing = false, micLevel = 0;
 let processing = null, resetting = false;
@@ -506,14 +527,14 @@ function hint(t){ $("#micHint").textContent = t; }
 function updateControls(){
   const blocked = resetting || openingMic || !!enrolling;
   $("#btnListen").disabled = blocked;
-  $("#btnListen").textContent = listening ? "停止听" : "开始听";
+  $("#btnListen").textContent = listening ? "Stop listening" : "Start listening";
   $("#btnListen").classList.toggle("on", listening);
   for (const id of ["#btnEnroll", "#fileEnroll", "#enId", "#enName"]) {
     $(id).disabled = blocked || listening;
   }
   $("#fileUtt").disabled = blocked;
   $("#btnReset").disabled = blocked;
-  if (!enrolling) $("#btnEnroll").textContent = "录 8 秒";
+  if (!enrolling) $("#btnEnroll").textContent = "Record 8 s";
 }
 
 function clearSegment(){
@@ -552,9 +573,9 @@ async function startMic(enrollment = null){
   openingMic = true;
   enrolling = enrollment;
   updateControls();
-  hint("正在打开麦克风");
+  hint("Opening microphone");
   try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error("请用 Chrome 或 Edge 打开 http://localhost:8765 以使用麦克风。");
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("Open http://127.0.0.1:8765 in Chrome or Edge to use the microphone.");
     const acquired = await navigator.mediaDevices.getUserMedia({
       audio: {channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true}
     });
@@ -575,17 +596,17 @@ async function startMic(enrollment = null){
     stream.getAudioTracks()[0].onended = () => {
       enrolling = null;
       releaseMic();
-      fail(new Error("麦克风已断开，请检查设备后重新开始。"));
+      fail(new Error("Microphone disconnected. Check your device and try again."));
     };
     listening = !enrolling;
     hearing = !!enrolling;
     clearFail();
-    hint(listening ? "正在听" : "正在登记声纹");
+    hint(listening ? "Listening" : "Recording voiceprint");
   } catch (e) {
     enrolling = null;
     releaseMic();
-    if (e.name === "NotAllowedError") fail(new Error("请在浏览器地址栏允许使用麦克风，再试一次。"));
-    else if (e.name === "NotFoundError") fail(new Error("没有找到麦克风，请检查设备后再试。"));
+    if (e.name === "NotAllowedError") fail(new Error("Allow microphone access in the browser’s address bar and try again."));
+    else if (e.name === "NotFoundError") fail(new Error("No microphone found. Check your device and try again."));
     else fail(e);
   } finally {
     openingMic = false;
@@ -606,10 +627,10 @@ async function liveIdentify(frames){
     const fd = new FormData();
     fd.append("audio", wavBlob(frames), "part.wav");
     const result = await api("/api/identify", {method: "POST", body: fd});
-    // 前一句的请求可能在下一句开口后才返回。
+    // A previous turn's response may arrive after a new turn has started.
     if (V.cur === frames) liveSpeaker = result.speaker_id;
   } catch (e) {
-    if (V.cur === frames) hint("实时比对暂不可用，说完后再识别");
+    if (V.cur === frames) hint("Matching will resume after this turn.");
   } finally {
     if (identifying === frames) identifying = null;
   }
@@ -618,9 +639,9 @@ async function liveIdentify(frames){
 function finishSegment(){
   if (V.cur && V.speech >= 0.8) {
     enqueue(wavBlob(V.cur), V.mode);
-    hint("正在听");
+    hint("Listening");
   }
-  else if (V.cur) hint("太短，没处理");
+  else if (V.cur) hint("Clip too short");
   clearSegment();
 }
 
@@ -633,7 +654,7 @@ function onFrame(f){
     enrolling.frames.push(f);
     enrolling.n += f.length;
     const left = Math.ceil(8 - enrolling.n / ctx.sampleRate);
-    if (left > 0) $("#btnEnroll").textContent = "正在录，还剩 " + left + " 秒";
+    if (left > 0) $("#btnEnroll").textContent = "Recording · " + left + " s";
     else {
       const blob = wavBlob(enrolling.frames);
       releaseMic();
@@ -656,7 +677,7 @@ function onFrame(f){
       V.cur = V.pre.slice();
       V.speech = V.voiced * frameSec;
       hearing = true;
-      hint("正在听");
+      hint("Listening");
     }
     return;
   }
@@ -673,7 +694,7 @@ function onFrame(f){
 }
 function wavBlob(frames){
   let n = 0; frames.forEach(f => n += f.length); const x = new Float32Array(n); let o = 0; frames.forEach(f => { x.set(f, o); o += f.length; });
-  // 保留原始采样率，由后端统一做抗混叠重采样。
+  // Keep the original sample rate. The server handles resampling and anti-aliasing.
   const sr = Math.round(ctx ? ctx.sampleRate : 16000);
   const buf = new ArrayBuffer(44 + x.length * 2), v = new DataView(buf), w = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
   w(0, "RIFF"); v.setUint32(4, 36 + x.length * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -691,7 +712,7 @@ async function pump(){
   try {
     while (queue.length) {
       const job = queue.shift();
-      say("识别中");
+      say("Identifying speaker");
       try {
         const fd = new FormData();
         fd.append("audio", job.blob, "utt.wav");
@@ -699,7 +720,7 @@ async function pump(){
         const result = await api("/api/utterance", {method: "POST", body: fd});
         if (!resetting) showUtterance(result);
       } catch (e) {
-        if (!resetting) { fail(e); say("识别失败"); }
+        if (!resetting) { fail(e); say("Could not identify the speaker."); }
       }
     }
   } finally {
@@ -707,7 +728,7 @@ async function pump(){
   }
 }
 
-/* ---------- 交互 ---------- */
+/* ---------- Controls ---------- */
 $("#btnListen").onclick = () => {
   if (!listening) return startMic();
   finishSegment();
@@ -717,7 +738,7 @@ function setMode(m){
   mode = m;
   $("#modeRemember").setAttribute("aria-pressed", m === "remember");
   $("#modeAsk").setAttribute("aria-pressed", m === "ask");
-  if (V.cur) hint(V.mode === mode ? "正在听" : "下一句起切换模式");
+  if (V.cur) hint(V.mode === mode ? "Listening" : "Mode changes on the next turn.");
 }
 $("#modeRemember").onclick = () => setMode("remember");
 $("#modeAsk").onclick = () => setMode("ask");
@@ -745,19 +766,19 @@ async function sendEnroll(blob){
   fd.append("audio", blob, "enroll.wav");
   fd.append("user_id", enrolling.id);
   fd.append("name", enrolling.name);
-  $("#btnEnroll").textContent = "登记中";
+  $("#btnEnroll").textContent = "Enrolling";
   try {
     const state = await api("/api/enroll", {method: "POST", body: fd});
     clearFail();
     lastLit = enrolling.id;
     spokeAt = performance.now();
     setState(state);
-    say("已登记 · " + enrolling.id);
+    say("Enrolled · " + enrolling.id);
     $("#enId").value = "";
     $("#enName").value = "";
   } catch (e) {
     fail(e);
-    say("登记失败");
+    say("Enrollment failed.");
   } finally {
     enrolling = null;
     updateControls();
@@ -768,7 +789,7 @@ function startEnrollment(file){
   if (openingMic || listening || enrolling || resetting) return;
   const id = $("#enId").value.trim(), name = $("#enName").value.trim();
   if (!id) {
-    fail(new Error("请先填 user ID。"));
+    fail(new Error("Enter a user ID first."));
     $("#enId").focus();
     return;
   }
@@ -792,11 +813,11 @@ $("#fileUtt").onchange = ev => {
 let refreshId = 0, flushId = 0, flushTimer = 0;
 async function refreshMems(){
   if (resetting) return;
-  if (!ST?.speakers.length) { say("还没有声纹档案"); return; }
-  if (!ST.status.everos.enabled) { say("EverOS 未连接"); return; }
+  if (!ST?.speakers.length) { say("No voiceprints yet."); return; }
+  if (!ST.status.everos.enabled) { say("EverOS offline"); return; }
   const request = ++refreshId;
   $("#btnRefresh").disabled = true;
-  say("读取中");
+  say("Loading memories");
   const people = ST.speakers;
   let failed = 0;
   await Promise.all(people.map(async sp => {
@@ -809,14 +830,14 @@ async function refreshMems(){
     if (request !== refreshId || speaker(sp.id)?.vp_id !== sp.vp_id) return;
     if (!result.sent || !result.ok) {
       failed++;
-      result.error ||= "读取失败";
+      result.error ||= "Could not load memories.";
     }
     mems[sp.id] = result;
   }));
   if (request !== refreshId) return;
   $("#btnRefresh").disabled = false;
   renderPeople();
-  say(failed ? failed + " 人的记忆读取失败，请重试" : "已刷新");
+  say(failed ? "Could not load memories for " + failed + (failed === 1 ? " speaker." : " speakers.") + " Try again." : "Refreshed");
 }
 $("#btnRefresh").onclick = refreshMems;
 
@@ -825,23 +846,23 @@ $("#btnFlush").onclick = async () => {
   btn.disabled = true;
   clearTimeout(flushTimer);
   try {
-    if (processing) { say("等待识别完成后提取"); await processing; }
+    if (processing) { say("Finishing the current turn before extraction."); await processing; }
     if (request !== flushId) return;
-    say("正在提取记忆");
+    say("Extracting memories");
     const {results} = await api("/api/flush", {method: "POST"});
     if (request !== flushId) return;
-    if (!results.length) { say("还没有写入过"); return; }
+    if (!results.length) { say("No turns to extract yet."); return; }
     const failures = results.filter(r => !r.sent || !r.ok);
     showCode(failures[0] || results[results.length - 1]);
-    if (results.every(r => !r.sent)) { say("EverOS 未连接"); return; }
+    if (results.every(r => !r.sent)) { say("EverOS offline"); return; }
     if (failures.length) {
-      say(failures.length + " / " + results.length + " 个会话提取失败，见下方请求");
+      say("Extraction failed for " + failures.length + " of " + results.length + (results.length === 1 ? " session." : " sessions.") + " Check the EverOS request below.");
       return;
     }
-    say("已提交提取，5 秒后刷新");
+    say("Extraction requested. Refreshing in 5 seconds.");
     flushTimer = setTimeout(refreshMems, 5000);
   } catch (e) {
-    if (request === flushId) { fail(e); say("提取失败"); }
+    if (request === flushId) { fail(e); say("Extraction failed."); }
   } finally {
     if (request === flushId) btn.disabled = false;
   }
@@ -851,13 +872,13 @@ let resetTimer = 0;
 function disarmReset(){
   clearTimeout(resetTimer);
   resetTimer = 0;
-  $("#btnReset").textContent = "清空";
+  $("#btnReset").textContent = "Clear";
 }
 $("#btnReset").onclick = async () => {
   if (resetting || enrolling || openingMic) return;
-  if (binding.size) { say("请等认领完成再清空"); return; }
+  if (binding.size) { say("Wait for the current claim to finish before clearing."); return; }
   if (!resetTimer) {
-    $("#btnReset").textContent = "再点一次确认";
+    $("#btnReset").textContent = "Confirm";
     resetTimer = setTimeout(disarmReset, 4000);
     return;
   }
@@ -872,8 +893,8 @@ $("#btnReset").onclick = async () => {
   $("#btnRefresh").disabled = true;
   $("#btnFlush").disabled = true;
   try {
-    // 中断 fetch 并不能撤销服务端写入。等当前这一句完成后再清空。
-    if (processing) { say("等待当前识别完成后清空"); await processing; }
+    // Aborting fetch cannot undo server writes. Wait for this turn to finish before resetting.
+    if (processing) { say("Finishing the current turn before clearing."); await processing; }
     const state = await api("/api/reset", {method: "POST"});
     mems = Object.create(null);
     drafts = Object.create(null);
@@ -883,10 +904,10 @@ $("#btnReset").onclick = async () => {
     clearFail();
     clearResult();
     setState(state);
-    say("已清空本地声纹");
+    say("Local voiceprints and transcripts cleared.");
   } catch (e) {
     fail(e);
-    say("清空失败");
+    say("Could not clear local profiles.");
   } finally {
     resetting = false;
     $("#people").inert = false;
@@ -896,7 +917,7 @@ $("#btnReset").onclick = async () => {
   }
 };
 
-/* ---------- 3D 房间：沙粒点阵 ---------- */
+/* ---------- 3D particle room ---------- */
 const DEG = Math.PI / 180;
 const SLOT_ANGLES = [214, 326, 270, 159, 21].map(d => d * DEG), SLOT_R = 2.28, FIG = 1.22;
 const CENTERS = SLOT_ANGLES.map(a => [Math.cos(a) * SLOT_R, 0, Math.sin(a) * SLOT_R]);
@@ -908,7 +929,7 @@ function buildParticles(){
   const push = (p, f, kind, slot, seed, size, normal = [0, 1, 0]) => {
     pos.push(...p); from.push(...f); meta.push(kind, slot, seed, size); normals.push(...normal);
   };
-  // 地面先画，人物和中央设备按视角从远到近绘制。
+  // Draw the floor first, then the figures and hub from back to front.
   const r = rnd(7);
   for (let rad = .55; rad < 4.5; rad += .2){
     const n = Math.floor(6.2832 * rad / .084);
@@ -931,7 +952,7 @@ function buildParticles(){
       const t = .28 + i / 42 * .61, p = [c[0] * (1 - t), .015, c[2] * (1 - t)];
       push(p, p, 4, s, i / 42, .019);
     }
-    // 留一层落在脚边的细砂，位置固定在地面。
+    // Anchor a layer of grains to the ground around each figure's feet.
     for (let i = 0; i < 510; i++){
       const a = r() * 6.2832, radius = .56 * Math.sqrt(r());
       const p = [c[0] + Math.cos(a) * radius, .004, c[2] + Math.sin(a) * radius];
@@ -943,8 +964,8 @@ function buildParticles(){
       push([c[0] + x * FIG, y * FIG, c[2] + z * FIG], [c[0] + Math.cos(a) * d, .01, c[2] + Math.sin(a) * d],
         0, s, r(), .01 + r() * .015, rotate(normal));
     };
-    // 每一层定义高度、左右半径、前后半径、横向偏移、前后偏移。
-    // 沿截面之间的斜面采样，肩颈与四肢连续过渡，侧光跟随表面坡度。
+    // Each layer specifies height, horizontal and depth radii, then x and z offsets.
+    // Sample along slopes between sections for smooth silhouettes and continuous side lighting.
     const loft = (sections, side = 1) => {
       for (let j = 1; j < sections.length; j++){
         const [y, rx, rz, x, z] = sections[j - 1], [y1, rx1, rz1, x1, z1] = sections[j];
@@ -985,7 +1006,7 @@ function buildParticles(){
     }
     layers.push({center: c, slot: s, start, count: pos.length / 3 - start});
   }
-  // 中间的设备
+  // Central hub
   const start = pos.length / 3;
   for (let i = 0; i < 1050; i++){
     const a = r() * 6.2832, h = i < 860 ? r() : 1, rr = .22 * (1 - h * .35);
@@ -1023,7 +1044,7 @@ void main(){
     float wave = sin(uT * 6. - l.y * 7. + seed) * act * uLevel;
     p.xz += normalize(l.xz + vec2(.0001)) * wave * .024 * k;
     p += .006 * uCalm * vec3(sin(uT + seed * 41.), sin(uT * 1.3 + seed * 73.), cos(uT * .9 + seed * 97.));
-    // 侧光与轮廓光保留明暗层次，背面的颗粒透过来少一些。
+    // Side and rim lighting add depth. Fade the grains on the far side.
     vec3 n = normalize(aNormal), view = normalize(uEye - aPos);
     float facing = dot(n, view);
     float key = max(0., dot(n, vec3(-.65, .74, .18)));
@@ -1074,7 +1095,7 @@ function showRoomFallback(){
   G.ok = false;
   $("#gl").hidden = true;
   $("#labels").hidden = true;
-  $("#empty3d").textContent = "3D 画面暂不可用，仍可在下方查看声纹和记忆。";
+  $("#empty3d").textContent = "3D view unavailable. Voice matches and memories are still available below.";
   $("#empty3d").hidden = false;
 }
 function initGL(){
@@ -1105,21 +1126,21 @@ function initGL(){
   cv.addEventListener("lostpointercapture", () => { G.drag = null; cv.classList.remove("drag"); });
   cv.addEventListener("dblclick", () => { G.yaw = 0; G.pitch = HOME_PITCH; G.drift = 0; });
 }
-// 机位绕人物中心转动。用移轴取景减轻广角下画面两侧的人物外倾。
+// Orbit the figures. Lens shift reduces wide-angle lean near the frame edges.
 function roomCamera(w, h, yaw, pitch){
   const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
   const shift = Math.min(pitch * .72, (Math.PI / 2 - pitch) * .45);
   const lens = pitch - shift, sl = Math.sin(lens), cl = Math.cos(lens), cs = Math.cos(shift);
   const target = 1.05, projection = persp(FOV, w / h, .1, 60);
   projection[9] = -projection[5] * Math.tan(shift);
-  // 旋转时也按每个已入场人物的头顶、脚底和左右边界留出空间。
+  // Keep each visible figure in frame throughout the orbit.
   const base = 4.95, front = Math.max(G.form[3], G.form[4]);
   let dist = base;
   const bottom = w <= 900 ? Math.max(.29, 1 - 330 / h) : Math.min(.64, 1 - 200 / h);
   for (let i = 0; i < CENTERS.length; i++){
     if (!G.form[i]) continue;
     const [x,,z] = CENTERS[i];
-    // 自动环绕只改变视角，预留这段弧长，避免镜头来回变焦。
+    // Reserve space for the automatic orbit to avoid zooming in and out.
     const side = x * Math.cos(G.yaw) - z * Math.sin(G.yaw);
     const depth = x * Math.sin(G.yaw) + z * Math.cos(G.yaw);
     for (const y of [-target, 1.98 * FIG - target]){
@@ -1144,7 +1165,7 @@ function placeLabels(vp, px, w, h){
     const foot = (1 - (vp[1] * x + vp[9] * z + vp[13]) / (cw - vp[7] * y)) * h / 2;
     return {node, slot, left, top, foot, scale: px / cw, half: node.offsetWidth / 2};
   });
-  // 拖动经过其他人时，把姓名让到身侧。当前说话人优先。
+  // Move labels aside on overlap, prioritizing the active speaker.
   const occupied = [];
   items.sort((a,b) => G.act[b.slot] - G.act[a.slot]);
   for (const item of items){
