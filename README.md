@@ -1,43 +1,84 @@
 <h1 align="center">EverOS Voiceprint</h1>
 
 <p align="center">
+  <strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <strong>One microphone. Three voices. One release decision.</strong><br>
-  Match each voice to an EverOS user ID and bring that person’s history into the conversation.
+  Recognize speakers on your device and retrieve their memories in EverOS.
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
-  <a href="docs/handoff.md">Project handoff</a> &nbsp;·&nbsp;
-  <a href="#where-your-data-goes">Data flow</a> &nbsp;·&nbsp;
+  <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
   <a href="#the-coffee-test">Voice setup</a> &nbsp;·&nbsp;
+  <a href="#where-your-data-goes">Data flow</a> &nbsp;·&nbsp;
   <a href="docs/gallery.md">Gallery</a>
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/handoff.png">
-    <img src="docs/media/handoff.gif" width="896" alt="Select Jules, compare pending speech with an extracted episode, then switch to Priya, cite the release policy and download a decision record.">
-  </picture>
+  <img src="docs/media/voiceprint.png" width="960" alt="EverOS Voiceprint running in a local browser window. Maya lights up as she asks to keep the Android rollout at 10%.">
 </p>
 
-<p align="center">
-  <em>Interactive example with fictional data</em> &nbsp;·&nbsp;
-  <a href="docs/media/handoff.mp4">Video</a> &nbsp;·&nbsp;
-  <a href="docs/media/handoff.png">Still</a> &nbsp;·&nbsp;
-  <a href="examples/decision.md">Decision record</a>
-</p>
+## A release review
 
-**Should the Android rollout go beyond 10%?** Jules reports a crash rate of **0.7%**. The team’s policy requires **less than 0.5% for 24 hours**. Maya calls a hold. Priya takes the next shift and finds a clue in a past agent run. The crash only appeared on clean installs.
+**Should the Android rollout go beyond 10%?** Jules reports a crash rate of **0.7%**. The team requires **less than 0.5% for 24 hours**. Maya pauses the rollout. Priya takes the next shift.
 
-In [Project handoff](docs/handoff.md), switch speakers to compare their statements with earlier episodes and preferences. Check the shared policy, review the agent’s experience and export a decision with an owner and a follow-up time.
+<table>
+<tr>
+<td width="50%" valign="middle">
 
-EverOS Voiceprint runs on **Windows, macOS and Linux**. Speaker matching and transcription run locally. Connect [EverOS Cloud](https://everos.evermind.ai) or [EverOS Open Source](https://github.com/EverMind-AI/EverOS) for memory extraction and search.
+### Who said what?
+
+As Maya, Jules and Priya take turns, the room lights up the speaker and pairs each transcript with their EverOS ID.
+
+[Run a meeting](docs/handoff.md#use-your-own-meeting)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/meeting.png"><img src="docs/media/meeting.gif" width="100%" alt="The active speaker switches from Maya to Jules to Priya as three statements appear with separate IDs."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### What did Jules report?
+
+Switch from **In session** to **After extraction**. Open Jules’s episode to find the 0.7% crash rate he reported.
+
+[Trace the memory](docs/handoff.md#where-the-evidence-comes-from)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/memory.png"><img src="docs/media/memory.gif" width="100%" alt="Compare Jules’s session buffer with the extracted episode and its supporting fact."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### What should Priya test?
+
+An agent caught the last crash on a clean install. Cite the policy and export Priya’s next test and review time as Markdown.
+
+[Read the decision](examples/decision.md)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/decision.png"><img src="docs/media/decision.gif" width="100%" alt="Cite the Android policy in the handoff, review Priya’s next check and download the Markdown record."></picture></a>
+</td>
+</tr>
+</table>
+
+The desktop preview and clips show the app with fictional data. The timeline illustrates one possible extraction.
+
+[Try the example](docs/handoff.md#try-the-example) · [Video](docs/media/handoff.mp4) · [Full animation](docs/media/handoff.gif)
 
 <br>
 
 ## Quick start
 
-Clone the repository with **Git**.
+EverOS Voiceprint runs on **Windows, macOS and Linux**. Clone the repository with **Git**.
 
 ```bash
 git clone https://github.com/cyfyifanchen/EverOS-VoicePrint.git
@@ -56,9 +97,74 @@ cd EverOS-VoicePrint
 
 Start the app with the command above and open [127.0.0.1:8765](http://127.0.0.1:8765). Wait for **Voiceprint** and **Transcription** to finish loading. The first launch creates `.venv` and `.env`, installs the CPU dependencies, fetches 3D-Speaker and downloads roughly 2 GB of speech models. Use `Ctrl+C` to stop the service.
 
-With **EverOS offline**, you can enroll voices, transcribe turns and draft a local handoff. To retrieve real history, connect a backend below. See [how to run a meeting](docs/handoff.md#use-your-own-meeting) or start with [two voices and a microphone](#the-coffee-test).
+With **EverOS offline**, you can enroll voices, transcribe turns and draft a local handoff. To retrieve real history, [connect a backend](#where-your-data-goes). See [how to run a meeting](docs/handoff.md#use-your-own-meeting) or start with [two voices and a microphone](#the-coffee-test).
 
 [Platform notes and checks](docs/guide.md#platforms) · [Choose a Python version](docs/guide.md#setup) · [Troubleshooting](docs/guide.md#troubleshooting)
+
+<br>
+
+## The coffee test
+
+Two people share a microphone and ask the same question. Start with [Cloud or Open Source](#where-your-data-goes) for recall. Get everyone’s permission to record. Speak one at a time, with a short pause between turns.
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### 1. Enroll a voice
+
+Open **Enroll / Upload audio**. Enter Lin Yue and ID `001`. Select **Record 8 s** and read the prompt. Repeat for Zhou Yan with ID `002`.
+
+[How guest profiles work](docs/guide.md#guest-profiles)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/enroll.png"><img src="docs/media/enroll.gif" width="100%" alt="Enroll Lin Yue with ID 001 and confirm the new voiceprint."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 2. Remember two preferences
+
+Choose **Remember** and **Start listening**. Lin says “I like iced coffee without sugar.” Zhou says “I like hot coffee with extra milk.”
+
+[Check each write](docs/data-flow.md#follow-one-turn)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/remember.png"><img src="docs/media/remember.gif" width="100%" alt="Lin and Zhou take turns. Their coffee preferences appear on separate cards."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 3. Extract once, then ask twice
+
+Select **Extract memories**. Once indexing finishes, switch to **Ask**. Both speakers ask “What kind of coffee do I like?”
+
+[Compare the results](docs/gallery.md#voice-to-memory)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/ask.png"><img src="docs/media/ask.gif" width="100%" alt="The same question retrieves iced coffee for Lin and hot coffee for Zhou."></picture></a>
+</td>
+</tr>
+</table>
+
+Allow microphone access when prompted. The app checks for new memories five seconds after you select **Extract memories**. If indexing is still running, wait and select **Refresh**.
+
+Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_id` should change from `001` to `002`. The `accumulated` response confirms receipt. Extraction may still be pending. In **Ask**, look for the corresponding `user_id` on each search. Questions do not become new preferences. Select **Stop listening** to release the microphone.
+
+<details>
+<summary><strong>Audio files, guests and search tips</strong></summary>
+
+- For enrollment, upload a WAV with at least 3 seconds of audio and 1.5 seconds of speech. For a conversation, use **Upload a WAV for one turn** with one speaker per file.
+- A sufficiently distinct voice can get a temporary profile in **Remember**. Use **Claim** to link it to a permanent ID.
+- Both statements contain “coffee” for keyword search. With Cloud hybrid search, try “What’s my usual order?”
+- The clips use simulated audio and service responses with shorter wait times. [Try five speakers](docs/gallery.md#motion-studies) · [Local API](docs/guide.md#local-api)
+
+</details>
 
 <br>
 
@@ -123,60 +229,6 @@ Ordinary speech never becomes a team policy or an agent run by itself. [See whic
 
 <br>
 
-## The coffee test
-
-Ask everyone for permission before recording. Give each speaker a distinct ID and leave a short pause between turns. These clips use the actual interface with simulated audio and service responses. We shortened the recording and wait times. The same controls work with Cloud and Open Source.
-
-### 1. Enroll a voice
-
-Open **Enroll / Upload audio**. Enter `Lin Yue` and `001`, select **Record 8 s** and read the prompt aloud. Repeat with `Zhou Yan` and `002`. You can also upload a WAV with at least 3 seconds of audio and 1.5 seconds of speech.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/enroll.png">
-    <img src="docs/media/enroll.gif" width="800" alt="Open Enroll / Upload audio, enter Lin Yue and 001, then record and confirm the new profile.">
-  </picture>
-</p>
-
-Want to start talking right away? In **Remember** mode, a sufficiently distinct new voice can get a temporary profile. Use **Claim** to [link it to an ID](docs/guide.md#guest-profiles).
-
-### 2. Remember two preferences
-
-Select **Remember** and **Start listening**. Allow microphone access. Have each person speak alone, or submit one recording at a time with **Upload a WAV for one turn**.
-
-| Speaker | Say this | Verify under **EverOS request** |
-| --- | --- | --- |
-| Lin Yue | “I like iced coffee without sugar.” | `messages[0].sender_id` is `"001"` |
-| Zhou Yan | “I like hot coffee with extra milk.” | `messages[0].sender_id` is `"002"` |
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/remember.png">
-    <img src="docs/media/remember.gif" width="800" alt="Two speakers take turns. Voice match highlights 001 and then 002 as their transcripts appear on separate cards.">
-  </picture>
-</p>
-
-The illuminated figure shows the match. The transcript on the card is local. Before the next speaker starts, check the latest `/memory/add` response. **`accumulated` means EverOS accepted the message.** Extraction can still be pending.
-
-### 3. Extract once, then ask twice
-
-Select **Extract memories**. The page checks for new memories after five seconds. If indexing is still running, wait and select **Refresh**. Choose **Ask** and start listening again if you stopped.
-
-Have each person ask **“What kind of coffee do I like?”** Both example statements contain “coffee”, so this works with keyword search. On Cloud you can also try the less literal question from the [preference demo](docs/gallery.md#voice-to-memory), **“What’s my usual order?”**
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/ask.png">
-    <img src="docs/media/ask.gif" width="800" alt="Extract both sessions, select Ask, and compare two sets of search results for the same question.">
-  </picture>
-</p>
-
-Check the `/memory/search` request after each turn. Lin’s voice should select `user_id = "001"` and Zhou’s `"002"`. The question is a search query. It does not become a new preference. Select **Stop listening** to release the microphone.
-
-[Follow one request through both services](docs/data-flow.md#follow-one-turn) · [Try five speakers](docs/gallery.md#motion-studies) · [Local API](docs/guide.md#local-api)
-
-<br>
-
 ## Privacy and limits
 
 Keep this prototype on loopback. It has no sign-in or access control. A voice match can be wrong, particularly during overlapping speech. Use it to route turns, never to authenticate a person. Ambiguous matches skip writing, searching and voiceprint updates.
@@ -196,6 +248,8 @@ Thank you to the speech researchers at **Alibaba** and to the open-source contri
 - [EverMind’s EverOS](https://github.com/EverMind-AI/EverOS) provides memory storage, extraction and retrieval. [PyTorch](https://github.com/pytorch/pytorch), [TorchAudio](https://github.com/pytorch/audio) and [FastAPI](https://github.com/fastapi/fastapi) power the local service.
 
 The monochrome particle room takes visual inspiration from the moving pin displays in *Man of Steel* (2013). The [WebGL scene](web/room.js) is original to this project.
+
+<br>
 
 ## License
 
