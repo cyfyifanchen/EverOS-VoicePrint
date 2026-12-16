@@ -54,6 +54,8 @@ Settings come from the environment and `.env`. Existing shell variables take pre
 | `EVEROS_API_PREFIX` | `/api/v2` | Prepended to each memory route |
 | `EVEROS_APP_ID` / `EVEROS_PROJECT_ID` | `voiceprint_poc` / `default` | Scope for memory and open-source knowledge requests |
 | `EVEROS_SEARCH_METHOD` | `auto` | Selects `hybrid` for Cloud and `keyword` for other hosts. Explicit methods are `keyword`, `hybrid`, `vector` and `agentic`. Verify the provider requirements on your server |
+| `REPLY_BASE_URL` / `REPLY_MODEL` | Empty | Set both to enable an optional [reply model](#reply-model) after a successful personal search |
+| `REPLY_API_KEY` | Empty | Optional bearer key for the reply model only |
 | `EVEROS_KNOWLEDGE` | `off` | Set to `on` for [read-only knowledge search](handoff.md#connect-shared-sources) in the handoff |
 | `EVEROS_KB_ID` | Empty | Required for Cloud knowledge search. Open Source uses the app and project |
 | `EVEROS_AGENT_ID` | Empty | Enable case and skill lookup for this agent during a handoff |
@@ -72,10 +74,29 @@ Settings come from the environment and `.env`. Existing shell variables take pre
 
 **Custom endpoints.** [Choose a destination](data-flow.md#everos-cloud) and restart after changing it. The client enables requests to a custom non-cloud URL even with an empty key. Use a trusted endpoint implementing the [client’s v2 JSON contract](../server/everos.py). It needs POST routes for `/memory/add`, `/memory/flush`, `/memory/get`, `/memory/search` and guest cleanup via `/memory/delete`. Verify your server’s API before pointing the app at it. Check the [Cloud SDK examples](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/quickstart.md) for context.
 
+### Reply model
+
+**Ask** works with just the memory backend and an installed system voice. For a conversational answer that combines up to three matching summaries, point Voiceprint at a trusted Chat Completions server. For example, if your local model server listens on port 11434, edit `.env` and replace the placeholder with a loaded model name.
+
+```dotenv
+REPLY_BASE_URL=http://127.0.0.1:11434/v1
+REPLY_MODEL=your_model_name
+REPLY_API_KEY=
+```
+
+Restart Voiceprint and reload the tab. The URL must end in `/v1`. Use HTTPS for remote services. Voiceprint appends `/chat/completions` and accepts an optional bearer key for that service. The EverOS key stays with EverOS. Leave the reply settings blank to keep the default readback.
+
+**Search results** identifies the source. **Model reply** uses the provider. **From memory** uses the first available summary, with simple preferences phrased for speech. If the model times out or returns unusable text, the app falls back to readback. Expand the matching memories to check an answer. A model may make mistakes.
+
+**Continuous listening.** Ask “How do I like my coffee?” and then “What about sugar?” For short follow-ups like this, the app can use the previous question for up to 90 seconds. A new voice match must identify the same speaker in the same listening session. Switching speakers, leaving Ask or stopping the microphone breaks the link. The app does not feed earlier assistant replies into the next prompt.
+
+**Playback.** The browser selects a [local voice](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService) for English or Mandarin. **Voice off** mutes automatic playback and keeps the answer on screen. The browser remembers this preference. Use **Replay** to hear one answer. **Esc** and **Stop reply** cancel speech while listening continues. Voice interruption requires a microphone track reporting [echo cancellation](https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackConstraints/echoCancellation). With other tracks the app ignores mic frames during playback. Headphones help prevent feedback.
+
 ### What gets stored
 
 - **Local** — `data/registry.json` contains names, user IDs, embeddings, transcripts including questions, session IDs and write status. Treat it as sensitive. The request panel and `/api/state` can expose personal information. Keep the server on loopback. It has no authorization layer.
 - **EverOS** — Remember sends a timestamped message with speaker ID, name and text. Ask sends the query and user ID. Both include app and project IDs. The browser displays the returned episodes and profiles. Access control must be enforced by the backend. Using separate sessions alone cannot provide it.
+- **Reply model** — When enabled, the provider receives the question, the previous question for a qualifying follow-up and up to three filtered summaries. These texts may contain personal information. Review the provider’s retention policy. The generated answer is not saved to the Voiceprint registry or written to EverOS. Muting playback leaves generation enabled. Clear `REPLY_MODEL` and restart to disable it.
 - **Deletion** — **Remove** removes one local profile and its turns. **Clear** resets the local registry. Delete any debug WAV separately and use your EverOS deployment’s deletion tools for remote records. Stop the service before manually managing local files. Model caches live outside the registry.
 
 ## Guest profiles
@@ -98,7 +119,7 @@ Use the [interactive API docs](http://127.0.0.1:8765/docs) with the service runn
 | `GET /api/state` | Model readiness, profiles, local turns and settings |
 | `POST /api/enroll` | Multipart `audio`, `user_id`, optional `name`. A second recording for the same ID updates its embedding |
 | `POST /api/identify` | Multipart `audio`. Preview a match without transcription or updates |
-| `POST /api/utterance` | Multipart `audio` and `mode` set to `remember` or `ask` |
+| `POST /api/utterance` | Multipart `audio` and `mode` set to `remember` or `ask`. A successful search includes `reply` with `text`, `lang` and `source` (`memory`, `model` or `no_match`). Pass an optional `ask_handle` from the last answer as `previous_ask` for a follow-up. Playback runs in the browser. |
 | `POST /api/config` | JSON `threshold` changes the current match threshold |
 | `POST /api/bind` | JSON `guest_id`, `user_id` and optional `name` to claim or merge a guest |
 | `POST /api/flush` | Request memory extraction for tracked sessions |
@@ -125,7 +146,9 @@ python tests/smoke_launcher.py
 
 The [route suite](../tests/test_voiceprint.py) isolates the registry in a temporary directory. It uses generated audio, controlled embeddings and simulated EverOS responses to check routing, uncertain matches, write acknowledgements, recovery and audio handling. The [source tests](../tests/test_sources.py) cover both knowledge routes, provider errors and agent ownership. The [launcher check](../tests/smoke_launcher.py) copies the app into a temporary directory with spaces in its name, starts a local server, enrolls a synthetic WAV and checks both request previews, the handoff assets and offline behavior. These checks do not benchmark model accuracy.
 
-The [Tests workflow](../.github/workflows/test.yml) runs both checks on all three systems. To repeat the full dependency check in GitHub Actions, choose **Tests → Run workflow** and enable **Install and import the full CPU stack without downloading speech models**.
+The [reply tests](../tests/test_replies.py) cover both languages and model fallback. Run `node --test tests/replies.test.cjs` with Node.js 20+ for the [playback tests](../tests/replies.test.cjs). They use a simulated browser voice and microphone frames. Running the app itself does not require Node.js.
+
+The [Tests workflow](../.github/workflows/test.yml) runs these checks on all three systems. To repeat the full dependency check in GitHub Actions, choose **Tests → Run workflow** and enable **Install and import the full CPU stack without downloading speech models**.
 
 ## Troubleshooting
 
@@ -138,6 +161,9 @@ The [Tests workflow](../.github/workflows/test.yml) runs both checks on all thre
 | Setup stops | Check Python architecture and pip output. Confirm access to PyPI, GitHub, ModelScope and the PyTorch CPU index where applicable. Restart after fixing connectivity |
 | Voiceprint or ASR stays unavailable | Check startup logs and `status` in `/api/state`. Try `ASR=off` to isolate speaker matching |
 | No microphone input | Open the loopback URL directly, grant OS and browser permission, and check the selected input. A WAV upload bypasses the mic |
+| Text but no audio | Switch to **Ask** with **Voice on**. Click **Replay**. If a local voice is missing, install the matching system voice, reopen Chrome or Edge and try again. Check the browser’s audio output. Uncertain matches, failed searches and offline previews stay silent |
+| Replies cut out or trigger more questions | Use headphones or reduce speaker volume. Loud background speech or residual echo can trigger an interruption |
+| Only **From memory** appears | Check `status.reply.model_enabled` at `/api/state`, the model name, provider key and base URL. A search without a summary skips generation |
 | Upload rejected | Use WAV under 20 MiB and at most 120 seconds, 8–192 kHz, up to eight channels. Short mono clips at 16 kHz work well. Decoded audio also has a sample limit |
 | Repeated uncertain matches | Speak longer, closer to the mic, with a pause between speakers. With default settings, a score from 0.30 up to but excluding 0.45 is uncertain. A match also needs a 0.08 lead over the runner-up. Scores represent cosine similarity |
 | Wrong speaker | Avoid overlap. Re-enroll in the same room and compare several known and unknown samples before tuning the threshold. Raising it rejects more weak matches |

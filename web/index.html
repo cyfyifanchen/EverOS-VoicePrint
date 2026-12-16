@@ -45,6 +45,26 @@ h1{font-size:24px;line-height:1.3;margin:4px 0 2px;font-weight:600;letter-spacin
 .subtitle .txt{font-size:19px;line-height:1.5;overflow-wrap:anywhere;text-shadow:0 1px 12px #000;max-height:4.5em;overflow-y:auto;scrollbar-width:thin}
 .subtitle:has(.txt:empty){display:none}
 .hint{font-size:12px;color:var(--muted)}
+.feedback,#replyTools,.voiceControl{display:flex;align-items:center}
+.feedback{gap:6px;min-height:20px}
+#replyTools[hidden],.voiceControl[hidden],.feedback:has(#replyTools[hidden]):has(#micHint:empty){display:none}
+.voiceControl{gap:6px;background:transparent;border:0;border-radius:6px;padding:5px 8px;color:var(--silver);font-size:12px}
+.voiceControl:hover{background:#ffffff0c}
+.voiceControl[aria-pressed=true],#playReply{color:var(--accent)}
+.voiceControl svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#voiceToggle[aria-pressed=true] .mute,#voiceToggle[aria-pressed=false] .wave{display:none}
+#playReply::before{content:"";width:0;height:0;border-block:5px solid transparent;border-left:8px solid currentColor}
+#playReply.playing::before{width:9px;height:9px;border:0;background:currentColor;border-radius:2px}
+#replyError{color:var(--warn);font-size:12px}
+#replyError:not(:empty) ~ #micHint{display:none}
+#replyError:empty,#micHint:empty{display:none}
+.feedback:has(#replyError:not(:empty)){flex-wrap:wrap;max-width:340px;justify-content:flex-end}
+.answer .spoken{font-size:18px;line-height:1.45;color:var(--ink)}
+.answer .question{color:var(--silver);font-size:14px}
+.answer .evidence{font-size:13px;color:var(--muted)}
+.answer .evidence ul{margin-top:6px;color:var(--silver)}
+.answer details{padding:0;border:0}
+.answer summary{font-weight:400;font-size:13px}
 .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #btnListen{font-size:15px;padding:9px 24px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#14120E;font-weight:600}
 #btnListen.on{background:transparent;color:var(--accent)}
@@ -144,6 +164,9 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
   .hud.bl{max-width:calc(100% - 48px);bottom:92px}
   .scene:has(#micHint:not(:empty)) .hud.bl{bottom:104px} .hud.br{left:24px;align-items:flex-start} .ctl{justify-content:flex-start}
   .subtitle .txt{font-size:16px}
+  .scene:has(#modeAsk[aria-pressed=true]) .hud.bl{bottom:116px}
+  .scene:has(#replyError:not(:empty)) .hud.bl{bottom:138px}
+  .feedback:has(#replyError:not(:empty)){justify-content:flex-start}
 }
 @media (max-width:520px){
   .hud.tl{top:14px;left:16px;max-width:53%}
@@ -152,6 +175,10 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
   .eyebrow{font-size:10px}
   .ctl{gap:8px}
   #btnListen{font-size:14px;padding:9px 16px}
+  .feedback{max-width:100%;gap:2px}
+  .voiceControl{padding-inline:6px}
+  .feedback:has(#replyError:not(:empty)){max-width:100%}
+  #replyError:not(:empty){width:100%}
   .seg button{padding:6px 10px}
   .wrap{padding:16px 14px 36px;gap:14px}
   .panel,details{padding:14px}
@@ -196,7 +223,21 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
     <div class="subtitle" id="subtitle"><span class="who"></span><span class="txt"></span></div>
   </div>
   <div class="hud br">
-    <div class="hint" id="micHint"></div>
+    <div class="feedback">
+      <span id="replyError" role="status"></span>
+      <div class="hint" id="micHint"></div>
+      <div id="replyTools" hidden>
+        <button class="voiceControl" type="button" id="voiceToggle" aria-pressed="true" aria-label="Read replies aloud" title="Read replies aloud using a local voice">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M2 7h3l5-4v14l-5-4H2Z"/>
+            <path class="wave" d="M13 7a4.5 4.5 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12"/>
+            <path class="mute" d="m13 8 5 5m0-5-5 5"/>
+          </svg>
+          <span>Voice on</span>
+        </button>
+        <button class="voiceControl" type="button" id="playReply" hidden>Replay</button>
+      </div>
+    </div>
     <div class="ctl">
       <div class="seg" role="group" aria-label="Listening mode">
         <button type="button" id="modeRemember" aria-pressed="true">Remember</button>
@@ -218,6 +259,10 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
       <a class="btn" href="/devices" target="_blank" rel="noopener">Device demos ↗</a>
     </div>
   </nav>
+  <section class="panel" aria-label="Search results" id="askPanel" hidden>
+    <h2><span>Search results</span><small id="replySource"></small></h2>
+    <div class="answer" id="answer"></div>
+  </section>
   <div class="main">
     <section class="panel" aria-label="Voice match">
       <h2><span>Voice match</span><span class="strip" id="inStrip" aria-hidden="true"></span></h2>
@@ -240,11 +285,6 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
     </section>
   </div>
 
-  <section class="panel" aria-label="Search results" id="askPanel" hidden>
-    <h2><span>Search results</span></h2>
-    <div class="answer" id="answer"><div class="by">No questions yet.</div></div>
-  </section>
-
   <details>
     <summary>Enroll / Upload audio</summary>
     <div class="body">
@@ -253,7 +293,7 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
           <label class="field" for="enName">Name<input class="tin" id="enName" placeholder="Lin Yue" autocomplete="off"></label>
           <label class="field" for="enId">EverOS user ID<input class="tin mono" id="enId" placeholder="lin_yue" autocomplete="off" required></label>
         </div>
-        <div class="readme"><strong>Read aloud</strong><br>“I’m recording my voice today so the app can recognize me when I speak and remember what I say.”</div>
+        <div class="readme"><strong>Speak naturally in any language</strong><br>Try “I’m recording my voice today so the app can recognize me when I speak and remember what I say.”</div>
         <div class="row">
           <button class="btn primary" type="submit" id="btnEnroll">Record 8 s</button>
           <label class="hint" for="fileEnroll">or upload a WAV</label>
@@ -274,9 +314,10 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
       <div><h3>Response</h3><pre id="codeRes">// No response yet</pre></div>
     </div></div>
   </details>
-  <p class="foot">This device processes voiceprints and audio locally. When connected, the app sends transcripts, speaker details, timestamps and session IDs to EverOS.</p>
+  <p class="foot">This device processes voiceprints and audio locally. When connected, the app sends transcripts, speaker details, timestamps and session IDs to EverOS. Ask reads replies aloud with a local voice. <span id="modelNotice" hidden>The reply model receives your question, the preceding question for short follow-ups and up to three matching memory summaries.</span></p>
 </div>
 
+<script src="replies.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -311,6 +352,7 @@ function syncSlots(){
 function setState(s){ ST = s; syncSlots(); renderPills(); renderPeople(); const t = s.config.threshold; if (document.activeElement !== $("#thr")) $("#thr").value = t; $("#thrVal").textContent = Number(t).toFixed(2); }
 function renderPills(){
   const p = $("#pills"), st = ST.status; p.textContent = "";
+  $("#modelNotice").hidden = !st.reply?.model_enabled;
   const add = (cls, text, tip) => { const x = el("span", "pill " + cls); x.append(el("i"), text); if (tip) x.title = tip; p.append(x); };
   if (st.voiceprint.ready) add("ok", "Voiceprint", "Voiceprint model ready"); else if (st.voiceprint.error) add("bad", st.voiceprint.error); else add("wait", "Loading voiceprint");
   if (!st.asr.on) add("wait", "Transcription off", "Speaker matching only. No new memories will be saved."); else if (st.asr.ready) add("ok", "Transcription", "Transcription model ready"); else if (st.asr.error) add("bad", st.asr.error); else add("wait", "Loading transcription");
@@ -340,6 +382,7 @@ async function claimSpeaker(sp, draft){
   const id = draft.id.trim();
   if (binding.has(sp.id) || resetting) return;
   if (!id || id === sp.id) { say("Enter a user ID different from the guest ID."); return; }
+  nextInput();
   binding.add(sp.id);
   renderPeople();
   say("Claiming " + sp.name);
@@ -383,6 +426,7 @@ async function claimSpeaker(sp, draft){
 }
 
 async function removeSpeaker(id){
+  nextInput();
   try {
     const state = await api("/api/speaker/delete", {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({user_id: id})
@@ -462,8 +506,59 @@ function renderPeople(){
 function showCode(ev){ if (!ev) return; $("#codeEp").textContent = ev.endpoint || "Request"; $("#codeReq").textContent = JSON.stringify(ev.request || {}, null, 2);
   $("#codeRes").textContent = ev.sent ? JSON.stringify({status_code: ev.status_code, error: ev.error, response: ev.response}, null, 2) : "// " + (ev.note || "Request not sent"); }
 
+/* ---------- Spoken answers ---------- */
+let reply = null, previousAsk = null, inputId = 0, playbackId = 0, autoSpeak = true;
+try { autoSpeak = localStorage.getItem("voiceprint.readAloud") !== "off"; } catch {}
+const voice = new ReplyVoice(renderVoice);
+function renderVoice(){
+  G.replying = voice.speaking;
+  const toggle = $("#voiceToggle"), play = $("#playReply");
+  const enabled = autoSpeak && voice.supported;
+  $("#replyTools").hidden = mode !== "ask";
+  toggle.disabled = !voice.supported;
+  toggle.setAttribute("aria-pressed", enabled);
+  toggle.querySelector("span").textContent = enabled ? "Voice on" : "Voice off";
+  play.hidden = !reply || !voice.supported;
+  play.classList.toggle("playing", !!voice.active);
+  play.textContent = voice.active ? "Stop reply" : "Replay";
+  play.title = voice.active ? "Stop this reply (Esc)" : "Play this answer once";
+  $("#replyError").textContent = mode !== "ask" ? "" :
+    voice.supported ? voice.error : "Voice playback unavailable";
+  if (voice.active) hint(voice.speaking ? "Speaking" : "Preparing voice");
+  else if (!openingMic && !enrolling && !V.cur) hint(listening ? "Listening" : "");
+}
+function nextInput(){
+  ++inputId;
+  if (reply || !$("#askPanel").hidden || voice.error) clearResult();
+}
+function stopPlayback(){
+  ++playbackId;
+  voice.stop();
+}
+$("#voiceToggle").onclick = () => {
+  autoSpeak = !autoSpeak;
+  try { localStorage.setItem("voiceprint.readAloud", autoSpeak ? "on" : "off"); } catch {}
+  if (!autoSpeak) stopPlayback();
+  else renderVoice();
+};
+$("#playReply").onclick = () => {
+  if (voice.active) return stopPlayback();
+  if (reply && mode === "ask" && !hearing && !enrolling && !resetting) voice.play(reply);
+};
+window.addEventListener("keydown", event => {
+  if (event.key === "Escape" && voice.active) stopPlayback();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    previousAsk = null;
+    stopPlayback();
+  }
+});
+
 /* ---------- Results for one turn ---------- */
 function clearResult(){
+  reply = null;
+  voice.stop();
   $("#subtitle").style.removeProperty("--c");
   $("#subtitle .who").textContent = "";
   $("#subtitle .txt").textContent = "";
@@ -472,13 +567,14 @@ function clearResult(){
   $("#verdict").className = "verdict miss";
   $("#verdict").textContent = "Waiting for speech";
   $("#askPanel").hidden = true;
+  $("#replySource").textContent = "";
   $("#answer").replaceChildren();
   $("#codeEp").textContent = "Request";
   $("#codeReq").textContent = "// No request yet";
   $("#codeRes").textContent = "// No response yet";
 }
 
-function showUtterance(r){
+function showUtterance(r, autoplay = false){
   clearFail();
   clearResult();
   const id = r.match?.speaker_id;
@@ -520,7 +616,18 @@ function showUtterance(r){
   if (r.everos) showCode(r.everos);
   if (r.status === "no_text") { say(r.message); return; }
   const asking = r.mode === "ask";
-  if (asking) showAnswer(r, colorVar(sp));
+  if (asking) {
+    if (hit && r.status === "ok" && r.everos?.ok && r.everos.sent && r.reply?.text) {
+      reply = r.reply;
+      who.textContent = "Reply to " + sp.name + (sp.name === id ? "" : " · " + id);
+      txt.textContent = reply.text;
+      renderVoice();
+      if (autoplay && autoSpeak && voice.supported && !document.hidden && !hearing && !enrolling) {
+        voice.play(reply);
+      }
+    }
+    showAnswer(r, colorVar(sp));
+  }
   if (!r.everos?.sent) say(asking ? "Connect to EverOS to search memories." : "Speaker identified. Saved locally.");
   else if (r.everos.queued) say("Queued by EverOS. Check the request before retrying.");
   else if (!r.everos.ok) say(asking ? "Search failed. Check the EverOS request below." : "Save failed. Check the EverOS request below.");
@@ -529,10 +636,18 @@ function showUtterance(r){
 function showAnswer(r, c){
   $("#askPanel").hidden = false;
   const box = $("#answer"); box.textContent = ""; box.style.setProperty("--c", c);
-  const by = el("div", "by"); by.append(el("b", "", r.match.speaker_id)); box.append(by);
-  box.append(el("div", "q", r.text));
+  const by = el("div", "by");
+  by.append(el("b", "", r.match.speaker_id), "  ", el("span", "question", r.text));
+  box.append(by);
+  if (reply) {
+    $("#replySource").textContent = reply.fallback ? "Model unavailable · From memory"
+      : ({memory:"From memory", model:"Model reply", no_match:"No match"})[reply.source];
+    const text = el("div", "spoken", reply.text);
+    text.lang = reply.lang;
+    box.append(text);
+  }
   const eps = (r.hits && r.hits.episodes) || [];
-  if (!r.everos.sent) box.append(el("div", "by", "EverOS offline"));
+  if (!r.everos?.sent) box.append(el("div", "by", "EverOS offline"));
   else if (!r.everos.ok) box.append(el("div", "by", "Search failed. Check the EverOS request below."));
   else if (!eps.length) {
     const hint = r.everos.request?.method === "keyword"
@@ -543,13 +658,15 @@ function showAnswer(r, c){
   else {
     const ul = el("ul");
     eps.forEach(e => ul.append(el("li", "", e.summary)));
-    box.append(ul);
+    const evidence = el("details", "evidence");
+    evidence.append(el("summary", "", eps.length === 1 ? "1 matching memory" : eps.length + " matching memories"), ul);
+    box.append(evidence);
   }
 }
 
 /* ---------- Microphone ---------- */
 let ctx = null, stream = null, processor = null, openingMic = false;
-let listening = false, enrolling = null, hearing = false, micLevel = 0;
+let listening = false, enrolling = null, hearing = false, micLevel = 0, echoCancelled = false;
 let processing = null, resetting = false;
 const queue = [];
 const V = {noise: 0.005, pre: [], cur: null, voiced: 0, silent: 0, speech: 0, mode: null, idAt: 0};
@@ -575,6 +692,9 @@ function clearSegment(){
 }
 
 function releaseMic(){
+  previousAsk = null;
+  stopPlayback();
+  echoCancelled = false;
   listening = false;
   clearSegment();
   V.noise = 0.005;
@@ -601,6 +721,7 @@ function releaseMic(){
 
 async function startMic(enrollment = null){
   if (openingMic || listening || enrolling || resetting) return;
+  nextInput();
   openingMic = true;
   enrolling = enrollment;
   updateControls();
@@ -608,13 +729,14 @@ async function startMic(enrollment = null){
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("Open http://127.0.0.1:8765 in Chrome or Edge to use the microphone.");
     const acquired = await navigator.mediaDevices.getUserMedia({
-      audio: {channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true}
+      audio: {channelCount: 1, echoCancellation: !enrollment, noiseSuppression: true, autoGainControl: true}
     });
     if (!openingMic) {
       acquired.getTracks().forEach(track => track.stop());
       return;
     }
     stream = acquired;
+    echoCancelled = stream.getAudioTracks()[0].getSettings?.().echoCancellation === true;
     ctx = new AudioContext();
     if (ctx.state === "suspended") await ctx.resume();
     const source = ctx.createMediaStreamSource(stream), mute = ctx.createGain();
@@ -669,8 +791,8 @@ async function liveIdentify(frames){
 
 function finishSegment(){
   if (V.cur && V.speech >= 0.8) {
-    enqueue(wavBlob(V.cur), V.mode);
-    hint("Listening");
+    enqueue(wavBlob(V.cur), V.mode, true);
+    hint(V.mode === "ask" && mode === "ask" ? "Searching memories" : "Listening");
   }
   else if (V.cur) hint("Clip too short");
   clearSegment();
@@ -694,7 +816,16 @@ function onFrame(f){
     return;
   }
   if (!listening) return;
-  const frameSec = f.length / ctx.sampleRate, loud = rms > Math.max(0.012, V.noise * 3.5);
+  const frameSec = f.length / ctx.sampleRate;
+  const frames = voice.filterMic(f, frameSec, rms, V.noise, echoCancelled);
+  if (!frames.length) return;
+  if (frames.length > 1) {
+    clearSegment();
+    V.pre = frames.slice(0, -1);
+    V.voiced = V.pre.length;
+    V.mode = mode;
+  }
+  const loud = rms > Math.max(0.012, V.noise * 3.5);
   if (!V.cur) {
     V.pre.push(f);
     if (V.pre.length > Math.max(3, Math.ceil(0.25 / frameSec))) V.pre.shift();
@@ -705,6 +836,7 @@ function onFrame(f){
     }
     if (V.voiced === 0) V.mode = mode;
     if (++V.voiced >= 2) {
+      nextInput();
       V.cur = V.pre.slice();
       V.speech = V.voiced * frameSec;
       hearing = true;
@@ -733,9 +865,12 @@ function wavBlob(frames){
   for (let i = 0; i < x.length; i++){ const s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
   return new Blob([buf], {type: "audio/wav"});
 }
-function enqueue(blob, jobMode){
+function enqueue(blob, jobMode, fromMic = false){
   if (resetting) return;
-  queue.push({blob, mode: jobMode});
+  nextInput();
+  const liveAsk = fromMic && jobMode === "ask" && mode === "ask";
+  queue.push({blob, mode: jobMode, inputId, playbackId, liveAsk, previous:liveAsk ? previousAsk : null});
+  previousAsk = null;
   if (!processing) processing = pump();
 }
 
@@ -748,10 +883,22 @@ async function pump(){
         const fd = new FormData();
         fd.append("audio", job.blob, "utt.wav");
         fd.append("mode", job.mode);
+        if (job.previous) fd.append("previous_ask", job.previous);
         const result = await api("/api/utterance", {method: "POST", body: fd});
-        if (!resetting) showUtterance(result);
+        // Always finish writes, but never show or speak an older speaker's late answer.
+        if (!resetting && job.inputId === inputId && (job.mode === "remember" || mode === "ask")) {
+          const current = job.playbackId === playbackId && !document.hidden;
+          if (current && job.liveAsk && listening) previousAsk = result.ask_handle || null;
+          showUtterance(result, current && mode === "ask");
+        } else if (!resetting && job.mode === "remember") {
+          setState(result.state);
+        }
       } catch (e) {
-        if (!resetting) { fail(e); say("Could not identify the speaker."); }
+        if (!resetting && job.inputId === inputId) {
+          hint(listening ? "Listening" : "");
+          fail(e);
+          say("Could not process this turn.");
+        }
       }
     }
   } finally {
@@ -766,7 +913,11 @@ $("#btnListen").onclick = () => {
   releaseMic();
 };
 function setMode(m){
+  if (mode === m) return;
+  previousAsk = null;
+  if (mode === "ask") nextInput();
   mode = m;
+  renderVoice();
   $("#modeRemember").setAttribute("aria-pressed", m === "remember");
   $("#modeAsk").setAttribute("aria-pressed", m === "ask");
   if (V.cur) hint(V.mode === mode ? "Listening" : "Mode changes on the next turn.");
@@ -825,6 +976,7 @@ function startEnrollment(file){
     return;
   }
   if (!file) return startMic({id, name, frames: [], n: 0});
+  nextInput();
   enrolling = {id, name};
   updateControls();
   return sendEnroll(file);

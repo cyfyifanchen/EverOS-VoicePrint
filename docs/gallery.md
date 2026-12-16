@@ -45,6 +45,7 @@ These clips capture the actual interface with simulated microphone input and ser
 | Enroll a speaker and assign an ID | [Recording](media/enroll.gif) | [Profile](media/enroll.png) |
 | Match two voices during one conversation | [Remember](media/remember.gif) | [Transcripts](media/remember.png) |
 | Extract memories and compare the same question | [Ask](media/ask.gif) | [Search result](media/ask.png) |
+| Hear two answers in Mandarin | [Spoken replies · 16 s](media/voice-replies-zh.mp4) | [Playback and model settings](guide.md#reply-model) |
 
 <br>
 

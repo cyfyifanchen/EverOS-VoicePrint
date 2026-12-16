@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>一支麦克风，分清谁说了什么。</strong><br>
-  在本地识别说话的人，按用户 ID 从 EverOS 找回每个人的记忆。
+  在本地识别说话人，按用户 ID 从 EverOS 找回记忆，再用语音回答。
 </p>
 
 <p align="center">
@@ -186,13 +186,15 @@ cd EverOS-VoicePrint
 
 两个人共用一支麦克风，问同一个问题，看看各自能找回什么。请先征得所有人的录音同意，并[连接云端或开源版](#数据流向)。每次只让一人说话，换人时稍停一秒。下表用普通话举例，动图演示英文操作。
 
+**[听听两个人的回答 · 16 秒](docs/media/voice-replies-zh.mp4)** &nbsp; 两个人都问“你还记得我最喜欢喝什么咖啡吗？” Lin 得到的回答是热拿铁，Zhou 得到的是冰美式。视频使用合成语音和模拟检索结果。下表用另外两种口味演示操作。
+
 <table>
 <tr>
 <td width="50%" valign="middle">
 
 ### 1. 录入声纹
 
-展开 **Enroll / Upload audio**，填入姓名 Lin Yue 和用户 ID `001`。点击 **Record 8 s**，按提示朗读。再为 Zhou Yan 录入声纹，用户 ID 填 `002`。
+展开 **Enroll / Upload audio**，填入姓名 Lin Yue 和用户 ID `001`。点击 **Record 8 s**，用中文自然说一段话即可，英文示例可以跳过。再为 Zhou Yan 录入声纹，用户 ID 填 `002`。
 
 [了解访客身份](docs/guide.md#guest-profiles)
 
@@ -220,7 +222,7 @@ cd EverOS-VoicePrint
 
 ### 3. 提取一次，分别提问
 
-点击 **Extract memories**。索引更新后，切到 **Ask**。让两个人分别问“我喜欢喝什么咖啡？”
+点击 **Extract memories**。索引更新后，切到 **Ask**，确认显示 **Voice on**。让两个人分别问“我喜欢喝什么咖啡？”，听听两次回答有什么不同。
 
 [对比两次检索](docs/gallery.md#voice-to-memory)
 
@@ -232,6 +234,29 @@ cd EverOS-VoicePrint
 </table>
 
 点击 **Extract memories**，页面会在 5 秒后查询一次新记忆。如果索引还在更新，稍等片刻再点 **Refresh**。
+
+### 语音回复
+
+**Ask** 默认用本机的中文或英文语音，读出排在最前面的匹配结果。简单的偏好会整理成一句话，其他内容会读出摘要片段。检索成功但没有匹配时，会说“我还没有这条记忆”。**Remember** 保持安静。
+
+- **连续提问**　保持麦克风开启。上一句问“我喜欢喝什么咖啡？”，接着可以问“那要加糖吗？” 对这类简短追问，系统只在 90 秒内、连续两次识别为同一人时，才会把上一句问题带入检索。换人、停止监听或切回 **Remember** 都会断开上下文。
+- **打断与重播**　麦克风已启用回声消除时，可以直接开口打断。点 **Stop reply** 或按 **Esc** 也可以停止播报，麦克风会继续听。点 **Replay** 重听，点 **Voice on** 关闭自动朗读。公共场合建议用耳机。
+- **只看到文字**　确认已设置 `ASR_MODEL=paraformer-zh` 并重启服务。若页面提示缺少本机普通话语音，请在系统中安装相应语音包，重新打开浏览器再试。页面会保留文字答案和可展开的原始记忆。
+
+<details>
+<summary><strong>可选 · 让语言模型结合多条记忆回答</strong></summary>
+
+只配 EverOS 即可听到记忆摘要。需要综合多条记忆时，可以在 Voiceprint 的 `.env` 里单独配置兼容 Chat Completions 的服务，重启后生效。示例使用本机模型服务，请把模型名换成已加载的模型。
+
+```dotenv
+REPLY_BASE_URL=http://127.0.0.1:11434/v1
+REPLY_MODEL=your_model_name
+REPLY_API_KEY=
+```
+
+服务地址以 `/v1` 结尾。远程服务请使用 HTTPS，如需密钥，填写该服务自己的密钥。启用后，模型会收到当前问题、必要时的上一句问题，以及最多三条属于当前说话人的记忆摘要。关闭朗读只会静音。清空 `REPLY_MODEL` 并重启才会停用模型。模型超时或返回无效内容时，应用会改读记忆摘要。
+
+</details>
 
 每人说完后，展开 **EverOS request**。在 **Remember** 模式下，`messages[0].sender_id` 应该依次是 `001` 和 `002`。返回 `accumulated` 表示 EverOS 已收到消息，记忆可能还在提取中。切到 **Ask** 后，检查每次检索的 `user_id` 是否对应提问者。问题只用于检索，不会写成新的偏好。结束时点击 **Stop listening** 释放麦克风。
 
@@ -296,7 +321,7 @@ EVEROS_PROJECT_ID=default
 EVEROS_SEARCH_METHOD=auto
 ```
 
-重新启动 Voiceprint 并刷新页面。语言模型的密钥填在 **EverOS 服务器**的配置中。使用默认的本机服务时，Voiceprint 的 API 密钥留空。
+重新启动 Voiceprint 并刷新页面。用于提取记忆的模型密钥填在 **EverOS 服务器**的配置中。使用默认的本机服务时，`EVEROS_API_KEY` 留空。
 
 </details>
 
@@ -308,6 +333,7 @@ EVEROS_SEARCH_METHOD=auto
 | --- | --- |
 | **Remember** | 本地声纹匹配确定说话人的 ID，EverOS 可以把转写文本暂存在本次会话的工作记忆中。 |
 | **Extract memories** | EverOS 可以从对话中提取情景记忆（Episodic Memory）和具体事实（Atomic Facts），并更新个人画像（Profile）。索引更新还需要一些时间。 |
+| **Ask** | 每轮重新识别声纹，按用户 ID 检索。页面展示回答和依据，再根据语音开关决定是否朗读。 |
 | **Open handoff → Find context** | 按说话人检索本次会话的工作记忆和个人历史。启用其他来源后，还会用你输入的主题查询团队知识库和 Agent 的过往案例与技能。 |
 | **Review handoff** | 核对依据，引用文档，把确认过的字段导出为 Markdown。交接页只读取远程资料。 |
 

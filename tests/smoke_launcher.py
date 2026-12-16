@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def copy_app(app):
     for file in ("bootstrap.py", "requirements.txt", ".env.example", "run.sh", "run.bat",
-                 "web/index.html", "web/handoff.html", "web/handoff.js", "web/room.js",
+                 "web/index.html", "web/handoff.html", "web/handoff.js", "web/room.js", "web/replies.js",
                  "web/devices.html", "web/devices.js", "web/device-art.js"):
         (app / file).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / file, app / file)
@@ -75,7 +75,9 @@ def check_server(proc, base):
         assert "Device demos" in http.get(base + "/devices", timeout=5).text
         assert "Project handoff" in http.get(base + "/handoff", timeout=5).text
         assert "function initGL" in http.get(base + "/room.js", timeout=5).text
-        for script in ("handoff.js", "devices.js", "device-art.js"):
+        assert 'id="voiceToggle"' in home and 'src="replies.js"' in home
+        assert not status["reply"]["model_enabled"]
+        for script in ("handoff.js", "devices.js", "device-art.js", "replies.js"):
             response = http.get(base + "/" + script, timeout=5)
             response.raise_for_status()
             assert response.headers["Content-Type"].startswith("text/javascript")
@@ -90,6 +92,7 @@ def check_server(proc, base):
             result = response.json()
             assert result["text"] == "Test transcript" and result["match"]["speaker_id"] == "001"
             assert not result["everos"]["sent"]
+            assert "reply" not in result
             body = result["everos"]["request"]
             user_id = body["messages"][0]["sender_id"] if mode == "remember" else body["user_id"]
             assert user_id == "001"

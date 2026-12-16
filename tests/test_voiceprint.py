@@ -198,24 +198,126 @@ class VoiceprintTests(unittest.TestCase):
     def test_same_question_uses_each_speakers_id(self):
         app = self.app
         people = [("001", [1, 0], "I like coffee."), ("002", [0, 1], "I like tea.")]
-        self.http.side_effect = [ack(), ack(), response({"data": {}}), response({"data": {}})]
+        hits = [{"user_id": uid, "summary": text} for uid, _, text in people]
+        search = response({"data": {"episodes": hits}})
+        self.http.side_effect = [ack(), ack(), search, search]
         for uid, vector, words in people:
             self.voice.embed.return_value = np.array(vector, dtype=np.float32)
             app.enroll(wav(), uid, uid)
             self.asr.transcribe.return_value = words
             result = app.utterance(wav(), "remember")
             self.assertEqual(result["match"]["speaker_id"], uid)
+            self.assertNotIn("reply", result)
             payload = self.http.call_args.kwargs["json"]
             self.assertEqual(payload["session_id"], "room__" + uid)
             message, = payload["messages"]
             self.assertEqual((message["sender_id"], message["content"]), (uid, words))
         self.asr.transcribe.return_value = "What do I like?"
-        for uid, vector, _ in people:
+        for uid, vector, words in people:
             self.voice.embed.return_value = np.array(vector, dtype=np.float32)
-            app.utterance(wav(), "ask")
+            result = app.utterance(wav(), "ask")
+            self.assertEqual(result["reply"]["text"], words.replace("I like", "You told me you like"))
             self.assertTrue(self.http.call_args.args[0].endswith("/memory/search"))
             payload = self.http.call_args.kwargs["json"]
             self.assertEqual((payload["user_id"], payload["query"]), (uid, "What do I like?"))
+        self.assertNotIn("You told me", app.REG_FILE.read_text(encoding="utf-8"))
+
+    def test_follow_up_links_only_the_last_matching_question_and_never_the_reply(self):
+        app = self.app
+        self.seed_guest()
+        self.voice.embed.return_value = np.array([0, 1], dtype=np.float32)
+        app.enroll(wav(), "other", "Alex")
+        self.voice.embed.return_value = np.array([1, 0], dtype=np.float32)
+        first, follow = "我喜欢喝什么咖啡？", "那要加糖吗？"
+        self.asr.transcribe.side_effect = [first, follow, follow, first, follow, first, follow, first, follow]
+        search = response({"data": {"episodes": [{"user_id": "guest", "summary": "用户喜欢无糖咖啡。"}]}})
+        self.http.side_effect = lambda *args, **kwargs: search
+
+        def ask(handle=None):
+            result = app.utterance(wav(), "ask", handle)
+            return result.get("ask_handle"), result["everos"]["request"]["query"]
+
+        token, _ = ask()
+        self.assertTrue(token)
+        self.assertEqual(ask(token)[1], first + " " + follow)
+        self.assertEqual(app.STATE["log"][-1]["text"], follow)
+        self.assertNotIn(token, app.REG_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(ask(token)[1], follow)  # Already consumed.
+        token, _ = ask()
+        self.assertEqual(ask("another-tab")[1], follow)
+        token, _ = ask()
+        app.LAST_ASK["expires"] = 0
+        self.assertEqual(ask(token)[1], follow)
+        token, _ = ask()
+        self.voice.embed.return_value = np.array([0, 1], dtype=np.float32)
+        self.assertEqual(ask(token), (None, follow))
+        self.assertFalse(app.LAST_ASK)
+
+    def test_uncertain_speaker_invalidates_a_pending_follow_up(self):
+        app = self.app
+        self.seed_guest()
+        started, finish = threading.Event(), threading.Event()
+
+        def hold_search(*args, **kwargs):
+            started.set()
+            self.assertTrue(finish.wait(10))
+            return response({"data": {"episodes": [{"user_id": "guest", "summary": "I like tea."}]}})
+
+        self.http.side_effect = hold_search
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            earlier = pool.submit(app.utterance, wav(), "ask")
+            try:
+                self.assertTrue(started.wait(3))
+                self.voice.embed.return_value = np.array([0, 1], dtype=np.float32)
+                self.assertEqual(app.utterance(wav(), "ask")["status"], "unsure")
+            finally:
+                finish.set()
+            self.assertNotIn("ask_handle", earlier.result())
+        self.assertFalse(app.LAST_ASK)
+
+    def test_model_sees_only_scoped_summaries_and_uses_its_own_key(self):
+        app = self.app
+        self.seed_guest()
+        self.asr.transcribe.return_value = "What do I like?"
+        hit = {"user_id": "guest", "summary": "I like tea.", "atomic_facts": [{"content": "private"}]}
+        data = {
+            "episodes": [hit, dict(hit, summary="private", stale=True), {"summary": "private"},
+                         dict(hit, summary="private", sender_ids=["guest", "other"]),
+                         dict(hit, summary="private", sender_id="other"),
+                         dict(hit, summary="private", project_id="other")],
+            "profiles": [{"user_id": "guest", "profile_data": "private"}],
+            "unprocessed_messages": [{"content": "private"}],
+        }
+        self.http.side_effect = [response({"data": data}),
+                                 response({"choices": [{"message": {"content": "You like tea."}}]})]
+        app.everos.key = "everos-secret"
+        model = app.Replies("https://model.invalid/v1", "demo", "reply-secret")
+        with patch.object(app, "replies", model):
+            result = app.utterance(wav(), "ask")
+        self.assertEqual(result["state"]["status"]["reply"], {"model_enabled": True})
+        self.assertEqual(result["reply"], {"text": "You like tea.", "lang": "en-US", "source": "model"})
+        self.assertNotIn("secret", json.dumps(result))
+        search, generate = self.http.call_args_list
+        self.assertTrue(search.args[0].endswith("/memory/search"))
+        self.assertEqual(generate.args[0], "https://model.invalid/v1/chat/completions")
+        self.assertEqual(generate.kwargs["headers"], {"Authorization": "Bearer reply-secret"})
+        self.assertEqual(json.loads(generate.kwargs["json"]["messages"][1]["content"]),
+                         {"question": "What do I like?", "memories": ["I like tea."]})
+        self.assertNotIn("private", str(generate.kwargs))
+        self.assertNotIn("You like tea.", app.REG_FILE.read_text(encoding="utf-8"))
+
+    def test_no_model_for_empty_filtered_search_and_no_speech_on_failures(self):
+        self.seed_guest()
+        mixed = {"user_id": "guest", "sender_ids": ["guest", "other"], "summary": "private"}
+        self.http.side_effect = [response({"data": {"episodes": [mixed]}}),
+                                 response({"data": {"episodes": 42}}),
+                                 response({"error": "private"}, status=500), requests.Timeout()]
+        model = self.app.Replies("https://model.invalid/v1", "demo")
+        with patch.object(self.app, "replies", model):
+            self.assertEqual(self.app.utterance(wav(), "ask")["reply"]["source"], "no_match")
+            for _ in range(3):
+                self.assertNotIn("reply", self.app.utterance(wav(), "ask"))
+        self.assertTrue(all(call.args[0].endswith("/memory/search") for call in self.http.call_args_list))
 
     def test_empty_cloud_key_previews_requests_without_network(self):
         app = self.app
@@ -225,6 +327,7 @@ class VoiceprintTests(unittest.TestCase):
         for mode in ("remember", "ask"):
             result = app.utterance(wav(), mode)
             self.assertFalse(result["everos"]["sent"])
+            self.assertNotIn("reply", result)
         self.assertFalse(app.STATE["log"][-2]["written"])
         self.http.assert_not_called()
 
@@ -345,7 +448,9 @@ class VoiceprintTests(unittest.TestCase):
         for vector in ([1, 0], [.36, -.933]):
             self.voice.embed.return_value = np.array(vector)
             for mode in ("remember", "ask"):
-                self.assertEqual(app.utterance(wav(), mode)["status"], "unsure")
+                result = app.utterance(wav(), mode)
+                self.assertEqual(result["status"], "unsure")
+                self.assertNotIn("reply", result)
             self.assertIsNone(app.identify(wav())["speaker_id"])
         self.voice.embed.return_value = np.array([0, -1])
         self.assertEqual(app.utterance(wav(), "ask")["status"], "unsure")

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>One microphone, many voices.</strong><br>
-  Identify speakers locally and use their EverOS IDs to retrieve each person’s memories.
+  Recognize each speaker locally, retrieve their memories by EverOS ID and answer aloud.
 </p>
 
 <p align="center">
@@ -184,13 +184,15 @@ With **EverOS offline**, you can enroll voices, transcribe turns and draft a loc
 
 Two people share a microphone and ask the same question. Start with [Cloud or Open Source](#where-your-data-goes) for recall. Get everyone’s permission to record. Speak one at a time, with a short pause between turns.
 
+**[Listen to the two replies · 16 s](docs/media/voice-replies-zh.mp4)** &nbsp; Lin gets a hot latte. Zhou gets an iced Americano. The Mandarin clip uses synthetic voices and simulated search results. The English walkthrough below uses a different pair of orders.
+
 <table>
 <tr>
 <td width="50%" valign="middle">
 
 ### 1. Enroll a voice
 
-Open **Enroll / Upload audio**. Enter Lin Yue and ID `001`. Select **Record 8 s** and read the prompt. Repeat for Zhou Yan with ID `002`.
+Open **Enroll / Upload audio**. Enter Lin Yue and ID `001`. Select **Record 8 s** and speak naturally. The sample sentence is optional. Repeat for Zhou Yan with ID `002`.
 
 [How guest profiles work](docs/guide.md#guest-profiles)
 
@@ -218,7 +220,7 @@ Choose **Remember** and **Start listening**. Lin says “I like iced coffee with
 
 ### 3. Extract once, then ask twice
 
-Select **Extract memories**. Once indexing finishes, switch to **Ask**. Both speakers ask “What kind of coffee do I like?”
+Select **Extract memories**. Once indexing finishes, switch to **Ask** with **Voice on**. Both speakers ask “What kind of coffee do I like?” Listen for two different answers.
 
 [Compare the results](docs/gallery.md#voice-to-memory)
 
@@ -230,6 +232,14 @@ Select **Extract memories**. Once indexing finishes, switch to **Ask**. Both spe
 </table>
 
 Allow microphone access when prompted. The app checks for new memories five seconds after you select **Extract memories**. If indexing is still running, wait and select **Refresh**.
+
+### Spoken replies
+
+**Ask** speaks the top matching memory using a local English or Mandarin voice. Simple preferences become short replies. Other results are read as excerpts. With a successful search but no match, you’ll hear “I don’t have that memory yet.” **Remember** stays silent.
+
+- Leave the mic on for another question. With echo cancellation active, you can interrupt by speaking. **Stop reply** or **Esc** stops playback and keeps listening. **Replay** repeats the answer. Click **Voice on** to mute automatic replies.
+- If playback is unavailable, read the answer on screen. Install a local voice for the answer’s language, reopen the browser and try again. In a shared room, use headphones or mute replies before asking about personal details.
+- No additional key is needed for readback. To generate a conversational answer from several memories, [connect an optional reply model](docs/guide.md#reply-model). The model receives the question, limited follow-up context and up to three matching summaries. **Voice off** mutes audio only.
 
 Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_id` should change from `001` to `002`. The `accumulated` response confirms receipt. Extraction may still be pending. In **Ask**, look for the corresponding `user_id` on each search. Questions do not become new preferences. Select **Stop listening** to release the microphone.
 
@@ -294,7 +304,7 @@ EVEROS_PROJECT_ID=default
 EVEROS_SEARCH_METHOD=auto
 ```
 
-Restart Voiceprint and reload the page. Put any language model credentials in the **EverOS server’s** configuration. Leave the Voiceprint API key empty for the default loopback server.
+Restart Voiceprint and reload the page. Put memory extraction credentials in the **EverOS server’s** configuration. Leave `EVEROS_API_KEY` empty for the default loopback server.
 
 </details>
 
@@ -306,6 +316,7 @@ Check the destination at the top right and verify a response under **EverOS requ
 | --- | --- |
 | **Remember** | A local voice match selects the speaker ID. EverOS can buffer the transcript as working memory in that session. |
 | **Extract memories** | EverOS can turn a conversation into an episode, pull out facts and update that person’s profile. Indexing can take longer. |
+| **Ask** | A fresh voice match selects the user ID. Voiceprint presents the answer and its sources, then reads it aloud if enabled. |
 | **Open handoff → Find context** | Search current working memory and that speaker’s history. Optionally look up shared knowledge and the agent’s past cases and skills using a topic you enter. |
 | **Review handoff** | Check the evidence, cite a document and save the fields you approve as Markdown. The handoff performs no remote writes. |
 

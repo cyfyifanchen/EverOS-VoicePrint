@@ -107,7 +107,7 @@ Both backends use the [same five memory routes](../server/everos.py) under `/api
 | **Remember** | `/memory/add` | `messages[0].sender_id` is `"001"`. The session buffer holds Lin’s turn. |
 | **Extract memories** | `/memory/flush` once per tracked session | A completed extraction makes episodes available for indexing. Check the status below. |
 | **Refresh** | `/memory/get` for `episode` and `profile`, per speaker | The cards show episode summaries. The local API also returns profile data when available. |
-| **Ask** | `/memory/search` | The spoken question becomes `query`. The matched ID becomes `user_id`. The UI shows returned episodes. |
+| **Ask** | `/memory/search` | The current question becomes `query`, with the preceding question added for a qualifying follow-up. The matched ID becomes `user_id`. The UI shows the answer and matching episodes. |
 | **Claim** | `/memory/add` under the destination ID, then possibly `/memory/delete` for the guest | Inspect the migration and cleanup separately. [Guest migration details](guide.md#guest-profiles) |
 
 <details>
@@ -149,6 +149,12 @@ When Zhou asks the same question, the app changes `user_id` to `"002"`. An **Ask
 
 </details>
 
+### From search to speech
+
+1. The local service filters stale, mixed-speaker and differently attributed episodes from the result. Offline requests, uncertain speaker matches and failed searches produce no spoken answer.
+2. [Voiceprint](../server/replies.py) uses the first available summary or says it has no match. An [optional reply model](guide.md#reply-model) receives the question and up to three matching summaries. A short follow-up can include the same speaker’s immediately preceding question for up to 90 seconds. The one-use handle stays between the tab and the local service.
+3. The [browser](../web/replies.js) speaks the answer using a local voice. The app never writes the generated reply to EverOS. Stopping playback or disabling automatic speech leaves the text available.
+
 ### Read the response
 
 Open **EverOS request** right after each turn. The next turn replaces the request in this panel. For a multi-session flush it shows one response, prioritizing problems. Inspect the local `/api/flush` response in the browser’s Network panel to see every session.
@@ -175,6 +181,8 @@ Open **EverOS request** right after each turn. The next turn replaces the reques
 **Check the original session after a guest claim.** User-scoped cleanup can leave pending messages in a session buffer, as observed on 1.8.0. The app never deletes entire sessions on claim. A shared session can contain other people’s speech. Inspect the [deletion scopes](https://github.com/EverMind-AI/EverOS/blob/v1.8.0/docs/api.md#what-each-scope-deletes) and your retention settings before using this workflow. A reviewed Markdown download is a separate local copy.
 
 ## Verification
+
+**[Spoken replies · Mandarin video](media/voice-replies-zh.mp4).** Two synthetic speakers asked the same question in Mandarin. Local CAM++ and FunASR identified and transcribed three turns in sequence (`001`, `002`, `001`). A simulated search deliberately returned both people’s memories each time. Only the matched speaker’s preference reached the reply. The clip pairs these results with synthetic speech and scripted timing. Native browser speech events were checked separately in muted Chromium on macOS.
 
 On macOS, two synthetic English voices went through the local HTTP endpoints, real CAM++ matching and FunASR transcription, then an isolated EverOS 1.8.0 server. A local stub returned scripted responses in place of a live language model. Both speakers asked **“What kind of coffee do I like?”** Keyword search returned iced coffee without sugar for `001` and hot coffee with extra milk for `002`. We also verified separate episode files, profile reads, a second flush with no new messages and deletion scoped to a single test ID.
 

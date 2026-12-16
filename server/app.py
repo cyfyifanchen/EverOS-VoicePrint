@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated
 
 import numpy as np
 import soundfile as sf
@@ -26,6 +27,7 @@ from pydantic import BaseModel
 from . import handoff
 from .asr import DEFAULT_MODEL as DEFAULT_ASR_MODEL
 from .everos import EverOS
+from .replies import Replies, is_follow_up
 from .voiceprint import speech_region
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +64,7 @@ CFG = {
 everos = EverOS(env("EVEROS_BASE_URL", "https://api.evermind.ai"), env("EVEROS_API_KEY"),
                 env("EVEROS_API_PREFIX", "/api/v2"), env("EVEROS_APP_ID", "voiceprint_poc"),
                 env("EVEROS_PROJECT_ID", "default"), env("EVEROS_SEARCH_METHOD", "auto"))
+replies = Replies(env("REPLY_BASE_URL"), env("REPLY_MODEL"), env("REPLY_API_KEY"))
 
 MODELS = {"vp": None, "asr": None, "vp_error": None, "asr_error": None, "loading": True}
 VP_LOCK = threading.Lock()
@@ -72,10 +75,13 @@ STATE = {"speakers": {}, "log": [], "sessions": []}
 IN_FLIGHT = Counter()
 BINDING = set()
 REGISTRY_EPOCH = 0
+# One short-lived reference to a successful Ask. Never persist the handle or a reply.
+LAST_ASK = {}
 
 
 # ---------- Registry ----------
 def load_registry():
+    LAST_ASK.clear()
     saved = {"speakers": {}, "log": [], "sessions": []}
     if REG_FILE.exists():
         saved.update(json.loads(REG_FILE.read_text(encoding="utf-8")))
@@ -138,6 +144,7 @@ def public_state():
                     "error": MODELS["asr_error"]},
             "everos": {"enabled": everos.enabled, "base": everos.base, **everos.scope,
                        "backend": everos.backend, "search_method": everos.search_method},
+            "reply": {"model_enabled": replies.model_enabled},
         },
     }
 
@@ -228,6 +235,11 @@ def index():
 @app.get("/room.js")
 def room_script():
     return FileResponse(ROOT / "web" / "room.js", media_type="text/javascript")
+
+
+@app.get("/replies.js")
+def replies_script():
+    return FileResponse(ROOT / "web" / "replies.js", media_type="text/javascript")
 
 
 @app.get("/devices")
@@ -375,7 +387,7 @@ def user_result(res, user_id):
         if any(item.get(k, v) != v for k, v in everos.scope.items()):
             return False
         senders = item.get("sender_ids")
-        if senders and senders != [user_id]:
+        if senders not in (None, [], [user_id]) or item.get("sender_id") not in (None, user_id):
             return False
         if item.get("user_id") is not None:
             return item["user_id"] == user_id
@@ -384,7 +396,11 @@ def user_result(res, user_id):
     filtered = dict(data)
     for key in ("episodes", "profiles"):
         if key in data:
-            filtered[key] = [item for item in data[key] or [] if belongs_to_user(item)]
+            rows = data[key]
+            if rows is not None and not isinstance(rows, list):
+                res = {**res, "ok": False, "error": "EverOS returned an invalid memory result."}
+                rows = []
+            filtered[key] = [item for item in rows or [] if belongs_to_user(item)]
     # Ask and Refresh have no session or agent scope. Use the handoff for those reads.
     for key in ("unprocessed_messages", "agent_cases", "agent_skills"):
         filtered.pop(key, None)
@@ -397,9 +413,10 @@ def simplify_hits(res):
         return {"episodes": [], "profiles": []}
     eps = []
     for e in data.get("episodes") or []:
+        facts = e.get("atomic_facts") if isinstance(e.get("atomic_facts"), list) else []
         eps.append({"summary": e.get("summary") or e.get("episode") or "", "subject": e.get("subject", ""),
                     "score": e.get("score"), "user_id": e.get("user_id"), "sender_ids": e.get("sender_ids"),
-                    "facts": [f.get("content", "") for f in (e.get("atomic_facts") or [])]})
+                    "facts": [f.get("content", "") for f in facts if isinstance(f, dict)]})
     return {"episodes": eps, "profiles": [p.get("profile_data") for p in (data.get("profiles") or [])]}
 
 
@@ -441,8 +458,18 @@ def select_speaker(rows, emb, duration, mode, can_update):
     return sp, "new_guest"
 
 
+def previous_question(uid, handle, text):
+    """Resolve the tab's one-use handle under STATE_LOCK, after a fresh voice match."""
+    if (handle and handle == LAST_ASK.get("handle") and uid == LAST_ASK.get("uid")
+            and time.monotonic() < LAST_ASK["expires"] and STATE["log"]
+            and STATE["log"][-1]["ts"] == LAST_ASK["ts"] and is_follow_up(text)):
+        return STATE["log"][-1]["text"]
+    return ""
+
+
 @app.post("/api/utterance")
-def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
+def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
+              previous_ask: Annotated[str | None, Form(max_length=64)] = None):
     if mode not in ("remember", "ask"):
         raise HTTPException(400, "Select Remember or Ask mode.")
     epoch = REGISTRY_EPOCH
@@ -482,6 +509,7 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
         out.update(threshold=CFG["threshold"], incoming_strip=strip_of(emb), text=text)
         sp, decision = select_speaker(rows, emb, duration, mode, bool(text) or not CFG["asr_on"])
         if sp is None:
+            LAST_ASK.clear()
             return {**out, "status": "unsure", "message": decision,
                     "match": {"rows": rows, "decision": "skipped", "speaker_id": None}, "state": public_state()}
 
@@ -494,6 +522,8 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
                     ("Loading transcription." if CFG["asr_on"] else "Transcription is off. Matching speakers only."),
                     "state": public_state()}
 
+        previous = previous_question(uid, previous_ask, text) if mode == "ask" else ""
+        LAST_ASK.clear()
         # Keep the local transcript if the network fails. Update only this entry on acknowledgement.
         entry = {"ts": int(time.time() * 1000), "speaker_id": uid, "text": text,
                  "mode": mode, "written": False}
@@ -501,15 +531,26 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
         entry["session_id"] = sid
         STATE["log"].append(entry)
         save_registry()
+        if mode == "ask":
+            LAST_ASK["pending"] = entry["ts"]
         IN_FLIGHT[uid] += 1
 
     try:
         if mode == "ask":
-            res = user_result(everos.search(uid, text), uid)
+            query = f"{previous} {text}" if previous else text
+            res = user_result(everos.search(uid, query), uid)
             out["hits"] = simplify_hits(res)
+            if res.get("sent") and res.get("ok"):
+                out["reply"] = replies.answer(text, out["hits"]["episodes"], previous)
         else:
             res = everos.add(sid, uid, name, text, entry["ts"])
         with STATE_LOCK:
+            # An uncertain turn in another tab also invalidates a pending follow-up.
+            if LAST_ASK.get("pending") == entry["ts"] and STATE["log"][-1] is entry:
+                LAST_ASK.clear()
+                if out.get("reply", {}).get("source") in {"memory", "model"} and len(text) <= 200:
+                    out["ask_handle"] = secrets.token_urlsafe(16)
+                    LAST_ASK.update(handle=out["ask_handle"], uid=uid, ts=entry["ts"], expires=time.monotonic() + 90)
             if mode == "remember" and res.get("ok"):
                 entry["written"] = True
                 save_registry()
@@ -565,6 +606,7 @@ def claimed_session(entry, guest_id, new_id):
 
 
 def merge_speakers(guest_id, new_id, name):
+    LAST_ASK.clear()
     guest = STATE["speakers"].pop(guest_id)
     guest.pop("pending_id", None)
     guest.pop("copied", None)
@@ -667,6 +709,7 @@ def delete_speaker(body: DeleteIn):
     global REGISTRY_EPOCH
     with STATE_LOCK:
         require_idle(body.user_id)
+        LAST_ASK.clear()
         STATE["speakers"].pop(body.user_id, None)
         STATE["log"] = [entry for entry in STATE["log"] if entry["speaker_id"] != body.user_id]
         save_registry()
@@ -681,6 +724,7 @@ def reset():
     with STATE_LOCK:
         if IN_FLIGHT or BINDING:
             raise HTTPException(409, "Memory requests are still in progress. Please try again shortly.")
+        LAST_ASK.clear()
         STATE.update(speakers={}, log=[], sessions=[], auto_n=0)
         save_registry()
         REGISTRY_EPOCH += 1

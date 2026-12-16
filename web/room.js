@@ -273,17 +273,19 @@ function frame(now){
   if (!G.drag && !hearing && now - lastT < 32) return;
   const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
   const ease = (cur, tgt, rate) => reduce ? tgt : cur + (tgt - cur) * Math.min(1, dt * rate);
-  const recent = spokeAt > 0 && now - spokeAt < 3600;
+  const recent = G.replying || (spokeAt > 0 && now - spokeAt < 3600);
   const activeId = hearing ? liveSpeaker : (recent ? lastLit : null);
   for (let i = 0; i < 5; i++){
     const id = slots[i];
     if (reduce) G.form[i] = id ? 1 : 0;
     else G.form[i] = id ? Math.min(1, G.form[i] + dt / 1.6) : Math.max(0, G.form[i] - dt / 0.9);
     const on = id && activeId === id;
-    G.act[i] = ease(G.act[i], on ? 1 : 0, on ? 7 : 2.2);
+    G.act[i] = ease(G.act[i], on ? (G.replying ? .55 : 1) : 0, on ? 7 : 2.2);
   }
-  G.hear = ease(G.hear, hearing ? 1 : 0, 6);
-  G.level = ease(G.level, hearing && !reduce ? micLevel : 0, 10);
+  // Use a gentle pulse at the hub to indicate playback. Only input uses mic levels.
+  const level = G.replying ? .46 + .2 * Math.sin(now * .013) : hearing ? micLevel : 0;
+  G.hear = ease(G.hear, hearing || G.replying ? 1 : 0, 6);
+  G.level = ease(G.level, reduce ? 0 : level, 10);
   for (let i = 0; i < labelNodes.length; i++){ const d = labelNodes[i]; d.classList.toggle("lit", G.act[+d.dataset.slot] > 0.4); }
   const gl = G.gl, cv = gl.canvas, dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
