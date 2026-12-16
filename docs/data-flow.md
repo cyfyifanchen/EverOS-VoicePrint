@@ -6,7 +6,14 @@ During a [release review](handoff.md), Priya says **“I’ll own the fix and ch
 
 The short [coffee test](../README.md#the-coffee-test) below isolates the basic write and recall calls. For session buffers, episodes, facts, profiles, shared knowledge and Agent Memory, see [the source map](handoff.md#where-the-evidence-comes-from).
 
-![The local speech pipeline sends text and IDs to one selected EverOS service.](media/memory-flow.svg)
+<a href="media/memory-flow.png">
+  <picture>
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="media/memory-flow-mobile.png">
+    <source media="(max-width: 680px)" srcset="media/memory-flow-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/memory-flow.png">
+    <img src="media/memory-flow.gif" width="100%" alt="Local voice matching and transcription link Lin Yue to ID 001. Remember sends the transcript and sender_id to one backend. Ask searches with the same user_id and returns excerpts.">
+  </picture>
+</a>
 
 [Local preview](#local-preview) · [EverOS Cloud](#everos-cloud) · [EverOS Open Source](#everos-open-source) · [Request trace](#follow-one-turn) · [Storage](#storage-and-deletion) · [Verification](#verification)
 

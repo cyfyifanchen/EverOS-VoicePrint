@@ -246,7 +246,14 @@ cd EverOS-VoicePrint
 
 ## 数据流向
 
-![语音在本地完成声纹匹配和转写。Remember 把文本和说话人 ID 发给所选服务，Ask 用同一 ID 检索记忆。](docs/media/memory-flow.svg)
+<a href="docs/media/memory-flow-zh.png">
+  <picture>
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="docs/media/memory-flow-zh-mobile.png">
+    <source media="(max-width: 680px)" srcset="docs/media/memory-flow-zh-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/memory-flow-zh.png">
+    <img src="docs/media/memory-flow-zh.gif" width="100%" alt="Voiceprint 在本地识别 Lin Yue 并转写语音。Remember 将文本和 sender_id 001 发往选定的 EverOS 云端或开源版。Ask 用 user_id 001 检索，返回记忆片段。">
+  </picture>
+</a>
 
 音频和声纹向量留在运行 Voiceprint 的电脑上。本地记录还包括用户 ID 和对话转写，提问也会保留。每次只使用一种方式处理新的记忆请求。
 

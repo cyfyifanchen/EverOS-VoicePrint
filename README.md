@@ -244,7 +244,14 @@ Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_i
 
 ## Where your data goes
 
-![The microphone feeds local speaker matching and transcription. Remember sends the speaker ID and transcript to one backend. Ask retrieves excerpts with that same ID.](docs/media/memory-flow.svg)
+<a href="docs/media/memory-flow.png">
+  <picture>
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="docs/media/memory-flow-mobile.png">
+    <source media="(max-width: 680px)" srcset="docs/media/memory-flow-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/memory-flow.png">
+    <img src="docs/media/memory-flow.gif" width="100%" alt="Lin Yue’s voice is matched and transcribed locally. Remember sends the transcript with sender_id 001 to either EverOS Cloud or a self-hosted server. Ask uses user_id 001 and returns memory excerpts.">
+  </picture>
+</a>
 
 Audio and voice embeddings stay on the computer running Voiceprint. The local registry also contains IDs and transcripts, including questions. **Choose one destination** for new memory requests.
 
