@@ -42,23 +42,26 @@ def personal(result, scope, uid):
     data = result["response"]["data"]
     if not isinstance(data.get("episodes"), list):
         return {**out, "error": "Personal search unavailable."}
-    owner = {**scope, "user_id": uid}
+
+    def current(row, owner):
+        # A matching user ID must not override stale or conflicting sender metadata.
+        return (_matches(row, owner) and not row.get("stale")
+                and row.get("sender_id") in (None, uid)
+                and row.get("sender_ids") in (None, [], [uid]))
+
     for row in _rows(data, "episodes"):
-        if not _matches(row, scope):
+        if not current(row, scope) or row.get("user_id") not in (None, uid):
             continue
-        # A room-wide summary may contain another person's words.
-        senders = row.get("sender_ids")
-        if row.get("user_id") not in (None, uid) or (senders and senders != [uid]):
-            continue
-        if row.get("user_id") is None and senders != [uid]:
+        if row.get("user_id") is None and row.get("sender_ids") != [uid]:
             continue
         episode = {k: _text(row.get(k)) for k in ("id", "subject", "summary", "timestamp")}
         episode["summary"] = episode["summary"] or _text(row.get("episode"))
         episode["facts"] = [_text(f.get("content")) for f in _rows(row, "atomic_facts")
                             if _text(f.get("content"))]
         out["episodes"].append(episode)
+    owner = {**scope, "user_id": uid}
     for row in _rows(data, "profiles"):
-        if not _matches(row, owner) or row.get("stale"):
+        if not current(row, owner):
             continue
         profile = row.get("profile_data")
         summary = _text(profile.get("summary") if isinstance(profile, dict) else profile)

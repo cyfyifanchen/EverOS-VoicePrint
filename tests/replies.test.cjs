@@ -102,3 +102,35 @@ test("text stays usable when speech synthesis is missing or blocked", t => {
   assert.equal(voice.active, null);
   assert.match(voice.error, /Replay/);
 });
+
+test("Extract waits for the last Remember segment and its write acknowledgement", async () => {
+  const {readFileSync} = require("node:fs");
+  const {createContext, runInContext} = require("node:vm");
+  const html = readFileSync(require.resolve("../web/index.html"), "utf8");
+  const controls = new Map();
+  const document = {addEventListener() {}, querySelector(key) {
+    if (!controls.has(key)) controls.set(key, {hidden:true});
+    return controls.get(key);
+  }};
+  const page = createContext({document, window:{addEventListener() {}}, matchMedia:() => ({}),
+    ReplyVoice:class {}, Blob, FormData, clearTimeout});
+  runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], page);
+  const calls = [];
+  let acknowledge;
+  page.api = path => {
+    calls.push(path);
+    if (path === "/api/utterance") return new Promise(resolve => { acknowledge = resolve; });
+    return {results:[]};
+  };
+  page.showUtterance = () => {};
+  // The speaker just stopped. The microphone waits for 750 ms of silence before enqueueing.
+  runInContext('Object.assign(V, {mode:"remember", cur:[new Float32Array(24000)], speech:1.2, silent:.3})', page);
+  const extraction = document.querySelector("#btnFlush").onclick();
+  assert.deepEqual(calls, []);
+  page.finishSegment();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls, ["/api/utterance"]);
+  acknowledge({});
+  await extraction;
+  assert.deepEqual(calls, ["/api/utterance", "/api/flush"]);
+});

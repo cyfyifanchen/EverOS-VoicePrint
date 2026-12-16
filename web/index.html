@@ -669,7 +669,7 @@ let ctx = null, stream = null, processor = null, openingMic = false;
 let listening = false, enrolling = null, hearing = false, micLevel = 0, echoCancelled = false;
 let processing = null, resetting = false;
 const queue = [];
-const V = {noise: 0.005, pre: [], cur: null, voiced: 0, silent: 0, speech: 0, mode: null, idAt: 0};
+const V = {noise: 0.005, pre: [], cur: null, voiced: 0, silent: 0, speech: 0, mode: null, idAt: 0, onEnd: null};
 function hint(t){ $("#micHint").textContent = t; }
 
 function updateControls(){
@@ -686,7 +686,8 @@ function updateControls(){
 }
 
 function clearSegment(){
-  Object.assign(V, {pre: [], cur: null, voiced: 0, silent: 0, speech: 0, mode: null, idAt: 0});
+  V.onEnd?.();
+  Object.assign(V, {pre: [], cur: null, voiced: 0, silent: 0, speech: 0, mode: null, idAt: 0, onEnd: null});
   hearing = false;
   liveSpeaker = null;
 }
@@ -1029,6 +1030,12 @@ $("#btnFlush").onclick = async () => {
   btn.disabled = true;
   clearTimeout(flushTimer);
   try {
+    // The last turn may still be waiting for silence before it enters the upload queue.
+    if (V.cur && V.mode === "remember") {
+      say("Waiting for this turn to finish before extraction.");
+      await new Promise(resolve => { V.onEnd = resolve; });
+      if (request !== flushId) return;
+    }
     if (processing) { say("Finishing the current turn before extraction."); await processing; }
     if (request !== flushId) return;
     say("Extracting memories");

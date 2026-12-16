@@ -135,8 +135,10 @@ class VoiceprintTests(unittest.TestCase):
             "unprocessed_messages": [msg, dict(msg, sender_id="002"), dict(msg, role="assistant"),
                                      dict(msg, session_id="old__001"), dict(msg, project_id="other")],
             "episodes": [episode, dict(episode, user_id="002"), dict(episode, sender_ids=["001", "002"]),
+                         dict(episode, stale=True), dict(episode, sender_id="002"),
                          dict(episode, app_id="other"), dict(episode, user_id=None, sender_ids=[])],
             "profiles": [profile, dict(profile, stale=True), dict(profile, user_id="002"),
+                         dict(profile, sender_id="002"), dict(profile, sender_ids=["001", "002"]),
                          dict(profile, project_id="other"), dict(owner, profile_data={"summary": "(no summary)"})],
         }
         self.http.side_effect = lambda *args, **kwargs: response({"data": data})
