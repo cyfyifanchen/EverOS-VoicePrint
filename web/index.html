@@ -174,9 +174,12 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 .handoff{display:flex;gap:6px 20px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.handoff a{color:var(--accent);text-decoration:none}
+.handoff a{color:var(--accent);text-decoration:none;white-space:nowrap}
 .handoff a:hover{text-decoration:underline}
 .handoff strong{color:var(--ink);font-size:14px;font-weight:600;margin-right:12px}
+@media (max-width:520px){
+  .handoff .btn{font-size:13px;padding:7px 10px}
+}
 </style>
 </head>
 <body>
@@ -206,11 +209,13 @@ pre{margin:0;background:var(--sunk);border-radius:8px;padding:12px;font-family:v
 <div class="banner" id="banner" role="alert" hidden></div>
 
 <div class="wrap">
-  <nav class="handoff" aria-label="Project handoff">
-    <span><strong>Project handoff</strong>Review what was said and decide what happens next.</span>
-    <div class="row">
+  <nav class="handoff" aria-label="Project handoff and device demos">
+    <span><strong>Project handoff</strong>Review what was said and decide what happens next.
       <a href="/handoff?example=1" target="_blank" rel="noopener">Try an example</a>
+    </span>
+    <div class="row">
       <a class="btn" href="/handoff" target="_blank" rel="noopener">Open handoff ↗</a>
+      <a class="btn" href="/devices" target="_blank" rel="noopener">Device demos ↗</a>
     </div>
   </nav>
   <div class="main">

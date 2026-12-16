@@ -5,12 +5,13 @@
 </p>
 
 <p align="center">
-  <strong>One microphone. Three voices. One release decision.</strong><br>
-  Recognize speakers on your device and retrieve their memories in EverOS.
+  <strong>One microphone, many voices.</strong><br>
+  Identify speakers locally and use their EverOS IDs to retrieve each person’s memories.
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#four-devices-one-voice">Device demos</a> &nbsp;·&nbsp;
   <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
   <a href="#the-coffee-test">Voice setup</a> &nbsp;·&nbsp;
   <a href="#where-your-data-goes">Data flow</a> &nbsp;·&nbsp;
@@ -20,6 +21,79 @@
 <p align="center">
   <img src="docs/media/voiceprint.png" width="960" alt="EverOS Voiceprint running in a local browser window. Maya lights up as she asks to keep the Android rollout at 10%.">
 </p>
+
+## Four devices, one voice
+
+A voiceprint helps identify **who** is speaking. A temperature setting, a photo, a slide or a gesture can tell a multimodal assistant what “this” or “here” means.
+
+[Watch all four demos · 42 seconds](docs/media/devices.mp4)
+
+After cloning, open [web/devices.html](web/devices.html) offline or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### In the car
+
+*“I like it like this.”*
+
+Maya never says a number. Save the car’s temperature setting with her words. On her next drive, she can ask what temperature she liked.
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/device-car.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-car.png"><img src="docs/media/device-car.gif" width="100%" alt="A speaker saves the cabin temperature and recalls it on the next drive."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Smart glasses
+
+*“Remember where I parked.”*
+
+Choose the level and space shown on the parking sign. You can pair a photo with that label by hand and pull up both on the way back.
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-glasses.png"><img src="docs/media/device-glasses.gif" width="100%" alt="The smart glasses demo recalls the parking level and space saved for this speaker."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### On a PC
+
+*“Let’s pick this up tomorrow.”*
+
+Save the open presentation and the current slide together. The next morning, ask where you left off.
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-pc.png"><img src="docs/media/device-pc.gif" width="100%" alt="A presenter finds the slide they were reviewing the day before."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### A robotic arm
+
+*“My mug goes here.”*
+
+Point to the left, middle or right of the desk. Preview where the arm would place your mug the next time you ask.
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-robot.png"><img src="docs/media/device-robot.gif" width="100%" alt="A pointing gesture marks a spot on the desk for the speaker’s mug."></picture></a>
+</td>
+</tr>
+</table>
+
+The device inputs are simulated. Each speaker has one memory per device in this tab. Reload or reset to clear them. The demo never writes to EverOS or controls hardware.
+
+**Try your own words.** In the running app, use **Remember** in the voice room with a named speaker. Then select **Use a room transcript** in the device demo. The demo reads the local room and pairs the selected transcript with a device setting. The [voice room’s usual data flow](#where-your-data-goes) still applies to the original recording.
+
+<br>
 
 ## A release review
 

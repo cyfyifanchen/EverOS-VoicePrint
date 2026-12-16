@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def copy_app(app):
     for file in ("bootstrap.py", "requirements.txt", ".env.example", "run.sh", "run.bat",
-                 "web/index.html", "web/handoff.html", "web/handoff.js", "web/room.js"):
+                 "web/index.html", "web/handoff.html", "web/handoff.js", "web/room.js",
+                 "web/devices.html", "web/devices.js", "web/device-art.js"):
         (app / file).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / file, app / file)
     (app / "server").mkdir()
@@ -69,10 +70,15 @@ def check_server(proc, base):
         status = state["status"]
         assert status["voiceprint"]["ready"] and status["asr"]["ready"], status
         assert not status["everos"]["enabled"] and not state["speakers"]
-        assert "EverOS Voiceprint" in http.get(base, timeout=5).text
+        home = http.get(base, timeout=5).text
+        assert "EverOS Voiceprint" in home and 'href="/devices"' in home
+        assert "Device demos" in http.get(base + "/devices", timeout=5).text
         assert "Project handoff" in http.get(base + "/handoff", timeout=5).text
         assert "function initGL" in http.get(base + "/room.js", timeout=5).text
-        http.get(base + "/handoff.js", timeout=5).raise_for_status()
+        for script in ("handoff.js", "devices.js", "device-art.js"):
+            response = http.get(base + "/" + script, timeout=5)
+            response.raise_for_status()
+            assert response.headers["Content-Type"].startswith("text/javascript")
 
         audio = io.BytesIO()
         sf.write(audio, 0.25 * np.sin(2 * np.pi * 440 * np.arange(64000) / 16000), 16000, format="WAV")

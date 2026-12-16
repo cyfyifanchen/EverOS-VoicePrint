@@ -230,6 +230,21 @@ def room_script():
     return FileResponse(ROOT / "web" / "room.js", media_type="text/javascript")
 
 
+@app.get("/devices")
+def devices_page():
+    return FileResponse(ROOT / "web" / "devices.html")
+
+
+@app.get("/devices.js")
+def devices_script():
+    return FileResponse(ROOT / "web" / "devices.js", media_type="text/javascript")
+
+
+@app.get("/device-art.js")
+def device_art_script():
+    return FileResponse(ROOT / "web" / "device-art.js", media_type="text/javascript")
+
+
 @app.get("/handoff")
 def handoff_page():
     return FileResponse(ROOT / "web" / "handoff.html")

@@ -10,6 +10,19 @@ When a voice matches, one figure lights up, the subtitle names the speaker and t
 
 <br>
 
+## Four devices, one voice
+
+[Watch all four demos](media/devices.mp4) · [Open the walkthrough](../README.md#four-devices-one-voice)
+
+| Device | What the voice refers to | Watch | Still |
+| --- | --- | --- | --- |
+| Car | Each driver’s preferred cabin temperature | [Two drivers](media/device-car.gif) | [Cabin](media/device-car.png) |
+| Smart glasses | A level and space on a parking sign | [Find the car](media/device-glasses.gif) | [Viewfinder](media/device-glasses.png) |
+| PC | The current slide in a presentation | [Resume a review](media/device-pc.gif) | [Slide](media/device-pc.png) |
+| Robotic arm | A spot on the desk for a mug | [Preview placement](media/device-robot.gif) | [Desk](media/device-robot.png) |
+
+These recordings use sample voices and simulated inputs. Open [web/devices.html](../web/devices.html) from a local copy to try them offline. Drag a model to rotate it, or use the left and right arrow keys. On the PC and desk, you can select a slide or a spot directly on the model.
+
 ## Project handoff
 
 [Watch a release review](media/handoff.gif) · [Play the video](media/handoff.mp4) · [Try the example](handoff.md#try-the-example)

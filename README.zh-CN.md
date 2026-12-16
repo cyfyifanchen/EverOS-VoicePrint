@@ -5,12 +5,13 @@
 </p>
 
 <p align="center">
-  <strong>一支麦克风，三位发言人，一次发布决策。</strong><br>
+  <strong>一支麦克风，分清谁说了什么。</strong><br>
   在本地识别说话的人，按用户 ID 从 EverOS 找回每个人的记忆。
 </p>
 
 <p align="center">
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
+  <a href="#同一个人四种设备">设备演示</a> &nbsp;·&nbsp;
   <a href="#一次发布交接">项目交接</a> &nbsp;·&nbsp;
   <a href="#两个人的咖啡偏好">声纹录入</a> &nbsp;·&nbsp;
   <a href="#数据流向">数据流向</a> &nbsp;·&nbsp;
@@ -20,6 +21,79 @@
 <p align="center">
   <img src="docs/media/voiceprint.png" width="960" alt="在本地浏览器中运行的 EverOS Voiceprint。Maya 提议将 Android 灰度比例维持在 10%，她对应的粒子人像随之亮起。">
 </p>
+
+## 同一个人，四种设备
+
+多模态助手通过声纹识别**谁在说话**，再结合当时的温度设置、照片、屏幕内容或手势，理解这个人说的“这样”和“这里”指什么。
+
+[用 42 秒看完四个场景](docs/media/devices.mp4)
+
+克隆仓库后，打开 [web/devices.html](web/devices.html) 就能离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### 车机
+
+*“这样就挺舒服。”*
+
+Maya 没说几度。把这句话和当时的空调设定温度一起记下，下次上车就能查到她喜欢的温度。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/device-car.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-car.png"><img src="docs/media/device-car.gif" width="100%" alt="记下车内空调的设定温度，下次上车时按说话人的 ID 找回。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 智能眼镜
+
+*“帮我记一下车停在哪儿。”*
+
+选好车位牌上的楼层和车位号，还可以手动配上一张本地照片。回来找车时，照片和位置一起显示。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-glasses.png"><img src="docs/media/device-glasses.gif" width="100%" alt="智能眼镜演示中，说话人找回自己停车的楼层和车位号。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 电脑
+
+*“明天就从这儿接着看。”*
+
+把正在看的演示文稿和当前页码一起记下。第二天早上，问一句就知道昨天看到哪一页。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-pc.png"><img src="docs/media/device-pc.gif" width="100%" alt="第二天找回前一天查看的演示文稿和页码。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 桌面机械臂
+
+*“我的杯子放这儿。”*
+
+指一指桌面的左侧、中间或右侧。下次再开口时，就能预览机械臂会把你的杯子放在哪里。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="docs/media/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-robot.png"><img src="docs/media/device-robot.gif" width="100%" alt="通过指向手势标出说话人习惯放杯子的位置。"></picture></a>
+</td>
+</tr>
+</table>
+
+四个场景均为模拟演示。每个人在每种设备上各有一条记忆，只保留在当前标签页，刷新或重置即可清空。演示不会写入 EverOS，也不会控制真实设备。
+
+**用自己的话试一次。** 启动应用，在语音房里用 **Remember** 录一段话。确认说话人已有名字，再到设备演示里点 **Use a room transcript**，从本地语音房选一条转写，配上当时的设备信息。原始录音仍按[语音房的数据流向](#数据流向)处理。
+
+<br>
 
 ## 一次发布交接
 
