@@ -38,14 +38,14 @@ The example uses three fictional speakers and a shared Android release policy. T
 
 ## In the app
 
-These clips capture the actual interface with simulated microphone input and service responses. Timings are compressed. Open a still for a closer look at each control.
+The GIFs use simulated microphone input and service responses. The Mandarin video pairs synthetic voices with [recorded EverOS Open Source writes and searches](data-flow.md#verification). Timing and on-screen annotations are edited for clarity.
 
 | Action | Watch | Inspect |
 | --- | --- | --- |
 | Enroll a speaker and assign an ID | [Recording](media/enroll.gif) | [Profile](media/enroll.png) |
 | Match two voices during one conversation | [Remember](media/remember.gif) | [Transcripts](media/remember.png) |
 | Extract memories and compare the same question | [Ask](media/ask.gif) | [Search result](media/ask.png) |
-| Hear two answers in Mandarin | [Spoken replies · 16 s](media/voice-replies-zh.mp4) | [Playback and model settings](guide.md#reply-model) |
+| Save two transcripts, then hear the answers in Mandarin | [Remember and ask · 27 s](media/voice-replies-zh.mp4) | [Saved transcripts](media/saved-to-everos.png) · [Test results](data-flow.md#verification) · [Playback](guide.md#reply-model) |
 
 <br>
 

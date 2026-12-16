@@ -182,7 +182,18 @@ Open **EverOS request** right after each turn. The next turn replaces the reques
 
 ## Verification
 
-**[Spoken replies · Mandarin video](media/voice-replies-zh.mp4).** Two synthetic speakers asked the same question in Mandarin. Local CAM++ and FunASR identified and transcribed three turns in sequence (`001`, `002`, `001`). A simulated search deliberately returned both people’s memories each time. Only the matched speaker’s preference reached the reply. The clip pairs these results with synthetic speech and scripted timing. Native browser speech events were checked separately in muted Chromium on macOS.
+**[Mandarin coffee demo · 27 s](media/voice-replies-zh.mp4).** Local CAM++ and FunASR matched and transcribed two synthetic speakers. Voiceprint sent each transcript and its speaker ID to an isolated EverOS Open Source 1.8.0 instance. The audio and voiceprints stayed on the Voiceprint machine.
+
+| Speaker | Session | Transcript read back from EverOS | Spoken reply |
+| --- | --- | --- | --- |
+| Lin Yue · `001` | `coffee__001` | 我喜欢喝热拿铁。 | 你之前说过，你喜欢喝热拿铁。 |
+| Zhou Yan · `002` | `coffee__002` | 我喜欢冰美式咖啡。 | 你之前说过，你喜欢冰美式咖啡。 |
+
+1. **Remember.** Each `/memory/add` returned HTTP 200 with `message_count: 1` and `status: accumulated`. A session-scoped search returned the original message and its `sender_id` before extraction.
+2. **Extract.** Each `/memory/flush` returned `extracted`. A rule-based test provider copied the transcript into the episode and summary in place of an LLM. We checked both speakers’ Markdown files under `users/<id>/episodes/` after shutting the server down.
+3. **Ask.** Both speakers asked “你还记得我最喜欢喝什么咖啡吗？” Keyword search with each `user_id` returned one matching episode. Voiceprint generated the replies above directly from those summaries.
+
+The video replays these results with edited timing, added confirmation sounds and a comparison of the two records. The app uses a voice installed on your device. Open **EverOS request** to [inspect an individual write](#follow-one-turn).
 
 On macOS, two synthetic English voices went through the local HTTP endpoints, real CAM++ matching and FunASR transcription, then an isolated EverOS 1.8.0 server. A local stub returned scripted responses in place of a live language model. Both speakers asked **“What kind of coffee do I like?”** Keyword search returned iced coffee without sugar for `001` and hot coffee with extra milk for `002`. We also verified separate episode files, profile reads, a second flush with no new messages and deletion scoped to a single test ID.
 
