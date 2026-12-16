@@ -1,5 +1,6 @@
 # Minimal dependencies for the offline test suite. No inference stack needed.
 fastapi>=0.110
+uvicorn>=0.29
 python-multipart>=0.0.20
 python-dotenv>=1.0
 requests>=2.31

@@ -29,4 +29,4 @@ done
 ) &
 opener=$!
 trap 'kill "$opener" 2>/dev/null || true' EXIT
-bash run.sh
+VOICEPRINT_PORT=8765 bash run.sh

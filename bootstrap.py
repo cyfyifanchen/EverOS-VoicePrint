@@ -21,9 +21,12 @@ def install_packages():
         return
     pip = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check"]
     if sys.platform.startswith(("linux", "win")):
-        subprocess.run(pip + ["--index-url", "https://download.pytorch.org/whl/cpu",
+        # Only the matched inference wheels need the CPU index. Let the full
+        # install below resolve their dependencies from the normal package index.
+        subprocess.run(pip + ["--no-deps", "--index-url", "https://download.pytorch.org/whl/cpu",
                              "-c", str(requirements), "torch", "torchaudio"], check=True)
     subprocess.run(pip + ["-r", str(requirements)], check=True)
+    subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
     marker.write_text(digest)
 
 

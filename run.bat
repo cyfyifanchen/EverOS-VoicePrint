@@ -1,11 +1,20 @@
 @echo off
-setlocal
+setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0" || exit /b 1
-if not defined PYTHON set "PYTHON=python"
 if not exist ".venv\Scripts\python.exe" (
-    "%PYTHON%" -m venv .venv || exit /b 1
+    if defined PYTHON (
+        "%PYTHON%" -m venv .venv || exit /b 1
+    ) else (
+        py -3.11 --version >nul 2>&1
+        if errorlevel 1 (
+            python -m venv .venv || exit /b 1
+        ) else (
+            py -3.11 -m venv .venv || exit /b 1
+        )
+    )
 )
 ".venv\Scripts\python.exe" bootstrap.py || exit /b 1
-echo Open http://127.0.0.1:8765 in Chrome or Edge. The first run downloads speech models.
-".venv\Scripts\python.exe" -m uvicorn server.app:app --host 127.0.0.1 --port 8765
+if not defined VOICEPRINT_PORT set "VOICEPRINT_PORT=8765"
+echo Open http://127.0.0.1:%VOICEPRINT_PORT% in Chrome or Edge. The first run downloads speech models.
+".venv\Scripts\python.exe" -m uvicorn server.app:app --host 127.0.0.1 --port "%VOICEPRINT_PORT%"
 exit /b %errorlevel%
