@@ -20,8 +20,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/voiceprint.png">
-    <img src="docs/media/voiceprint.gif" width="960" alt="Maya、Jules 和 Priya 轮流发言。说话人的粒子人像亮起，姓名、用户 ID 和字幕同步切换。">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.png">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.gif" width="960" alt="Maya、Jules 和 Priya 轮流发言。说话人的粒子人像亮起，姓名、用户 ID 和字幕同步切换。">
   </picture>
 </p>
 
@@ -29,7 +29,7 @@
 
 多模态助手通过声纹识别**谁在说话**，再结合当时的温度设置、照片、屏幕内容或手势，理解这个人说的“这样”和“这里”指什么。
 
-[用 42 秒看完四个场景](docs/media/devices.mp4)
+[用 42 秒看完四个场景](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
 克隆仓库后，打开 [web/devices.html](web/devices.html) 就能离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
 
@@ -45,7 +45,7 @@ Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-cockpit.png"><img src="docs/media/device-cockpit.gif" width="100%" alt="智能座舱在同一块中控屏上为 Maya 找回 19 °C，为 Jules 找回 23 °C。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif" width="100%" alt="智能座舱在同一块中控屏上为 Maya 找回 19 °C，为 Jules 找回 23 °C。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -59,7 +59,7 @@ Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-glasses.png"><img src="docs/media/device-glasses.gif" width="100%" alt="智能眼镜演示中，说话人找回自己停车的楼层和车位号。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif" width="100%" alt="智能眼镜演示中，说话人找回自己停车的楼层和车位号。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -73,7 +73,7 @@ Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-pc.png"><img src="docs/media/device-pc.gif" width="100%" alt="第二天找回前一天查看的演示文稿和页码。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif" width="100%" alt="第二天找回前一天查看的演示文稿和页码。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -87,7 +87,7 @@ Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-robot.png"><img src="docs/media/device-robot.gif" width="100%" alt="通过指向手势标出说话人习惯放杯子的位置。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif" width="100%" alt="通过指向手势标出说话人习惯放杯子的位置。"></picture></a>
 </td>
 </tr>
 </table>
@@ -114,7 +114,7 @@ Maya、Jules 和 Priya 轮流说话，房间里对应的人像依次亮起。每
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/meeting.png"><img src="docs/media/meeting.gif" width="100%" alt="三人轮流发言，灯光、用户 ID 和字幕随说话人切换。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif" width="100%" alt="三人轮流发言，灯光、用户 ID 和字幕随说话人切换。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -128,7 +128,7 @@ Maya、Jules 和 Priya 轮流说话，房间里对应的人像依次亮起。每
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/memory.png"><img src="docs/media/memory.gif" width="100%" alt="对比 Jules 的待处理发言、提取后的事件摘要和崩溃率。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif" width="100%" alt="对比 Jules 的待处理发言、提取后的事件摘要和崩溃率。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -142,14 +142,14 @@ Agent 上次发现，只有全新安装才会触发崩溃。引用知识库里�
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/decision.png"><img src="docs/media/decision.gif" width="100%" alt="引用 Android 发布规则，确认 Priya 的复查任务并导出交接单。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif" width="100%" alt="引用 Android 发布规则，确认 Priya 的复查任务并导出交接单。"></picture></a>
 </td>
 </tr>
 </table>
 
 首图和动图使用实际界面与虚构数据。示例展示了一种可能的记忆提取结果。
 
-[体验交互示例](docs/handoff.md#try-the-example) · [观看视频](docs/media/handoff.mp4) · [查看完整动图](docs/media/handoff.gif)
+[体验交互示例](docs/handoff.md#try-the-example) · [观看视频](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [查看完整动图](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
 
 <br>
 
@@ -158,7 +158,7 @@ Agent 上次发现，只有全新安装才会触发崩溃。引用知识库里�
 EverOS Voiceprint 支持 **Windows、macOS 和 Linux**。先用 Git 克隆仓库。
 
 ```bash
-git clone https://github.com/cyfyifanchen/EverOS-VoicePrint.git
+git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
@@ -166,15 +166,15 @@ cd EverOS-VoicePrint
 
 **要用自己的声音？** 安装带有 `venv` 和 pip 的 **Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
 
+**用普通话试一试。** 首次运行前，如果还没有 `.env`，请将 `.env.example` 复制为 `.env`。在 `.env` 里设置 `ASR_MODEL=paraformer-zh`，保留 `ASR=on`，这样可以跳过默认的英文转写模型。已经启动过的用户修改后重启服务即可，原有声纹会保留。
+
 | 操作系统 | 终端 | 启动命令 |
 | --- | --- | --- |
 | Windows x64 | PowerShell | `.\run.bat` |
 | macOS（Apple 芯片） | 终端 | `./run.sh` |
 | Linux x86-64 | Bash | `./run.sh` |
 
-启动后打开 [127.0.0.1:8765](http://127.0.0.1:8765)，等 **Voiceprint** 和 **Transcription** 加载完成。首次启动会创建 `.venv` 和 `.env`，安装 CPU 版依赖，拉取 3D-Speaker，并下载约 2 GB 的语音模型。在终端按 `Ctrl+C` 可以停止服务。
-
-**用普通话试一试。** 全新安装默认使用英文转写模型。首次启动生成 `.env` 后，停止服务，把其中的 `ASR_MODEL` 改为 `paraformer-zh`，保留 `ASR=on`。重新启动服务并刷新页面。首次切换会下载相应模型，已录入的声纹可以继续使用。界面和演示保留英文，下面的步骤使用界面上的按钮原名。
+启动后打开 [127.0.0.1:8765](http://127.0.0.1:8765)，等 **Voiceprint** 和 **Transcription** 加载完成。首次启动会创建 `.venv` 并补齐缺失的 `.env`，安装 CPU 版依赖，拉取 3D-Speaker，并下载约 2 GB 的语音模型。在终端按 `Ctrl+C` 可以停止服务。
 
 在 **EverOS offline** 模式下，可以录入声纹、转写对话、起草本地交接单。要检索过往记忆，请先[连接 EverOS](#数据流向)，再试试[两个人的咖啡偏好](#两个人的咖啡偏好)。
 
@@ -186,9 +186,9 @@ cd EverOS-VoicePrint
 
 两个人共用一支麦克风，问同一个问题，看看各自能找回什么。请先征得所有人的录音同意，并[连接云端或开源版](#数据流向)。每次只让一人说话，换人时稍停一秒。下表用普通话举例，动图演示英文操作。
 
-**[看 EverOS 如何记住两个人的咖啡偏好 · 27 秒](docs/media/voice-replies-zh.mp4)** &nbsp; Lin 说喜欢喝热拿铁，Zhou 说喜欢冰美式。**第 8 秒**可以看到 EverOS 按说话人 ID 保存的[两句原话](docs/media/saved-to-everos.png)。**第 11 秒**切到 Ask，听听两个人问同一个问题时，助手分别怎么回答。
+**[看 EverOS 如何记住两个人的咖啡偏好 · 27 秒](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin 说喜欢喝热拿铁，Zhou 说喜欢冰美式。**第 8 秒**可以看到 EverOS 按说话人 ID 保存的[两句原话](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/saved-to-everos.png)。**第 11 秒**切到 Ask，听听两个人问同一个问题时，助手分别怎么回答。
 
-视频使用合成语音，写入和检索来自 [EverOS 开源版的实际运行记录](docs/data-flow.md#verification)。本地测试程序在提取时直接用原话作摘要。下表用另外两种口味演示操作。
+视频使用合成语音，写入和检索来自 [EverOS 开源版的实际运行记录](docs/data-flow.md#verification)。本地测试程序在提取时直接用原话作摘要。下方动图用模拟输入和响应演示相同的两种偏好。
 
 <table>
 <tr>
@@ -202,7 +202,7 @@ cd EverOS-VoicePrint
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/enroll.png"><img src="docs/media/enroll.gif" width="100%" alt="为 Lin Yue 录入声纹，并确认用户 ID 为 001。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif" width="100%" alt="为 Lin Yue 录入声纹，并确认用户 ID 为 001。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -210,13 +210,13 @@ cd EverOS-VoicePrint
 
 ### 2. 分别记下偏好
 
-选择 **Remember**，点击 **Start listening**，允许浏览器使用麦克风。请 Lin 说“我喜欢喝不加糖的冰咖啡”，再请 Zhou 说“我喜欢喝热咖啡，多加点牛奶”。
+选择 **Remember**，点击 **Start listening**，允许浏览器使用麦克风。请 Lin 说“我喜欢喝热拿铁”，再请 Zhou 说“我喜欢冰美式咖啡”。
 
 [核对写入结果](docs/data-flow.md#follow-one-turn)
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/remember.png"><img src="docs/media/remember.gif" width="100%" alt="两人轮流说出咖啡偏好，各自的卡片显示对应发言。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif" width="100%" alt="两人轮流说出咖啡偏好，各自的卡片显示对应发言。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -224,13 +224,13 @@ cd EverOS-VoicePrint
 
 ### 3. 提取一次，分别提问
 
-点击 **Extract memories**。索引更新后，切到 **Ask**，确认显示 **Voice on**。让两个人分别问“我喜欢喝什么咖啡？”，听听两次回答有什么不同。
+点击 **Extract memories**。索引更新后，切到 **Ask**，确认显示 **Voice on**。让两个人分别问“你还记得我最喜欢喝什么咖啡吗？”，听听两次回答有什么不同。
 
-[对比两次检索](docs/gallery.md#voice-to-memory)
+[对比两次检索](docs/data-flow.md#verification)
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/ask.png"><img src="docs/media/ask.gif" width="100%" alt="同一个问题，Lin 找回了不加糖的冰咖啡，Zhou 找回了多加牛奶的热咖啡。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif" width="100%" alt="同一个问题，Lin 找回了热拿铁，Zhou 找回了冰美式。"></picture></a>
 </td>
 </tr>
 </table>
@@ -241,7 +241,7 @@ cd EverOS-VoicePrint
 
 **Ask** 默认用本机的中文或英文语音，读出排在最前面的匹配结果。简单的偏好会整理成一句话，其他内容会读出摘要片段。检索成功但没有匹配时，会说“我还没有这条记忆”。**Remember** 保持安静。
 
-- **连续提问**　保持麦克风开启。上一句问“我喜欢喝什么咖啡？”，接着可以问“那要加糖吗？” 对这类简短追问，系统只在 90 秒内、连续两次识别为同一人时，才会把上一句问题带入检索。换人、停止监听或切回 **Remember** 都会断开上下文。
+- **连续提问**　保持麦克风开启。上一句问“你还记得我最喜欢喝什么咖啡吗？”，接着可以问“那要加糖吗？” 对这类简短追问，系统只在 90 秒内、连续两次识别为同一人时，才会把上一句问题带入检索。换人、停止监听或切回 **Remember** 都会断开上下文。
 - **打断与重播**　麦克风已启用回声消除时，可以直接开口打断。点 **Stop reply** 或按 **Esc** 也可以停止播报，麦克风会继续听。点 **Replay** 重听，点 **Voice on** 关闭自动朗读。公共场合建议用耳机。
 - **只看到文字**　确认已设置 `ASR_MODEL=paraformer-zh` 并重启服务。若页面提示缺少本机普通话语音，请在系统中安装相应语音包，重新打开浏览器再试。页面会保留文字答案和可展开的原始记忆。
 
@@ -267,8 +267,8 @@ REPLY_API_KEY=
 
 - 上传 WAV 录入声纹时，音频至少 3 秒，其中有效语音至少 1.5 秒。用文件模拟对话时，点击 **Upload a WAV for one turn**，每次上传一个人的一段发言。
 - 在 **Remember** 模式下，如果新声音和已有声纹差异足够大，系统可以创建临时访客身份。确认身份后，通过 **Claim** 关联长期使用的用户 ID。
-- 动图里的两句英文是 “I like iced coffee without sugar.” 和 “I like hot coffee with extra milk.”。用英文模型时，可以让两个人分别问 “What kind of coffee do I like?”。关键词检索时，陈述和问题都包含 “coffee” 会更容易匹配。使用云端混合检索时还可以试试 “What’s my usual order?”。
-- 动图使用模拟音频和服务响应，缩短了录音和等待时间。[查看五人演示](docs/gallery.md#motion-studies) · [本地 API](docs/guide.md#local-api)
+- 动图里的两句英文是 “My favorite coffee is a hot latte.” 和 “My favorite coffee is an iced Americano.”。用英文模型时，可以让两个人分别问 “What is my favorite coffee?”。关键词检索时，陈述和问题都包含 “coffee” 会更容易匹配。使用云端混合检索时还可以试试 “What’s my usual order?”。
+- 动图缩短了录音和等待时间。[查看五人演示](docs/gallery.md#motion-studies) · [本地 API](docs/guide.md#local-api)
 
 </details>
 
@@ -276,12 +276,12 @@ REPLY_API_KEY=
 
 ## 数据流向
 
-<a href="docs/media/memory-flow-zh.png">
+<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.png">
   <picture>
-    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="docs/media/memory-flow-zh-mobile.png">
-    <source media="(max-width: 680px)" srcset="docs/media/memory-flow-zh-mobile.gif">
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/memory-flow-zh.png">
-    <img src="docs/media/memory-flow-zh.gif" width="100%" alt="Voiceprint 在本地识别 Lin Yue 并转写语音。Remember 将文本和 sender_id 001 发往选定的 EverOS 云端或开源版。Ask 用 user_id 001 检索，返回记忆片段。">
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh-mobile.png">
+    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.png">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.gif" width="100%" alt="Voiceprint 在本地识别 Lin Yue 并转写语音。Remember 将文本和 sender_id 001 发往选定的 EverOS 云端或开源版。Ask 用 user_id 001 检索，返回记忆片段。">
   </picture>
 </a>
 

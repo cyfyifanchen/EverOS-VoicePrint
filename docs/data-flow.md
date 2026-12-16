@@ -6,12 +6,12 @@ During a [release review](handoff.md), Priya says **“I’ll own the fix and ch
 
 The short [coffee test](../README.md#the-coffee-test) below isolates the basic write and recall calls. For session buffers, episodes, facts, profiles, shared knowledge and Agent Memory, see [the source map](handoff.md#where-the-evidence-comes-from).
 
-<a href="media/memory-flow.png">
+<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
   <picture>
-    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="media/memory-flow-mobile.png">
-    <source media="(max-width: 680px)" srcset="media/memory-flow-mobile.gif">
-    <source media="(prefers-reduced-motion: reduce)" srcset="media/memory-flow.png">
-    <img src="media/memory-flow.gif" width="100%" alt="Local voice matching and transcription link Lin Yue to ID 001. Remember sends the transcript and sender_id to one backend. Ask searches with the same user_id and returns excerpts.">
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-mobile.png">
+    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.gif" width="100%" alt="Local voice matching and transcription link Lin Yue to ID 001. Remember sends the transcript and sender_id to one backend. Ask searches with the same user_id and returns excerpts.">
   </picture>
 </a>
 
@@ -182,7 +182,7 @@ Open **EverOS request** right after each turn. The next turn replaces the reques
 
 ## Verification
 
-**[Mandarin coffee demo · 27 s](media/voice-replies-zh.mp4).** Local CAM++ and FunASR matched and transcribed two synthetic speakers. Voiceprint sent each transcript and its speaker ID to an isolated EverOS Open Source 1.8.0 instance. The audio and voiceprints stayed on the Voiceprint machine.
+**[Mandarin coffee demo · 27 s](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4).** Local CAM++ and FunASR matched and transcribed two synthetic speakers. Voiceprint sent each transcript and its speaker ID to an isolated EverOS Open Source 1.8.0 instance. The audio and voiceprints stayed on the Voiceprint machine.
 
 | Speaker | Session | Transcript read back from EverOS | Spoken reply |
 | --- | --- | --- | --- |

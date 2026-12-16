@@ -150,6 +150,10 @@ The [reply tests](../tests/test_replies.py) cover both languages and model fallb
 
 The [Tests workflow](../.github/workflows/test.yml) runs these checks on all three systems. To repeat the full dependency check in GitHub Actions, choose **Tests → Run workflow** and enable **Install and import the full CPU stack without downloading speech models**.
 
+## Documentation media
+
+Keep screenshots, animations and video outside the Git checkout. The [documentation assets](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v1) are hosted on GitHub Releases. Use a new filename or tag when replacing a demo so existing links keep working. Update both READMEs and the [gallery](gallery.md), including the still image for reduced motion. A shallow clone with `--depth 1` skips historical media.
+
 ## Troubleshooting
 
 | Symptom | What to check |

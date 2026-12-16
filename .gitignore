@@ -11,6 +11,18 @@ data/
 *.pem
 *.key
 
+# Publish screenshots and demos as GitHub release assets.
+/docs/media/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.avif
+*.mp4
+*.mov
+*.webm
+
 # Generated dependencies and model weights
 .venv*/
 3D-Speaker/

@@ -20,8 +20,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/voiceprint.png">
-    <img src="docs/media/voiceprint.gif" width="960" alt="Maya, Jules and Priya take turns in EverOS Voiceprint. Each speaker lights up in gold as their name, ID and transcript appear.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.png">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.gif" width="960" alt="Maya, Jules and Priya take turns in EverOS Voiceprint. Each speaker lights up in gold as their name, ID and transcript appear.">
   </picture>
 </p>
 
@@ -29,7 +29,7 @@
 
 A voiceprint helps identify **who** is speaking. A temperature setting, a photo, a slide or a gesture can tell a multimodal assistant what “this” or “here” means.
 
-[Watch all four demos · 42 seconds](docs/media/devices.mp4)
+[Watch all four demos · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
 After cloning, open [web/devices.html](web/devices.html) offline or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
 
@@ -45,7 +45,7 @@ Maya taps the climate controls until the cabin feels right. The cockpit pairs he
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-cockpit.png"><img src="docs/media/device-cockpit.gif" width="100%" alt="The smart cockpit recalls 19 °C for Maya and 23 °C for Jules on the same center display."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif" width="100%" alt="The smart cockpit recalls 19 °C for Maya and 23 °C for Jules on the same center display."></picture></a>
 </td>
 </tr>
 <tr>
@@ -59,7 +59,7 @@ Choose the level and space shown on the parking sign. You can pair a photo with 
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-glasses.png"><img src="docs/media/device-glasses.gif" width="100%" alt="The smart glasses demo recalls the parking level and space saved for this speaker."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif" width="100%" alt="The smart glasses demo recalls the parking level and space saved for this speaker."></picture></a>
 </td>
 </tr>
 <tr>
@@ -73,7 +73,7 @@ Save the open presentation and the current slide together. The next morning, ask
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-pc.png"><img src="docs/media/device-pc.gif" width="100%" alt="A presenter finds the slide they were reviewing the day before."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif" width="100%" alt="A presenter finds the slide they were reviewing the day before."></picture></a>
 </td>
 </tr>
 <tr>
@@ -87,7 +87,7 @@ Point to the left, middle or right of the desk. Preview where the arm would plac
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-robot.png"><img src="docs/media/device-robot.gif" width="100%" alt="A pointing gesture marks a spot on the desk for the speaker’s mug."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif" width="100%" alt="A pointing gesture marks a spot on the desk for the speaker’s mug."></picture></a>
 </td>
 </tr>
 </table>
@@ -114,7 +114,7 @@ As Maya, Jules and Priya take turns, the room lights up the speaker and pairs ea
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/meeting.png"><img src="docs/media/meeting.gif" width="100%" alt="The active speaker switches from Maya to Jules to Priya as three statements appear with separate IDs."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif" width="100%" alt="The active speaker switches from Maya to Jules to Priya as three statements appear with separate IDs."></picture></a>
 </td>
 </tr>
 <tr>
@@ -128,7 +128,7 @@ Switch from **In session** to **After extraction**. Open Jules’s episode to fi
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/memory.png"><img src="docs/media/memory.gif" width="100%" alt="Compare Jules’s session buffer with the extracted episode and its supporting fact."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif" width="100%" alt="Compare Jules’s session buffer with the extracted episode and its supporting fact."></picture></a>
 </td>
 </tr>
 <tr>
@@ -142,14 +142,14 @@ An agent caught the last crash on a clean install. Cite the policy and export Pr
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/decision.png"><img src="docs/media/decision.gif" width="100%" alt="Cite the Android policy in the handoff, review Priya’s next check and download the Markdown record."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif" width="100%" alt="Cite the Android policy in the handoff, review Priya’s next check and download the Markdown record."></picture></a>
 </td>
 </tr>
 </table>
 
 The desktop preview and clips show the app with fictional data. The timeline illustrates one possible extraction.
 
-[Try the example](docs/handoff.md#try-the-example) · [Video](docs/media/handoff.mp4) · [Full animation](docs/media/handoff.gif)
+[Try the example](docs/handoff.md#try-the-example) · [Video](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [Full animation](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
 
 <br>
 
@@ -158,7 +158,7 @@ The desktop preview and clips show the app with fictional data. The timeline ill
 EverOS Voiceprint runs on **Windows, macOS and Linux**. Clone the repository with **Git**.
 
 ```bash
-git clone https://github.com/cyfyifanchen/EverOS-VoicePrint.git
+git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
@@ -184,9 +184,9 @@ With **EverOS offline**, you can enroll voices, transcribe turns and draft a loc
 
 Two people share a microphone and ask the same question. Start with [Cloud or Open Source](#where-your-data-goes) for recall. Get everyone’s permission to record. Speak one at a time, with a short pause between turns.
 
-**[Watch EverOS save and recall two coffee orders · 27 s](docs/media/voice-replies-zh.mp4)** &nbsp; Lin says she likes hot lattes. Zhou prefers iced Americanos. At **0:08**, see [both transcripts](docs/media/saved-to-everos.png) saved under separate speaker IDs. At **0:11**, listen as they ask the same question.
+**[Watch EverOS save and recall two coffee orders · 27 s](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin says she likes hot lattes. Zhou prefers iced Americanos. At **0:08**, see [both transcripts](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/saved-to-everos.png) saved under separate speaker IDs. At **0:11**, listen as they ask the same question.
 
-The Mandarin video uses synthetic voices and [recorded writes and searches](docs/data-flow.md#verification) from EverOS Open Source. A local test extractor kept each transcript verbatim. The English walkthrough below uses different drinks.
+The Mandarin video uses synthetic voices and [recorded writes and searches](docs/data-flow.md#verification) from EverOS Open Source. A local test extractor kept each transcript verbatim. The GIFs below use simulated input and responses to show the same two orders in English.
 
 <table>
 <tr>
@@ -200,7 +200,7 @@ Open **Enroll / Upload audio**. Enter Lin Yue and ID `001`. Select **Record 8 s*
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/enroll.png"><img src="docs/media/enroll.gif" width="100%" alt="Enroll Lin Yue with ID 001 and confirm the new voiceprint."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif" width="100%" alt="Enroll Lin Yue with ID 001 and confirm the new voiceprint."></picture></a>
 </td>
 </tr>
 <tr>
@@ -208,13 +208,13 @@ Open **Enroll / Upload audio**. Enter Lin Yue and ID `001`. Select **Record 8 s*
 
 ### 2. Remember two preferences
 
-Choose **Remember** and **Start listening**. Lin says “I like iced coffee without sugar.” Zhou says “I like hot coffee with extra milk.”
+Choose **Remember** and **Start listening**. Lin says “My favorite coffee is a hot latte.” Zhou says “My favorite coffee is an iced Americano.”
 
 [Check each write](docs/data-flow.md#follow-one-turn)
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/remember.png"><img src="docs/media/remember.gif" width="100%" alt="Lin and Zhou take turns. Their coffee preferences appear on separate cards."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif" width="100%" alt="Lin and Zhou take turns. Their coffee preferences appear on separate cards."></picture></a>
 </td>
 </tr>
 <tr>
@@ -222,13 +222,13 @@ Choose **Remember** and **Start listening**. Lin says “I like iced coffee with
 
 ### 3. Extract once, then ask twice
 
-Select **Extract memories**. Once indexing finishes, switch to **Ask** with **Voice on**. Both speakers ask “What kind of coffee do I like?” Listen for two different answers.
+Select **Extract memories**. Once indexing finishes, switch to **Ask** with **Voice on**. Both speakers ask “What is my favorite coffee?” Listen for two different answers.
 
-[Compare the results](docs/gallery.md#voice-to-memory)
+[Compare the results](docs/data-flow.md#verification)
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/ask.png"><img src="docs/media/ask.gif" width="100%" alt="The same question retrieves iced coffee for Lin and hot coffee for Zhou."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif" width="100%" alt="The same question retrieves a hot latte for Lin and an iced Americano for Zhou."></picture></a>
 </td>
 </tr>
 </table>
@@ -251,7 +251,7 @@ Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_i
 - For enrollment, upload a WAV with at least 3 seconds of audio and 1.5 seconds of speech. For a conversation, use **Upload a WAV for one turn** with one speaker per file.
 - A sufficiently distinct voice can get a temporary profile in **Remember**. Use **Claim** to link it to a permanent ID.
 - Both statements contain “coffee” for keyword search. With Cloud hybrid search, try “What’s my usual order?”
-- The clips use simulated audio and service responses with shorter wait times. [Try five speakers](docs/gallery.md#motion-studies) · [Local API](docs/guide.md#local-api)
+- The GIFs shorten recording and indexing time. [Try five speakers](docs/gallery.md#motion-studies) · [Local API](docs/guide.md#local-api)
 
 </details>
 
@@ -259,12 +259,12 @@ Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_i
 
 ## Where your data goes
 
-<a href="docs/media/memory-flow.png">
+<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
   <picture>
-    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="docs/media/memory-flow-mobile.png">
-    <source media="(max-width: 680px)" srcset="docs/media/memory-flow-mobile.gif">
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/memory-flow.png">
-    <img src="docs/media/memory-flow.gif" width="100%" alt="Lin Yue’s voice is matched and transcribed locally. Remember sends the transcript with sender_id 001 to either EverOS Cloud or a self-hosted server. Ask uses user_id 001 and returns memory excerpts.">
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-mobile.png">
+    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.gif" width="100%" alt="Lin Yue’s voice is matched and transcribed locally. Remember sends the transcript with sender_id 001 to either EverOS Cloud or a self-hosted server. Ask uses user_id 001 and returns memory excerpts.">
   </picture>
 </a>
 

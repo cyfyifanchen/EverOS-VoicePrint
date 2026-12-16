@@ -4,35 +4,35 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="media/voiceprint.png">
-    <img src="media/voiceprint.gif" width="896" alt="Maya, Jules and Priya take turns speaking in the particle room. Each transcript appears with the speaker’s ID.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.png">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.gif" width="896" alt="Maya, Jules and Priya take turns speaking in the particle room. Each transcript appears with the speaker’s ID.">
   </picture>
 </p>
 
-When a voice matches, one figure lights up, the subtitle names the speaker and the transcript appears on their card. These screenshots show the [desktop](media/desktop.png) and [mobile](media/mobile.png) layouts with sample data.
+When a voice matches, one figure lights up, the subtitle names the speaker and the transcript appears on their card. These screenshots show the [desktop](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/desktop.png) and [mobile](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/mobile.png) layouts with sample data.
 
 <br>
 
 ## Four devices, one voice
 
-[Watch all four demos](media/devices.mp4) · [Open the walkthrough](../README.md#four-devices-one-voice)
+[Watch all four demos](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4) · [Open the walkthrough](../README.md#four-devices-one-voice)
 
 | Device | What the voice refers to | Watch | Still |
 | --- | --- | --- | --- |
-| Smart cockpit | Each driver’s preferred cabin temperature | [Two drivers](media/device-cockpit.gif) | [Climate controls](media/device-cockpit.png) |
-| Smart glasses | A level and space on a parking sign | [Find the car](media/device-glasses.gif) | [Viewfinder](media/device-glasses.png) |
-| PC | The current slide in a presentation | [Resume a review](media/device-pc.gif) | [Slide](media/device-pc.png) |
-| Robotic arm | A spot on the desk for a mug | [Preview placement](media/device-robot.gif) | [Desk](media/device-robot.png) |
+| Smart cockpit | Each driver’s preferred cabin temperature | [Two drivers](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif) | [Climate controls](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.png) |
+| Smart glasses | A level and space on a parking sign | [Find the car](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif) | [Viewfinder](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.png) |
+| PC | The current slide in a presentation | [Resume a review](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif) | [Slide](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.png) |
+| Robotic arm | A spot on the desk for a mug | [Preview placement](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif) | [Desk](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.png) |
 
 These recordings use sample voices and simulated inputs. Open [web/devices.html](../web/devices.html) from a local copy to try them offline. Drag a model to rotate it, or use the left and right arrow keys. Tap **−** or **+** on the cockpit display to change the temperature. On the PC and desk, you can select a slide or a spot directly on the model.
 
 ## Project handoff
 
-[Watch a release review](media/handoff.gif) · [Play the video](media/handoff.mp4) · [Try the example](handoff.md#try-the-example)
+[Watch a release review](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif) · [Play the video](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [Try the example](handoff.md#try-the-example)
 
 | In session | After extraction | Decision |
 | --- | --- | --- |
-| [![Maya’s working memory](media/handoff.png)](media/handoff.png) | [![Priya’s episode](media/handoff-after.png)](media/handoff-after.png) | [![A reviewed handoff](media/handoff-review.png)](media/handoff-review.png) |
+| [![Maya’s working memory](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.png)](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.png) | [![Priya’s episode](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff-after.png)](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff-after.png) | [![A reviewed handoff](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff-review.png)](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff-review.png) |
 
 The example uses three fictional speakers and a shared Android release policy. The [decision record](../examples/decision.md) keeps the review time and next step together.
 
@@ -42,20 +42,20 @@ The GIFs use simulated microphone input and service responses. The Mandarin vide
 
 | Action | Watch | Inspect |
 | --- | --- | --- |
-| Enroll a speaker and assign an ID | [Recording](media/enroll.gif) | [Profile](media/enroll.png) |
-| Match two voices during one conversation | [Remember](media/remember.gif) | [Transcripts](media/remember.png) |
-| Extract memories and compare the same question | [Ask](media/ask.gif) | [Search result](media/ask.png) |
-| Save two transcripts, then hear the answers in Mandarin | [Remember and ask · 27 s](media/voice-replies-zh.mp4) | [Saved transcripts](media/saved-to-everos.png) · [Test results](data-flow.md#verification) · [Playback](guide.md#reply-model) |
+| Enroll a speaker and assign an ID | [Recording](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif) | [Profile](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.png) |
+| Match two voices during one conversation | [Remember](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif) | [Transcripts](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.png) |
+| Extract memories and compare the same question | [Ask](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif) | [Search result](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.png) |
+| Save two transcripts, then hear the answers in Mandarin | [Remember and ask · 27 s](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4) | [Saved transcripts](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/saved-to-everos.png) · [Test results](data-flow.md#verification) · [Playback](guide.md#reply-model) |
 
 <br>
 
 ## Voice to memory
 
-![Three speakers and the preferences attached to their user IDs](media/voice-memory.png)
+![Three speakers and the preferences attached to their user IDs](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-memory.png)
 
-Two people ask the same question and retrieve different preferences. This 15-second demo uses the app’s particle renderer, scripted dialogue and simulated responses.
+This earlier motion study uses scripted dialogue and simulated responses. For the current coffee example, see [the two saved transcripts](data-flow.md#verification).
 
-[Animated GIF](media/voice-memory.gif) &nbsp;·&nbsp; [HD video](media/voice-memory.mp4) &nbsp;·&nbsp; [Still frame](media/voice-memory.png)
+[Animated GIF](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-memory.gif) &nbsp;·&nbsp; [HD video](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-memory.mp4) &nbsp;·&nbsp; [Still frame](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-memory.png)
 
 <br>
 
@@ -63,11 +63,11 @@ Two people ask the same question and retrieve different preferences. This 15-sec
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="media/voice-memory.png">
-    <img src="media/trio.gif" width="896" alt="A three-person particle scene with light passing from one speaker to the next">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/trio.png">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/trio.gif" width="896" alt="A three-person particle scene with light passing from one speaker to the next">
   </picture>
 </p>
 
-[Three speakers](media/trio.gif) &nbsp;·&nbsp; [Five speakers](media/speakers.gif) &nbsp;·&nbsp; [Five speakers in HD](media/speakers.mp4)
+[Three speakers](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/trio.gif) &nbsp;·&nbsp; [Five speakers](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/speakers.gif) &nbsp;·&nbsp; [Five speakers in HD](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/speakers.mp4)
 
 **Try the camera.** Open [examples/room.html](../examples/room.html) in a WebGL browser from a local clone. Choose one to five speakers, switch the active voice, drag to orbit or double-click to reset. Compare the **Original** and **Current** camera presets. This preview uses simulated activity and works without a microphone or an API key.
