@@ -1,0 +1,170 @@
+[EverOS Voiceprint](../README.md) &nbsp;·&nbsp; [Setup and settings](guide.md) &nbsp;·&nbsp; [Visual walkthrough](../README.md#the-coffee-test)
+
+# Where one sentence goes
+
+Lin Yue and Zhou Yan share a microphone. Lin says **“I like iced coffee without sugar.”** For this turn, the local model matches Lin to `001`. Later, when she asks about coffee, the app matches her voice again and looks up memories for `001`. When Zhou asks the same question, the lookup switches to `002`.
+
+![The local speech pipeline sends text and IDs to one selected EverOS service.](media/memory-flow.svg)
+
+[Local preview](#local-preview) · [EverOS Cloud](#everos-cloud) · [EverOS Open Source](#everos-open-source) · [Request trace](#follow-one-turn) · [Storage](#storage-and-deletion) · [Verification](#verification)
+
+## Local preview
+
+Start with the [Voiceprint launchers](../README.md#quick-start) and the unmodified [.env.example](../.env.example). The default Cloud URL with an empty key keeps memory requests on the device. The first installation still needs internet access for packages, 3D-Speaker and model downloads.
+
+1. The [browser](../web/index.html) splits a conversation at pauses and sends each WAV to the local Voiceprint server at `127.0.0.1:8765`. File uploads follow the same local processing path.
+2. **Enroll** creates a local voiceprint for a user ID. During listening, `/api/identify` can light up a likely speaker before the turn ends. This preview never saves a memory.
+3. For a finished turn, `/api/utterance` runs [CAM++](../server/voiceprint.py) and [FunASR](../server/asr.py) in parallel. CAM++ produces a 192-dimensional embedding. The server compares it against local voiceprints while FunASR produces text.
+4. A confident match selects an ID. **Remember** can also create a guest for a distinct new voice. Ambiguous matches and unknown **Ask** speakers stop before any EverOS call.
+5. The [local service](../server/app.py) logs an accepted transcript and ID in `data/registry.json`. Open **EverOS request** to inspect what the client would send. With the offline label, it shows that the request stayed on the device.
+
+## EverOS Cloud
+
+Choose this path for managed storage, extraction and retrieval. The local Python service calls `https://api.evermind.ai/api/v2`. It adds the API key as a Bearer header. The browser receives the request body and result without that header.
+
+1. Create an API key in the [EverOS console](https://everos.evermind.ai). Use an app and project intended for this demo.
+2. Stop Voiceprint. In the generated `.env` at the repository root, replace the placeholder and adjust the IDs for your account.
+
+```dotenv
+EVEROS_BASE_URL=https://api.evermind.ai
+EVEROS_API_PREFIX=/api/v2
+EVEROS_API_KEY=your_cloud_key_here
+EVEROS_APP_ID=voiceprint_poc
+EVEROS_PROJECT_ID=default
+EVEROS_SEARCH_METHOD=auto
+SESSION_MODE=per_user
+```
+
+3. [Restart Voiceprint](../README.md#quick-start), reload the page and check the **EverOS Cloud** label. The label reflects configuration. Verify a successful write in **EverOS request** after speaking a new sentence.
+4. Follow [the coffee test](../README.md#the-coffee-test). Cloud’s default **hybrid** search combines keywords and embeddings, so try asking “What’s my usual order?” after extraction.
+
+Cloud receives the transcript or query, identifiers and request metadata. Audio and speaker embeddings remain on your device. Review the [official Cloud quick start](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/quickstart.md) and [v2 API schema](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/openapi.json) for service details.
+
+## EverOS Open Source
+
+The local Voiceprint app and the open-source memory server are **two processes**. This walkthrough uses [EverOS 1.8.0](https://github.com/EverMind-AI/EverOS/tree/v1.8.0). Keep their Python environments separate. The server can run on a different machine if it is reachable through a trusted, access-controlled endpoint.
+
+### Terminal 1 · Start the memory server
+
+Use **Python 3.12** for this server. Run the following outside the Voiceprint environment. Skip initialization if you already have a configured EverOS installation.
+
+**macOS or Linux**
+
+```bash
+python3.12 -m venv "$HOME/.venvs/everos"
+source "$HOME/.venvs/everos/bin/activate"
+python -m pip install "everos==1.8.0"
+everos init
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv "$HOME\.venvs\everos"
+& "$HOME\.venvs\everos\Scripts\python.exe" -m pip install "everos==1.8.0"
+& "$HOME\.venvs\everos\Scripts\everos.exe" init
+```
+
+Open `~/.everos/everos.toml` (`$HOME\.everos\everos.toml` in PowerShell). For the [one-key quick start](https://github.com/EverMind-AI/EverOS/blob/v1.8.0/QUICKSTART.md), set `api_key` under the existing `[llm]` section to your [OpenRouter key](https://openrouter.ai/keys). Keep the recommended model and base URL, or configure a compatible provider. This key belongs to the memory server. It is separate from a Cloud key.
+
+Run `everos server start` in the activated environment. In PowerShell, use `& "$HOME\.venvs\everos\Scripts\everos.exe" server start`. Keep the process running. The standalone `everos demo` command does not start the HTTP service.
+
+Open [127.0.0.1:8000/health](http://127.0.0.1:8000/health). Look for `"status": "ok"`. With the basic configuration, `capabilities.embed` and `capabilities.rerank` can both be `false`. **Keyword search still works.**
+
+### Terminal 2 · Connect Voiceprint
+
+In the Voiceprint checkout, stop the app and edit `.env`. Clear any inherited `EVEROS_API_KEY` in the shell too. Environment variables take precedence over the file.
+
+```dotenv
+EVEROS_BASE_URL=http://127.0.0.1:8000
+EVEROS_API_PREFIX=/api/v2
+EVEROS_API_KEY=
+EVEROS_APP_ID=voiceprint_poc
+EVEROS_PROJECT_ID=default
+EVEROS_SEARCH_METHOD=auto
+SESSION_MODE=per_user
+```
+
+Run [the launcher for your platform](../README.md#quick-start) with **Python 3.11**, then reload [127.0.0.1:8765](http://127.0.0.1:8765). The label should say **Self-hosted**. Use the same word in both preferences and in the question, such as “coffee”. The app selects `keyword` for a custom server. Once embeddings are available, you can set `EVEROS_SEARCH_METHOD=hybrid` and restart.
+
+The server receives text and IDs. It can send text to the provider configured for extraction, embeddings or reranking. For an entirely local deployment, use local providers and verify their settings. Keep the default unauthenticated server on loopback. See the [server API and authentication notes](https://github.com/EverMind-AI/EverOS/blob/v1.8.0/docs/api.md#authentication).
+
+## Follow one turn
+
+Both backends use the [same five POST routes](../server/everos.py) under `/api/v2`. Each request includes `app_id` and `project_id`. A person keeps their user ID across sessions. In the default `per_user` mode, the session for Lin is `<room>__001`. The room defaults to the server startup date in `room_YYYYMMDD` format.
+
+| Action | Voiceprint calls | What to check |
+| --- | --- | --- |
+| **Remember** | `/memory/add` | `messages[0].sender_id` is `"001"`. The session buffer holds Lin’s turn. |
+| **Extract memories** | `/memory/flush` once per tracked session | A completed extraction makes episodes available for indexing. Check the status below. |
+| **Refresh** | `/memory/get` for `episode` and `profile`, per speaker | The cards show episode summaries. The local API also returns profile data when available. |
+| **Ask** | `/memory/search` | The spoken question becomes `query`. The matched ID becomes `user_id`. The UI shows returned episodes. |
+| **Claim** | `/memory/add` under the destination ID, then possibly `/memory/delete` for the guest | Inspect the migration and cleanup separately. [Guest migration details](guide.md#guest-profiles) |
+
+<details>
+<summary>Compare the write and the search for Lin Yue</summary>
+
+**Remember** sends one message with the original timestamp in milliseconds. Here the example room is `coffee_demo`.
+
+```json
+{
+  "app_id": "voiceprint_poc",
+  "project_id": "default",
+  "session_id": "coffee_demo__001",
+  "messages": [{
+    "sender_id": "001",
+    "sender_name": "Lin Yue",
+    "role": "user",
+    "timestamp": 1797379200000,
+    "content": "I like iced coffee without sugar."
+  }],
+  "async_mode": false
+}
+```
+
+**Ask** searches the user’s memories across sessions in this app and project. Here is the self-hosted default. Cloud uses `"method": "hybrid"` with the same IDs.
+
+```json
+{
+  "app_id": "voiceprint_poc",
+  "project_id": "default",
+  "user_id": "001",
+  "query": "What kind of coffee do I like?",
+  "method": "keyword",
+  "top_k": 5,
+  "include_profile": true
+}
+```
+
+When Zhou asks the same question, the app changes `user_id` to `"002"`. An **Ask** turn stays in the local transcript log and does not call `/memory/add`.
+
+</details>
+
+### Read the response
+
+Open **EverOS request** right after each turn. The next turn replaces the request in this panel. For a multi-session flush it shows one response, prioritizing problems. Inspect the local `/api/flush` response in the browser’s Network panel to see every session.
+
+| Response | Meaning | Next step |
+| --- | --- | --- |
+| Local preview | No request was sent to EverOS. | Connect a backend and speak a new line. |
+| `200` · `accumulated` | EverOS accepted the message into a session buffer. | Select **Extract memories**. |
+| `200` · `extracted` | Extraction ran. Indexes and profiles may still be updating. | Wait for the five-second refresh. If needed, retry **Refresh** later. |
+| `200` · `no_extraction` | Nothing new was extracted from that session. | Check the earlier add response and session ID. |
+| `202` · `queued` | Work was accepted for later processing. | Check the returned request ID and task status before resubmitting. |
+| `401` or `403` | The service refused access. | Check Cloud credentials or your server’s gateway. |
+| `422` · `PROVIDER_NOT_CONFIGURED` | A required provider is unavailable. | For a search failure without embeddings, use `keyword`. For extraction, check the server’s LLM settings. |
+| `200` with no episodes | Search returned no matching excerpts. | Verify the user, app and project IDs. Check extraction, wait for indexing and try a word used in the original statement. |
+
+## Storage and deletion
+
+- **Voiceprint** keeps voice embeddings, names, IDs, transcripts, questions and write acknowledgements in `data/registry.json`. Raw recording retention is off by default. Enabling `KEEP_LAST_AUDIO=on` writes `data/last_utterance.wav`. Remove that file separately after debugging.
+- **Cloud** stores the messages and derived memories in your Cloud scope. Use the service’s data management controls to remove them.
+- **Open Source** stores memories under its configured root. With the defaults above, inspect `~/.everos/voiceprint_poc/default_project/users/001/episodes/` and `user.md` in that user’s directory. EverOS also maintains local state and indexes. See the [storage layout](https://github.com/EverMind-AI/EverOS/blob/v1.8.0/docs/storage_layout.md).
+
+**Remove** and **Clear** only change the Voiceprint registry. Claiming a guest is a separate operation that can copy local turns to the selected backend and request cleanup of the old guest. When comparing Cloud and Open Source, use separate checkouts or clean test registries. Changing a URL does not move remote records or reset local history. A speaker ID scopes queries. Your backend must enforce authorization.
+
+## Verification
+
+On macOS, two synthetic English voices went through the local HTTP endpoints, real CAM++ matching and FunASR transcription, then an isolated EverOS 1.8.0 server. A local stub returned scripted responses in place of a live language model. Both speakers asked **“What kind of coffee do I like?”** Keyword search returned iced coffee without sugar for `001` and hot coffee with extra milk for `002`. We also verified separate episode files, profile reads, a second flush with no new messages and deletion scoped to a single test ID.
+
+Cloud verification checked six requests against the [official OpenAPI schemas](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/openapi.json) and exercised the client with simulated responses. It did not use a live Cloud account. [Platform checks](guide.md#platforms) cover the Voiceprint application separately from the EverOS server.

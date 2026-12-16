@@ -1,4 +1,4 @@
-[EverOS Voiceprint](../README.md)
+[EverOS Voiceprint](../README.md) &nbsp;·&nbsp; [Walkthrough](../README.md#the-coffee-test) &nbsp;·&nbsp; [Data flow](data-flow.md)
 
 # The listening room
 
@@ -7,6 +7,18 @@
 </p>
 
 When a voice matches, one figure lights up, the subtitle names the speaker and the transcript appears on their card. These screenshots show the [desktop](media/desktop.png) and [mobile](media/mobile.png) layouts with sample data.
+
+<br>
+
+## In the app
+
+These clips capture the actual interface with simulated microphone input and service responses. Timings are compressed. Open a still for a closer look at each control.
+
+| Action | Watch | Inspect |
+| --- | --- | --- |
+| Enroll a speaker and assign an ID | [Recording](media/enroll.gif) | [Profile](media/enroll.png) |
+| Match two voices during one conversation | [Remember](media/remember.gif) | [Transcripts](media/remember.png) |
+| Extract memories and compare the same question | [Ask](media/ask.gif) | [Search result](media/ask.png) |
 
 <br>
 

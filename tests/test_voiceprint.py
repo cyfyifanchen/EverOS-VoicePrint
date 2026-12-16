@@ -132,6 +132,58 @@ class VoiceprintTests(unittest.TestCase):
             payload = self.http.call_args.kwargs["json"]
             self.assertEqual((payload["user_id"], payload["query"]), (uid, "What do I like?"))
 
+    def test_empty_cloud_key_previews_requests_without_network(self):
+        app = self.app
+        app.everos = app.EverOS("https://API.EVERMIND.AI/", " ", "/api/v2", "app", "project")
+        self.assertEqual(app.get_state()["status"]["everos"]["backend"], "offline")
+        self.seed_guest(written=False)
+        for mode in ("remember", "ask"):
+            result = app.utterance(wav(), mode)
+            self.assertFalse(result["everos"]["sent"])
+        self.assertFalse(app.STATE["log"][-2]["written"])
+        self.http.assert_not_called()
+
+    def test_backend_selection_scope_and_search_method(self):
+        app = self.app
+        cloud = "https://api.evermind.ai"
+        local = "http://127.0.0.1:8000"
+        cases = [
+            (cloud, "example-key", "auto", "cloud", "hybrid"),
+            (local, "", "auto", "self-hosted", "keyword"),
+            (local, "", "hybrid", "self-hosted", "hybrid"),
+            (cloud, "example-key", "keyword", "cloud", "keyword"),
+        ]
+        for url, key, method, backend, effective in cases:
+            with self.subTest(backend=backend, method=method):
+                app.everos = app.EverOS(url, key, "/api/v2", "demo", "test", method)
+                status = app.get_state()["status"]["everos"]
+                self.assertEqual((status["backend"], status["search_method"]), (backend, effective))
+                self.assertNotIn("example-key", json.dumps(status))
+                auth = app.everos._session().headers.get("Authorization")
+                self.assertEqual(auth, "Bearer " + key if key else None)
+                self.http.side_effect = [response({"data": {"episodes": []}})]
+                result = app.everos.search("001", "coffee")
+                self.assertTrue(result["ok"])
+                self.assertEqual(self.http.call_args.args[0], url + "/api/v2/memory/search")
+                self.assertEqual(result["request"], {
+                    "app_id": "demo", "project_id": "test", "user_id": "001",
+                    "query": "coffee", "method": effective, "top_k": 5, "include_profile": True,
+                })
+        with self.assertRaisesRegex(ValueError, "EVEROS_SEARCH_METHOD"):
+            app.EverOS(local, "", "/api/v2", "demo", "test", "typo")
+
+    def test_flush_distinguishes_extraction_from_pending_and_invalid_results(self):
+        for code, status, ok, queued in [
+            (200, "extracted", True, False), (200, "no_extraction", True, False),
+            (202, "queued", False, True), (200, "unknown", False, False),
+        ]:
+            with self.subTest(status=status):
+                self.http.side_effect = [response({"data": {"status": status}}, code)]
+                result = self.app.everos.flush("room__001")
+                self.assertEqual(result["ok"], ok)
+                self.assertEqual(result.get("queued", False), queued)
+                self.assertEqual(result["request"]["session_id"], "room__001")
+
     def test_add_requires_explicit_acknowledgement(self):
         cases = [
             (ack(), True), (ack("extracted"), True), (ack("queued", code=202), False),
@@ -229,11 +281,18 @@ class VoiceprintTests(unittest.TestCase):
             "episodes": [{"user_id": uid, "summary": uid} for uid in ids],
             "profiles": [{"user_id": uid, "profile_data": uid} for uid in ids],
         }
-        data["episodes"].append({"sender_ids": ["foreign"], "summary": "foreign"})
+        data["episodes"].extend([
+            {"sender_ids": ["foreign"], "summary": "foreign"},
+            {"sender_ids": "foreign-guest", "summary": "foreign"},
+            {"summary": "foreign"},
+            {"user_id": None, "sender_ids": ["guest"], "summary": "attributed by sender"},
+        ])
+        data["profiles"].append({"profile_data": "foreign"})
+        data["unprocessed_messages"] = [{"sender_id": "foreign", "content": "foreign"}]
         self.http.side_effect = lambda *args, **kwargs: response({"data": data})
         result = self.app.utterance(wav(), "ask")
         self.assertEqual(result["hits"]["profiles"], ["guest"])
-        self.assertEqual(result["hits"]["episodes"][0]["summary"], "guest")
+        self.assertEqual([e["summary"] for e in result["hits"]["episodes"]], ["guest", "attributed by sender"])
         self.assertNotIn("foreign", json.dumps(result))
         self.assertNotIn("foreign", json.dumps(self.app.memories("guest")))
 

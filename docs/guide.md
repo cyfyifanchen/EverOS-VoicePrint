@@ -2,17 +2,46 @@
 
 # Run and develop
 
-[Setup](#setup) · [Configuration](#configuration) · [Guest profiles](#guest-profiles) · [Local API](#local-api) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Sources](#upstream-sources)
+[Platforms](#platforms) · [Setup](#setup) · [Data flow](data-flow.md) · [Configuration](#configuration) · [Guest profiles](#guest-profiles) · [Local API](#local-api) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Sources](#upstream-sources)
+
+## Platforms
+
+Voiceprint uses CPU inference on **64-bit Python 3.11**. The supported targets below refer to the Voiceprint app. For a self-hosted backend, use a [separate EverOS server environment](data-flow.md#everos-open-source).
+
+| Target | Tested runner | Start in the repository root |
+| --- | --- | --- |
+| Windows x64 | Windows Server 2022 | PowerShell · `.\run.bat` |
+| macOS on Apple silicon | macOS 15 | Terminal · `./run.sh` |
+| Linux x86-64 | Ubuntu 24.04 | Bash · `./run.sh` |
+
+The [three-platform run](https://github.com/cyfyifanchen/EverOS-VoicePrint/actions/runs/49701977837) exercised each native launcher and local HTTP endpoints with synthetic audio and simulated models. It also installed the full CPU dependencies, checked the Python environment and imported the speech packages and pinned CAM++ source. Actual speech inference and the [two-speaker self-hosted test](data-flow.md#verification) ran on Apple silicon. Hosted runners do not exercise a physical microphone.
+
+For Linux, use a distribution with glibc 2.28 or newer. Check the [PyTorch](https://download.pytorch.org/whl/cpu/torch/) and [TorchAudio](https://download.pytorch.org/whl/cpu/torchaudio/) CPU wheels if installation fails. Intel Macs, Windows on ARM and musl-based Linux distributions are outside this test matrix.
 
 ## Setup
 
-Follow the [quick start](../README.md#quick-start) from the repository root. The default build uses CPU inference. Python 3.11 on Apple silicon is the reference setup. Linux and Windows launchers select the PyTorch CPU wheel index. Other platforms need compatible wheels for both PyTorch and TorchAudio.
+Follow the [quick start](../README.md#quick-start). The launchers prefer Python 3.11 when available and reuse an existing `.venv`. To choose an interpreter explicitly, create the environment before the first launch.
 
-1. Install Git, Python with `venv` and pip, and a current Chrome or Edge browser. Some Linux distributions package `python3-venv` and `libsndfile1` separately.
-2. Run `./run.sh` or `.\run.bat`. The scripts create a project-local virtual environment and run [bootstrap.py](../bootstrap.py). Dependencies install again when the requirements change. The script creates `.env` from [the template](../.env.example) only when missing.
-3. The first run fetches the pinned 3D-Speaker source from GitHub. If you already have a compatible checkout, copy `.env.example` to `.env` before starting and set `SPEAKER_REPO` to that directory. An existing checkout is left untouched.
-4. The local service starts at [127.0.0.1:8765](http://127.0.0.1:8765). The browser can open while models are loading. ModelScope checks the local cache before downloading missing weights. Allow several GB of free space for dependencies and models.
-5. After editing `.env`, stop the process with `Ctrl+C`, start it again and reload your tab. On macOS, [scripts/restart.command](../scripts/restart.command) is an optional restart shortcut for this checkout.
+**Windows PowerShell**
+
+```powershell
+py -3.11 -m venv .venv
+.\run.bat
+```
+
+**macOS and Linux**
+
+```bash
+python3.11 -m venv .venv
+./run.sh
+```
+
+1. The scripts run [bootstrap.py](../bootstrap.py) in the project environment. Linux and Windows get matching CPU wheels for PyTorch and TorchAudio from the PyTorch index. Dependencies install again when the requirements change. The script creates `.env` from [the template](../.env.example) only when missing.
+2. The first run fetches the pinned 3D-Speaker source from GitHub. If you already have a compatible checkout, copy `.env.example` to `.env` before starting and set `SPEAKER_REPO` to that directory. An existing checkout is left untouched.
+3. The local service starts at [127.0.0.1:8765](http://127.0.0.1:8765). The browser can open while models are loading. ModelScope checks the local cache before downloading missing weights. Allow several GB of free space for dependencies and models.
+4. After editing `.env`, stop the process with `Ctrl+C`, start it again and reload your tab. On macOS, [scripts/restart.command](../scripts/restart.command) is an optional restart shortcut for this checkout.
+
+**Port already taken?** Set `VOICEPRINT_PORT` in your shell before launch. For example, run `VOICEPRINT_PORT=8766 ./run.sh` in Bash. In PowerShell set `$env:VOICEPRINT_PORT = "8766"` and then run `.\run.bat`. Open the printed loopback address. The optional Finder shortcut uses port 8765.
 
 ## Configuration
 
@@ -24,6 +53,7 @@ Settings come from the environment and `.env`. Existing shell variables take pre
 | `EVEROS_API_KEY` | Empty | Enables [EverOS Cloud](https://everos.evermind.ai) when provided |
 | `EVEROS_API_PREFIX` | `/api/v2` | Prepended to each memory route |
 | `EVEROS_APP_ID` / `EVEROS_PROJECT_ID` | `voiceprint_poc` / `default` | App and project sent with each request |
+| `EVEROS_SEARCH_METHOD` | `auto` | Selects `hybrid` for Cloud and `keyword` for other hosts. Explicit methods are `keyword`, `hybrid`, `vector` and `agentic`. Verify the provider requirements on your server |
 | `SESSION_MODE` | `per_user` | Session ID is `<room>__<user_id>`. Experimental `shared` uses the room alone |
 | `ROOM_ID` | `room_YYYYMMDD` | Set at server startup. Choose a unique name to separate demo runs |
 | `MATCH_THRESHOLD` | `0.45` | Minimum cosine similarity. The UI slider changes the running server until restart |
@@ -37,7 +67,7 @@ Settings come from the environment and `.env`. Existing shell variables take pre
 
 **Transcription language.** Fresh installs use `paraformer-en` for English. For Mandarin, set `ASR_MODEL=paraformer-zh` in `.env`. A previously configured model stays selected after an update. Restart the service and reload the browser after switching. The first use of each model downloads its weights. Changing the transcription model leaves the voiceprint registry intact.
 
-**Custom endpoints.** The client enables requests to a custom non-cloud URL even with an empty key. Use a trusted endpoint implementing the [client’s](../server/everos.py) v2 JSON contract. It needs POST routes for `/memory/add`, `/memory/flush`, `/memory/get`, `/memory/search` and guest cleanup via `/memory/delete`. Verify your server’s API before pointing the app at it. Check the [Cloud SDK examples](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/quickstart.md) for context.
+**Custom endpoints.** [Choose a destination](data-flow.md#everos-cloud) and restart after changing it. The client enables requests to a custom non-cloud URL even with an empty key. Use a trusted endpoint implementing the [client’s v2 JSON contract](../server/everos.py). It needs POST routes for `/memory/add`, `/memory/flush`, `/memory/get`, `/memory/search` and guest cleanup via `/memory/delete`. Verify your server’s API before pointing the app at it. Check the [Cloud SDK examples](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/quickstart.md) for context.
 
 ### What gets stored
 
@@ -79,19 +109,26 @@ curl -F 'mode=remember' -F 'audio=@turn.wav' http://127.0.0.1:8765/api/utterance
 
 ## Tests
 
-Run these commands in a clean Python 3.11 virtual environment to test without model downloads, a microphone or credentials. If you already ran the launcher, use its Python executable and skip the installation step.
+Run these commands in a clean Python 3.11 virtual environment to test without model downloads, a microphone or credentials. If you already ran the launcher, skip the installation step and use `.venv/bin/python` on macOS or Linux, or `.\.venv\Scripts\python.exe` on Windows.
 
 ```bash
 python -m pip install -r requirements-test.txt
 python -m unittest discover -s tests -v
+python tests/smoke_launcher.py
 ```
 
-The [suite](../tests/test_voiceprint.py) isolates the registry in a temporary directory. It uses generated audio, controlled embeddings and simulated EverOS responses to check routing, uncertain matches, write acknowledgements, recovery and audio handling. It does not benchmark model accuracy.
+The [suite](../tests/test_voiceprint.py) isolates the registry in a temporary directory. It uses generated audio, controlled embeddings and simulated EverOS responses to check routing, uncertain matches, write acknowledgements, recovery and audio handling. The [launcher check](../tests/smoke_launcher.py) copies the app into a temporary directory with spaces in its name, starts a local server, enrolls a synthetic WAV and checks both request previews. These checks do not benchmark model accuracy.
+
+The [Tests workflow](../.github/workflows/test.yml) runs both checks on all three systems. To repeat the full dependency check in GitHub Actions, choose **Tests → Run workflow** and enable **Install and import the full CPU stack without downloading speech models**.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
+| Windows cannot find Python | Install 64-bit Python 3.11 and its launcher. Check `py -3.11 --version` or create `.venv` with the full path to Python |
+| Linux reports missing venv or SoundFile | Install your distribution’s matching Python venv package and libsndfile, for example `python3.11-venv` and `libsndfile1` where available |
+| macOS or Linux reports permission denied | Run `bash run.sh` from the project directory |
+| Self-hosted search returns 422 | Use `EVEROS_SEARCH_METHOD=auto` or `keyword` until embedding support is configured. [Check your server](data-flow.md#read-the-response) |
 | Setup stops | Check Python architecture and pip output. Confirm access to PyPI, GitHub, ModelScope and the PyTorch CPU index where applicable. Restart after fixing connectivity |
 | Voiceprint or ASR stays unavailable | Check startup logs and `status` in `/api/state`. Try `ASR=off` to isolate speaker matching |
 | No microphone input | Open the loopback URL directly, grant OS and browser permission, and check the selected input. A WAV upload bypasses the mic |

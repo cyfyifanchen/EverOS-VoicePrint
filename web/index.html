@@ -298,7 +298,13 @@ function renderPills(){
   const add = (cls, text, tip) => { const x = el("span", "pill " + cls); x.append(el("i"), text); if (tip) x.title = tip; p.append(x); };
   if (st.voiceprint.ready) add("ok", "Voiceprint", "Voiceprint model ready"); else if (st.voiceprint.error) add("bad", st.voiceprint.error); else add("wait", "Loading voiceprint");
   if (!st.asr.on) add("wait", "Transcription off", "Speaker matching only. No new memories will be saved."); else if (st.asr.ready) add("ok", "Transcription", "Transcription model ready"); else if (st.asr.error) add("bad", st.asr.error); else add("wait", "Loading transcription");
-  if (st.everos.enabled) add("ok", "EverOS", st.everos.base + " · " + st.everos.app_id); else add("wait", "EverOS offline", "Set an EverOS API key to save and search memories.");
+  const memory = st.everos;
+  if (memory.enabled) {
+    const target = memory.backend === "self-hosted" ? "Self-hosted" : "EverOS Cloud";
+    add("ok", target, [memory.base, memory.app_id, memory.project_id, memory.search_method].filter(Boolean).join(" · "));
+  } else {
+    add("wait", "EverOS offline", "Configure EverOS Cloud or a self-hosted server to save and search memories.");
+  }
 }
 let labelNodes = [];
 function renderLabels(){
@@ -330,7 +336,9 @@ async function claimSpeaker(sp, draft){
     if (result.complete === false) {
       setState(result.state);
       showCode(result.everos);
-      say("Copied " + result.moved + " / " + result.total + " turns. The guest profile is intact. Resume the claim to finish.");
+      say(result.everos?.queued
+        ? "A turn was queued. Check the EverOS request before resuming the claim."
+        : "Copied " + result.moved + " / " + result.total + " turns. The guest profile is intact. Resume the claim to finish.");
       return;
     }
     delete drafts[sp.id];
@@ -497,6 +505,7 @@ function showUtterance(r){
   const asking = r.mode === "ask";
   if (asking) showAnswer(r, colorVar(sp));
   if (!r.everos?.sent) say(asking ? "Connect to EverOS to search memories." : "Speaker identified. Saved locally.");
+  else if (r.everos.queued) say("Queued by EverOS. Check the request before retrying.");
   else if (!r.everos.ok) say(asking ? "Search failed. Check the EverOS request below." : "Save failed. Check the EverOS request below.");
   else say((asking ? "Searched · " : "Saved · ") + id);
 }
@@ -508,7 +517,12 @@ function showAnswer(r, c){
   const eps = (r.hits && r.hits.episodes) || [];
   if (!r.everos.sent) box.append(el("div", "by", "EverOS offline"));
   else if (!r.everos.ok) box.append(el("div", "by", "Search failed. Check the EverOS request below."));
-  else if (!eps.length) box.append(el("div", "by", "No matching memories. Select Extract memories, then ask again."));
+  else if (!eps.length) {
+    const hint = r.everos.request?.method === "keyword"
+      ? "Try a word from the original statement after extracting memories."
+      : "Select Extract memories, then ask again.";
+    box.append(el("div", "by", "No matching episodes. " + hint));
+  }
   else {
     const ul = el("ul");
     eps.forEach(e => ul.append(el("li", "", e.summary)));
@@ -852,14 +866,15 @@ $("#btnFlush").onclick = async () => {
     const {results} = await api("/api/flush", {method: "POST"});
     if (request !== flushId) return;
     if (!results.length) { say("No turns to extract yet."); return; }
-    const failures = results.filter(r => !r.sent || !r.ok);
-    showCode(failures[0] || results[results.length - 1]);
+    const failures = results.filter(r => !r.sent || (!r.ok && !r.queued));
+    const queued = results.find(r => r.queued);
+    showCode(failures[0] || queued || results[results.length - 1]);
     if (results.every(r => !r.sent)) { say("EverOS offline"); return; }
     if (failures.length) {
       say("Extraction failed for " + failures.length + " of " + results.length + (results.length === 1 ? " session." : " sessions.") + " Check the EverOS request below.");
       return;
     }
-    say("Extraction requested. Refreshing in 5 seconds.");
+    say(queued ? "Extraction queued. Check the EverOS request for its ID." : "Extraction requested. Refreshing in 5 seconds.");
     flushTimer = setTimeout(refreshMems, 5000);
   } catch (e) {
     if (request === flushId) { fail(e); say("Extraction failed."); }

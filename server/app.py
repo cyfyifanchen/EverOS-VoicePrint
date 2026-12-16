@@ -57,7 +57,7 @@ CFG = {
 }
 everos = EverOS(env("EVEROS_BASE_URL", "https://api.evermind.ai"), env("EVEROS_API_KEY"),
                 env("EVEROS_API_PREFIX", "/api/v2"), env("EVEROS_APP_ID", "voiceprint_poc"),
-                env("EVEROS_PROJECT_ID", "default"))
+                env("EVEROS_PROJECT_ID", "default"), env("EVEROS_SEARCH_METHOD", "auto"))
 
 MODELS = {"vp": None, "asr": None, "vp_error": None, "asr_error": None, "loading": True}
 VP_LOCK = threading.Lock()
@@ -132,7 +132,8 @@ def public_state():
             "voiceprint": {"ready": MODELS["vp"] is not None, "model": CFG["sv_model"], "error": MODELS["vp_error"]},
             "asr": {"on": CFG["asr_on"], "ready": MODELS["asr"] is not None, "model": CFG["asr_model"],
                     "error": MODELS["asr_error"]},
-            "everos": {"enabled": everos.enabled, "base": everos.base, "app_id": everos.scope["app_id"]},
+            "everos": {"enabled": everos.enabled, "base": everos.base, **everos.scope,
+                       "backend": everos.backend, "search_method": everos.search_method},
         },
     }
 
@@ -296,14 +297,20 @@ def user_result(res, user_id):
     def belongs_to_user(item):
         if not isinstance(item, dict):
             return False
-        if item.get("user_id"):
+        if item.get("user_id") is not None:
             return item["user_id"] == user_id
-        return not item.get("sender_ids") or user_id in item["sender_ids"]
+        senders = item.get("sender_ids")
+        return isinstance(senders, list) and user_id in senders
 
     filtered = dict(data)
     for key in ("episodes", "profiles"):
         if key in data:
             filtered[key] = [item for item in data[key] or [] if belongs_to_user(item)]
+    if "unprocessed_messages" in data:
+        filtered["unprocessed_messages"] = [
+            item for item in data["unprocessed_messages"] or []
+            if isinstance(item, dict) and item.get("sender_id") == user_id
+        ]
     return {**res, "response": {**response, "data": filtered}}
 
 
