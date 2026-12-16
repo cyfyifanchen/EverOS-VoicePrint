@@ -7,7 +7,7 @@ function deviceArt(canvas, choose) {
   const tau = Math.PI * 2, {sin, cos, hypot} = Math;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const silver = "#e2e5e6", gold = "#ffcf8d";
-  let points, seed, target, yaw, pitch, center, width;
+  let points, seed, target, yaw, pitch, center, width, screenStart;
   let name, value, label, drag, turn = 0, tilt = 0, frame, start, last;
   let anchors = [], projected = [];
   const random = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
@@ -36,68 +36,118 @@ function deviceArt(canvas, choose) {
       z + (upright ? 0 : r * sin(t * tau))], Math.ceil(430 * r), light, warm);
   }
 
-  function car() {
-    yaw = .68; pitch = .32; center = .74; width = 5.9;
-    target = [-.53, 1.02, .65];
-    // Longitudinal sections of the body. The glass tapers in above the beltline.
-    const profile = [
-      [-2.4,.74,.72,.62], [-2.22,.89,.91,.74], [-1.65,.98,1,.87],
-      [-1.16,1.02,.99,.9], [-.43,1.55,.97,.77], [.02,1.63,.97,.75],
-      [.68,1.59,.98,.76], [1.54,1.1,1,.87], [2.17,1,.96,.83], [2.35,.84,.84,.74]
-    ];
-    const arch = x => .41 + Math.sqrt(Math.max(0, .456 ** 2 - (Math.abs(x) - 1.5) ** 2));
-    for (const s of [-1, 1]) {
-      const near = s > 0 ? 1 : .23;
-      for (let j = 1; j < profile.length; ++j) {
-        const a = profile[j - 1], b = profile[j];
-        const section = u => a.map((n,i) => n + u * (b[i] - n));
-        const glass = j === 4 || j === 7;
-        const roof = (u,v) => {
-          const [x,y,,w] = section(u);
-          return [x,y - .09 * v * v, s * w * v];
-        };
-        const side = (u,v) => {
-          const [x,y,w] = section(u);
-          const low = Math.max(.24, arch(x) > .41 ? arch(x) : .24);
-          return [x,low + (Math.min(.86 + .036 * (x + 1),y - .1) - low) * v,
-            s * (w - .04 * cos(tau * v))];
-        };
-        const count = Math.ceil(31 * (b[0] - a[0]));
-        field(roof, count, 30, glass ? .26 : .58, glass && j === 4);
-        field(side, count, 23, .48 * near);
-        curve(t => roof(t,1), count * 3, 1.45 * near);
-        curve(t => side(t,1), count * 3, 1.22 * near);
-        if (j === 4 || j === 7 || j === 1 || j === 9) {
-          for (const end of [0,1]) curve(t => roof(end,t),64,.94);
-        }
-        if (j >= 4 && j <= 7) {
-          const pane = (u,v) => roof(u,1).map((n,i) => n * v + side(u,1)[i] * (1 - v));
-          field(pane, count, 17, .25 * near, true);
-          if (j === 5 || j === 7) curve(t => pane(1,t), 46, 1.3 * near);
-        }
+  // The display, its temperature readout and the touch targets share a plane.
+  const display = (x,y) => [.24+x,1.46+y,-.36-.28*y];
+
+  function cockpit() {
+    yaw = -.33; pitch = .31; center = 1.45; width = 6.04;
+    target = display(0,0);
+    anchors = [-.64,.64].map(x => display(x,0));
+    const closed = (corners,light,warm) => path([...corners,corners[0]],light,warm);
+    const round = n => n*(1.5-.5*n*n);
+    const bezel = (plane,w,h,light,warm=false) =>
+      curve(t => plane(w*round(cos(t*tau)),h*round(sin(t*tau))),280,light,warm);
+
+    // Windshield pillars, roof rail, rear-view mirror and door trim.
+    for (const side of [-1,1]) {
+      const pillar = (u,v) => [side*(2.49-.42*u-.11*v),1.41+1.36*u-.10*v,-1.32+1.05*u];
+      const roof = (u,v) => [side*u*(2.07-.11*v),2.92-.15*u*u-.10*v,-.19-.08*u];
+      const door = (u,v) => [side*(2.49+.095*sin(Math.PI*u)-.11*v),
+        1.41-.22*u-v*(.91+.11*u),-1.32+2.68*u-.15*v];
+      for (const surface of [pillar,roof,door]) {
+        for (const v of [0,1]) curve(t=>surface(t,v),142,v ? .74 : 1.16);
+        field(surface,75,surface===door ? 28 : 6,surface===door ? .3 : .66);
       }
-      for (const x of [-1.5, 1.5]) {
-        const hub = [x,.41,s * 1.012];
-        for (const r of [.41,.388,.312,.28,.08]) circle(hub,r,near * 1.28,false,true);
-        curve(t => [x + .456 * cos(t * Math.PI),.41 + .456 * sin(t * Math.PI),s],110,1.4 * near);
-        field((u,v) => [x + .4 * cos(tau*u),.41 + .4 * sin(tau*u),s * (.8 + .2*v)],92,9,.47 * near);
-        for (let i = 0; i < 10; ++i) {
-          const a = tau * i / 10;
-          line(hub,[x + .28 * cos(a),.41 + .28 * sin(a),hub[2]],.84 * near);
-        }
+      line(door(1,0),door(1,1),.86);
+      for (const v of [.22,.27,.52]) curve(t=>door(t,v),128,.8,v===.27);
+      line(door(.52,.36),door(.8,.36),1.15);
+    }
+    line([0,2.88,-.22],[0,2.69,-.24],1.25);
+    bezel((x,y)=>[x,y+2.59,-.24],.38,.105,1.24);
+    field((u,v)=>[(u-.5)*.72,2.5+.18*v,-.24],30,8,.35);
+
+    // The dash sweeps back from both doors towards the windscreen.
+    const dash = (u,v) => {
+      const x=5*u-2.5;
+      return [x,1.41+.12*sin(Math.PI*v)-.011*x*x,-1.34+v*(.73+.051*x*x)];
+    };
+    field(dash,166,33,.42);
+    for (const v of [0,1]) curve(t=>dash(t,v),300,.98);
+    for (const side of [-1,1]) {
+      const trim = (t,h) => {
+        const x = .24+side*(.77+(1.71-.24*side)*t);
+        return [x,1.08+h+.14*t*t,-.35+.06*x*x];
+      };
+      field((u,v)=>trim(u,-.5+.65*v),67,21,.41);
+      for (const h of [-.31,0,.063,.204]) curve(t=>trim(t,h),118,h===0?1.25:.81);
+      for (let j=0;j<4;j++) curve(t=>trim(.72+.27*t,.085+.029*j),28,.78);
+      curve(t=>trim(t,.022),104,.79,true);
+      path([trim(1,.204),trim(1,-.31),trim(1,-.5),trim(0,-.5)],.82);
+    }
+    // Instrument cluster recessed behind the steering wheel.
+    bezel((x,y)=>[x-1.23,1.54+y,-.545],.69,.329,1.1);
+    for (const x of [-1.55,-.91]) {
+      const dial = (t,r) => [x+r*cos(t),1.54+r*sin(t),-.52];
+      curve(t=>dial((.9-1.8*t)*Math.PI+.5*Math.PI,.267),115,.97);
+      for (let j=0;j<21;j++) {
+        const a = (1.34-1.68*j/20)*Math.PI;
+        line(dial(a,j%5 ? .217 : .179),dial(a,.24),1.08);
       }
-      line([-.99,.24,s],[.99,.24,s],near);
-      line([-.01,.26,s],[.03,1.51,.76*s],near);
-      for (const x of [-.3,.75]) line([x,.76,1.02*s],[x+.19,.76,1.02*s],near);
-      path([[-2.38,.59,.17*s],[-2.41,.62,.73*s],[-2.16,.7,.92*s]],2,true);
-      line([-2.37,.26,0],[-2.37,.26,.76*s],1);
-      for (let i=0; i<6; ++i) line([-2.39,.31+i*.035,0],[-2.39,.31+i*.035,.61*s],.5);
-      path([[-.9,.96,.85*s],[-.84,1.02,1.15*s],[-.7,1,1.14*s],[-.9,.96,.85*s]],1.25);
+      line(dial(0,0),dial(x < -1 ? .76*Math.PI : .3*Math.PI,.18),1.5,true);
     }
-    // Airflow above the dashboard.
-    for (let j = -3; j <= 3; ++j) {
-      curve(t => [-.92 + t, .97 + .047 * j + .145 * sin(Math.PI*t), .38 + .14*j],66,.6+.25*value,true);
+
+    // A tilted three-spoke steering wheel with a slightly flattened lower rim.
+    const wheel = (x,y,z=0) => [-1.18+x,1.17+y,.81-.31*y+z];
+    const rim = (a,b) => {
+      const r=.625+.061*cos(b);
+      return wheel(r*cos(a),Math.max(-.55,.625*sin(a))+.061*cos(b)*sin(a),.058*sin(b));
+    };
+    field((u,v)=>rim(u*tau,v*tau),176,15,.79);
+    for (const b of [0,Math.PI]) curve(t=>rim(t*tau,b),275,1.16);
+    bezel((x,y)=>wheel(x,y,.035),.226,.178,1.43);
+    field((u,v)=>wheel((u-.5)*.42,(v-.5)*.28,.03),21,16,.72);
+    for (const s of [-1,1]) {
+      path([wheel(s*.19,.133),wheel(s*.575,.085),wheel(s*.55,-.075),wheel(s*.19,-.074)],1.28);
+      line(wheel(s*.115,-.162),wheel(s*.058,-.51),1.17);
+      for (let i=0;i<3;i++) line(wheel(s*(.29+i*.071),0),wheel(s*(.29+i*.071),.05),1.22);
     }
+
+    // Climate controls on the center display.
+    bezel(display,.823,.533,1.47);
+    bezel(display,.785,.492,.82);
+    screenStart = points.length;
+    for (const x of [-.64,.64]) {
+      curve(t=>display(x+.114*cos(t*tau),.114*sin(t*tau)),58,.85,true);
+      line(display(x-.064,0),display(x+.064,0),1.85,true);
+      if (x>0) line(display(x,-.064),display(x,.064),1.85,true);
+    }
+    for (let i=0;i<33;i++) {
+      const h = i%4 ? .035 : .065;
+      line(display((i-16)*.038,-.363),display((i-16)*.038,-.363+h),.82);
+    }
+    if (label) {
+      const x=(value-1)*.456;
+      line(display(x,-.385),display(x,-.262),2,true);
+      curve(t=>display(x+.043*cos(t*tau),-.287+.043*sin(t*tau)),29,1.8,true);
+    }
+    // Vents, center console, cup holders and a rotary dial.
+    for (let i=0;i<4;i++) line([-.41,.7+.038*i,-.14],[.87,.7+.038*i,-.14],.91);
+    const deck = (x,z) => [.23+x,.55-.077*z,z];
+    for (const s of [-1,1]) {
+      path([display(s*.77,-.51),deck(.53*s,.14),deck(.52*s,1.66),[.23+.5*s,.1,1.66]],.98);
+      line(deck(.46*s,.15),deck(.46*s,1.58),1.04);
+      field((u,v)=>[.23+.52*s,.13+.31*v,.14+1.52*u],46,14,.34);
+    }
+    line([-.27,.1,1.66],[.73,.1,1.66],.78);
+    field((u,v)=>[u-.27,.10+.32*v,1.66],32,11,.47);
+    field((u,v)=>[.24+(u-.5)*(1.05+.43*v),.54+.4*v,.14-.35*v],42,20,.42);
+    closed([deck(-.52,.14),deck(.52,.14),deck(.52,1.66),deck(-.52,1.66)],.86);
+    field((u,v)=>deck(u-.5,.15+1.5*v),38,55,.35);
+    for (const x of [-.2,.2]) for (const r of [.151,.182]) {
+      curve(t=>deck(x+r*cos(t*tau),1.18+r*sin(t*tau)),82,.91);
+    }
+    for (const h of [0,.13]) circle([.22,.51+h,.5],.19,1.17);
+    field((u,v)=>[.22+.19*cos(u*tau),.51+.13*v,.5+.19*sin(u*tau)],54,8,.74);
   }
 
   function glasses() {
@@ -195,7 +245,8 @@ function deviceArt(canvas, choose) {
     curve(t=>[x+.185+.16*sin(t*Math.PI),.3+.137*cos(t*Math.PI),.84],55,1.5,true);
     target = [x,.514,.84];
   }
-function draw(t) {
+
+  function draw(t) {
     const w = canvas.width, h = canvas.height;
     if (!w || !h) return;
     const tall = name === "pc" || name === "robot";
@@ -209,7 +260,8 @@ function draw(t) {
       return [w/2+(x*ca+z*sa)*scale, mid-((y-center)*cb-depth*sb)*scale];
     };
     const [tx,ty] = projection(...target);
-    projected = anchors.map(p => projection(...p));
+    const screenVisible = name === "cockpit" && ca > .18;
+    projected = name === "cockpit" && !screenVisible ? [] : anchors.map(p => projection(...p));
     const glow = ctx.createRadialGradient(tx,ty,0,tx,ty,scale*1.1);
     glow.addColorStop(0,"#f6bd6c1f");
     glow.addColorStop(1,"#f6bd6c00");
@@ -227,7 +279,19 @@ function draw(t) {
         ctx.fillRect(w/2+r*cos(theta),y,px,px);
       }
     }
-    for (const p of points) {
+    for (let i=0; i<points.length; i++) {
+      if (i === screenStart && screenVisible) {
+        // Hide the dashboard behind the screen, leaving its outer rim visible.
+        ctx.save();
+        ctx.transform(ca,-sa*sb,.28*sa,cb+.28*ca*sb,tx,ty);
+        ctx.globalAlpha = .98*(1-t);
+        ctx.fillStyle = "#171613";
+        ctx.beginPath();
+        ctx.roundRect(-.778*scale,-.485*scale,1.556*scale,.97*scale,.16*scale);
+        ctx.fill();
+        ctx.restore();
+      }
+      const p = points[i];
       const depth = p.z*ca-p.x*sa;
       const size = p.size * px;
       const scatter = scale * t * t * .65;
@@ -237,6 +301,20 @@ function draw(t) {
         mid-((p.y-center)*cb-depth*sb)*scale + scatter*(p.light-.52),size,size);
     }
     ctx.globalAlpha = 1;
+    if (name === "cockpit") {
+      // Project the temperature with the screen, including its backward tilt.
+      if (screenVisible) {
+        ctx.save();
+        ctx.transform(ca,-sa*sb,.28*sa,cb+.28*ca*sb,tx,ty);
+        ctx.fillStyle = label ? gold : silver;
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        ctx.font = "550 " + scale*.348 + "px system-ui, sans-serif";
+        ctx.fillText(label.replace(" ","") || "– –",0,0,scale*.89);
+        ctx.restore();
+      }
+      return;
+    }
     ctx.strokeStyle = gold;
     ctx.lineWidth = px;
     ctx.beginPath();
@@ -297,7 +375,10 @@ function draw(t) {
     const distances = projected.map(([x,y]) =>
       hypot(x*r.width/canvas.width+r.x-e.clientX,y*r.height/canvas.height+r.y-e.clientY));
     const best = Math.min(...distances);
-    if (best < Math.max(18,r.width*.088)) choose(distances.indexOf(best));
+    if (name === "cockpit") {
+      const button = distances.indexOf(best);
+      if (best < Math.max(17,r.width*.055)) choose(Math.min(2,Math.max(0,value+(button ? 1 : -1))));
+    } else if (best < Math.max(18,r.width*.088)) choose(distances.indexOf(best));
   };
   canvas.onlostpointercapture = () => { drag = null; };
   canvas.onkeydown = e => {
@@ -318,9 +399,10 @@ function draw(t) {
     value = choice;
     label = readout;
     anchors = [];
+    screenStart = null;
     seed = 76;
     points = [];
-    ({car, glasses, pc, robot})[name]();
+    ({cockpit, glasses, pc, robot})[name]();
     if (changed && !reduced.matches) {
       start = last = null;
       cancelAnimationFrame(frame);

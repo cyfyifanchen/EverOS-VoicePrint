@@ -3,7 +3,10 @@
 # The listening room
 
 <p align="center">
-  <img src="media/desktop.png" width="896" alt="Desktop view of EverOS Voiceprint with a highlighted speaker and transcript">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/voiceprint.png">
+    <img src="media/voiceprint.gif" width="896" alt="Maya, Jules and Priya take turns speaking in the particle room. Each transcript appears with the speaker’s ID.">
+  </picture>
 </p>
 
 When a voice matches, one figure lights up, the subtitle names the speaker and the transcript appears on their card. These screenshots show the [desktop](media/desktop.png) and [mobile](media/mobile.png) layouts with sample data.
@@ -16,12 +19,12 @@ When a voice matches, one figure lights up, the subtitle names the speaker and t
 
 | Device | What the voice refers to | Watch | Still |
 | --- | --- | --- | --- |
-| Car | Each driver’s preferred cabin temperature | [Two drivers](media/device-car.gif) | [Cabin](media/device-car.png) |
+| Smart cockpit | Each driver’s preferred cabin temperature | [Two drivers](media/device-cockpit.gif) | [Climate controls](media/device-cockpit.png) |
 | Smart glasses | A level and space on a parking sign | [Find the car](media/device-glasses.gif) | [Viewfinder](media/device-glasses.png) |
 | PC | The current slide in a presentation | [Resume a review](media/device-pc.gif) | [Slide](media/device-pc.png) |
 | Robotic arm | A spot on the desk for a mug | [Preview placement](media/device-robot.gif) | [Desk](media/device-robot.png) |
 
-These recordings use sample voices and simulated inputs. Open [web/devices.html](../web/devices.html) from a local copy to try them offline. Drag a model to rotate it, or use the left and right arrow keys. On the PC and desk, you can select a slide or a spot directly on the model.
+These recordings use sample voices and simulated inputs. Open [web/devices.html](../web/devices.html) from a local copy to try them offline. Drag a model to rotate it, or use the left and right arrow keys. Tap **−** or **+** on the cockpit display to change the temperature. On the PC and desk, you can select a slide or a spot directly on the model.
 
 ## Project handoff
 

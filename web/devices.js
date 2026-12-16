@@ -5,8 +5,9 @@ const showModel = deviceArt($("#model"), index => {
   if (step === "capture") $("#choices").children[index].click();
 });
 const scenes = {
-  car: {
-    name: "Car", model: "Cabin airflow in a car", signal: "Cabin temperature", type: "Climate",
+  cockpit: {
+    name: "Smart Cockpit", model: "Smart cockpit with a steering wheel, instrument cluster and climate display",
+    signal: "Cabin temperature", type: "Cabin temperature",
     now: "On the drive home", later: "Next drive", say: "I like it like this.",
     ask: "What temperature did I like?", choices: ["19 °C","21 °C","23 °C"],
     answer: v => "You liked it at " + v + "."
@@ -35,7 +36,7 @@ const samples = [{name:"Maya", id:"001"}, {name:"Jules", id:"002"}];
 const devices = Object.keys(scenes);
 // Namespace room IDs separately, even if a real speaker is also called Maya (001).
 const memories = new Map();
-let device = devices.includes(location.hash.slice(1)) ? location.hash.slice(1) : "car";
+let device = devices.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cockpit";
 let person = samples[0], roomTurn = null, step, choice, photo;
 const key = () => JSON.stringify([person.room ?? null,person.id]);
 const records = () => memories.get(key());
@@ -100,10 +101,11 @@ function renderPeople() {
 function preview() {
   const scene = scenes[device];
   $("#model").setAttribute("aria-label",scene.model + ". Use the arrow keys to rotate and Home to reset.");
-  const hint = step === "capture" && {pc:"Select a slide",robot:"Choose a spot"}[device];
+  const hint = step === "capture" && {cockpit:"Tap − or + on the display",pc:"Select a slide",robot:"Choose a spot"}[device];
   $("#controls").textContent = hint ? hint + " · Drag to rotate" : "Drag to rotate · Double-click to reset";
   const exampleSign = device === "glasses" && !(step === "capture" ? photo : saved()?.photo);
-  showModel(device,choice,exampleSign ? scene.choices[choice] : "");
+  const temperature = device === "cockpit" && step !== "ask";
+  showModel(device,choice,exampleSign || temperature ? scene.choices[choice] : "");
   for (const [i,button] of [...$("#choices").children].entries()) {
     button.setAttribute("aria-pressed",i === choice && !photo);
   }

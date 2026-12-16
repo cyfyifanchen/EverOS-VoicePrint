@@ -19,7 +19,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/voiceprint.png" width="960" alt="在本地浏览器中运行的 EverOS Voiceprint。Maya 提议将 Android 灰度比例维持在 10%，她对应的粒子人像随之亮起。">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/voiceprint.png">
+    <img src="docs/media/voiceprint.gif" width="960" alt="Maya、Jules 和 Priya 轮流发言。说话人的粒子人像亮起，姓名、用户 ID 和字幕同步切换。">
+  </picture>
 </p>
 
 ## 同一个人，四种设备
@@ -34,15 +37,15 @@
 <tr>
 <td width="50%" valign="middle">
 
-### 车机
+### 智能座舱
 
 *“这样就挺舒服。”*
 
-Maya 没说几度。把这句话和当时的空调设定温度一起记下，下次上车就能查到她喜欢的温度。
+Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话和当时的温度一起记下。换 Jules 开车，同一块屏幕就能调出他自己的偏好。
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-car.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-car.png"><img src="docs/media/device-car.gif" width="100%" alt="记下车内空调的设定温度，下次上车时按说话人的 ID 找回。"></picture></a>
+  <a href="docs/media/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-cockpit.png"><img src="docs/media/device-cockpit.gif" width="100%" alt="智能座舱在同一块中控屏上为 Maya 找回 19 °C，为 Jules 找回 23 °C。"></picture></a>
 </td>
 </tr>
 <tr>

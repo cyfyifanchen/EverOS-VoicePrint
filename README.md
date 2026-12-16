@@ -19,7 +19,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/voiceprint.png" width="960" alt="EverOS Voiceprint running in a local browser window. Maya lights up as she asks to keep the Android rollout at 10%.">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/voiceprint.png">
+    <img src="docs/media/voiceprint.gif" width="960" alt="Maya, Jules and Priya take turns in EverOS Voiceprint. Each speaker lights up in gold as their name, ID and transcript appear.">
+  </picture>
 </p>
 
 ## Four devices, one voice
@@ -34,15 +37,15 @@ After cloning, open [web/devices.html](web/devices.html) offline or choose [Devi
 <tr>
 <td width="50%" valign="middle">
 
-### In the car
+### Smart cockpit
 
 *“I like it like this.”*
 
-Maya never says a number. Save the car’s temperature setting with her words. On her next drive, she can ask what temperature she liked.
+Maya taps the climate controls until the cabin feels right. The cockpit pairs her words with the temperature on the display. When Jules takes the wheel, he can recall his own setting.
 
 </td>
 <td width="50%" valign="middle">
-  <a href="docs/media/device-car.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-car.png"><img src="docs/media/device-car.gif" width="100%" alt="A speaker saves the cabin temperature and recalls it on the next drive."></picture></a>
+  <a href="docs/media/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/device-cockpit.png"><img src="docs/media/device-cockpit.gif" width="100%" alt="The smart cockpit recalls 19 °C for Maya and 23 °C for Jules on the same center display."></picture></a>
 </td>
 </tr>
 <tr>

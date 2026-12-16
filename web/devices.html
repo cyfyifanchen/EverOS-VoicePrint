@@ -36,6 +36,7 @@ nav button[aria-pressed=true]{color:var(--ink);border-color:var(--gold)}
 .visual{position:relative;margin:0 5% 0 -3%;min-width:0}
 canvas{width:100%;aspect-ratio:1.43;display:block;touch-action:pan-y;cursor:grab}
 canvas:active{cursor:grabbing}
+canvas:focus-visible{outline-offset:-2px;border-radius:6px}
 figcaption{text-align:center;font:11px/1.55 var(--mono);color:#969592}
 #detail{padding:10px 5% 10px 4%;min-width:0}
 #people{display:flex;gap:8px;flex-wrap:wrap}
@@ -105,7 +106,7 @@ dialog p{margin:14px 0}
   header{padding:14px 0;font-size:12px}
   h1{font-size:15px}
   h1 span,.num{display:none}
-  nav{margin-top:0;grid-template-columns:1.21fr 1.1fr .51fr 1.46fr}
+  nav{margin-top:0;grid-template-columns:1.55fr 1.09fr .52fr 1.45fr}
   nav button{font-size:clamp(12px,3.3vw,15px);padding:14px 0;letter-spacing:-.025em}
   #demo{display:block;padding:8px 0 22px}
   .visual{margin:auto;width:min(100%,410px)}
@@ -133,7 +134,7 @@ dialog p{margin:14px 0}
 </header>
 <main>
   <nav aria-label="Choose a device">
-    <button data-scene="car"><span class="num">01</span>In-vehicle</button>
+    <button data-scene="cockpit"><span class="num">01</span>Smart Cockpit</button>
     <button data-scene="glasses"><span class="num">02</span>Wearable</button>
     <button data-scene="pc"><span class="num">03</span>PC</button>
     <button data-scene="robot"><span class="num">04</span>Embodied AI</button>
