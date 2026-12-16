@@ -1,8 +1,37 @@
 """EverOS v2 memory requests for Cloud and self-hosted servers."""
+import re
 import threading
 from urllib.parse import urlsplit
 
 import requests
+
+
+def _text(value):
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _source_result(items=None, error=None):
+    return {"ok": error is None, "error": error, "items": items or []}
+
+
+def _source_error(result, knowledge=False):
+    """Use local messages only. An upstream failure can echo credentials or query text."""
+    if not result.get("sent"):
+        return "EverOS is not configured."
+    response = result.get("response")
+    error = response.get("error") if isinstance(response, dict) else None
+    if isinstance(error, dict) and error.get("code") == "PROVIDER_NOT_CONFIGURED":
+        if knowledge:
+            return "Knowledge search requires embedding and reranking providers on the EverOS server."
+        return "Configure the search provider on the EverOS server or use keyword search."
+    return {
+        401: "Check the EverOS API key.",
+        403: "Check access to this source and the EverOS v2 API.",
+        404: "This EverOS source could not be found.",
+        422: "EverOS rejected the search parameters.",
+        429: "EverOS reached its rate limit or quota.",
+        503: "EverOS search is temporarily unavailable.",
+    }.get(result.get("status_code"), "Could not retrieve results from EverOS.")
 
 
 class EverOS:
@@ -31,8 +60,9 @@ class EverOS:
             self._local.session = session
         return self._local.session
 
-    def _post(self, path: str, body: dict) -> dict:
-        body = {**self.scope, **body}
+    def _post(self, path: str, body: dict, *, scoped=True) -> dict:
+        if scoped:
+            body = {**self.scope, **body}
         out = {"endpoint": f"POST {self.prefix}{path}", "request": body, "sent": False}
         if not self.enabled:
             out["note"] = "EverOS is not configured. This request stayed on your device."
@@ -78,6 +108,81 @@ class EverOS:
     def search(self, user_id, query, top_k=5):
         return self._post("/memory/search", {"user_id": user_id, "query": query, "method": self.search_method,
                                              "top_k": top_k, "include_profile": True})
+
+    def working(self, user_id, session_id, query):
+        # The buffer is session-wide. Callers must still filter each message by sender.
+        return self._post("/memory/search", {
+            "user_id": user_id, "query": query, "method": self.search_method,
+            "top_k": 5, "filters": {"session_id": session_id},
+        })
+
+    def knowledge(self, kb_id, query):
+        """Search one Cloud library or the self-hosted project's knowledge index."""
+        cloud = self.backend == "cloud"
+        method = "hybrid" if self.search_method == "agentic" else self.search_method
+        body = {"query": query, "method": method, "top_k": 5}
+        if cloud:
+            if not isinstance(kb_id, str) or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", kb_id):
+                return _source_result(error="Set a valid EverOS Cloud knowledge base ID.")
+            # Cloud uses the library ID alone, without memory app/project fields.
+            result = self._post(f"/knowledge_bases/{kb_id}/search", {**body, "include": ["content"]},
+                                scoped=False)
+        else:
+            result = self._post("/knowledge/search", {**body, "include_content": True})
+        if not result.get("ok"):
+            return _source_result(error=_source_error(result, knowledge=True))
+        hits = result["response"]["data"].get("hits")
+        if not isinstance(hits, list):
+            return _source_result(error="EverOS returned an invalid knowledge search result.")
+        items = []
+        for hit in hits[:5]:
+            if not isinstance(hit, dict):
+                continue
+            if cloud and hit.get("kb_id") != kb_id:
+                continue
+            if not cloud and any(hit.get(k, v) != v for k, v in self.scope.items()):
+                continue
+            topic_id = _text(hit.get("id" if cloud else "topic_id"))
+            title = _text(hit.get("name" if cloud else "topic_name"))
+            if not topic_id or not title:
+                continue
+            doc = hit["document"] if isinstance(hit.get("document"), dict) else {}
+            item = {"kind": "topic", "id": topic_id, "title": title,
+                    "text": _text(hit.get("content")) or _text(hit.get("summary")),
+                    "source": _text(doc.get("title")) or _text(hit.get("source"))}
+            doc_id = _text(hit.get("doc_id")) if cloud else _text(doc.get("doc_id"))
+            if doc_id:
+                item["doc_id"] = doc_id
+            items.append(item)
+        return _source_result(items)
+
+    def agent(self, agent_id, query):
+        """Retrieve only cases and skills attributed to this agent in this project."""
+        if not _text(agent_id):
+            return _source_result(error="Set an EverOS agent ID.")
+        result = self._post("/memory/search", {
+            "agent_id": agent_id, "query": query, "method": self.search_method, "top_k": 5,
+        })
+        if not result.get("ok"):
+            return _source_result(error=_source_error(result))
+        data = result["response"]["data"]
+        owner = {**self.scope, "agent_id": agent_id}
+        items = []
+        for kind, title_key, body_key, fallback in (
+            ("case", "task_intent", "key_insight", "approach"),
+            ("skill", "name", "description", "content"),
+        ):
+            hits = data.get(f"agent_{kind}s")
+            if not isinstance(hits, list):
+                return _source_result(error="EverOS returned an invalid agent search result.")
+            for hit in hits[:5]:
+                if not isinstance(hit, dict) or any(hit.get(k) != v for k, v in owner.items()):
+                    continue
+                item_id, title = _text(hit.get("id")), _text(hit.get(title_key))
+                if item_id and title:
+                    items.append({"kind": kind, "id": item_id, "title": title, "source": agent_id,
+                                  "text": _text(hit.get(body_key)) or _text(hit.get(fallback))})
+        return _source_result(items)
 
     def get(self, user_id, memory_type="episode"):
         return self._post("/memory/get", {"user_id": user_id, "memory_type": memory_type, "page_size": 20})

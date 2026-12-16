@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def copy_app(app):
-    for file in ("bootstrap.py", "requirements.txt", ".env.example", "run.sh", "run.bat", "web/index.html"):
+    for file in ("bootstrap.py", "requirements.txt", ".env.example", "run.sh", "run.bat",
+                 "web/index.html", "web/handoff.html", "web/handoff.js", "web/room.js"):
         (app / file).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / file, app / file)
     (app / "server").mkdir()
@@ -69,6 +70,9 @@ def check_server(proc, base):
         assert status["voiceprint"]["ready"] and status["asr"]["ready"], status
         assert not status["everos"]["enabled"] and not state["speakers"]
         assert "EverOS Voiceprint" in http.get(base, timeout=5).text
+        assert "Project handoff" in http.get(base + "/handoff", timeout=5).text
+        assert "function initGL" in http.get(base + "/room.js", timeout=5).text
+        http.get(base + "/handoff.js", timeout=5).raise_for_status()
 
         audio = io.BytesIO()
         sf.write(audio, 0.25 * np.sin(2 * np.pi * 440 * np.arange(64000) / 16000), 16000, format="WAV")
@@ -83,6 +87,11 @@ def check_server(proc, base):
             body = result["everos"]["request"]
             user_id = body["messages"][0]["sender_id"] if mode == "remember" else body["user_id"]
             assert user_id == "001"
+        snapshot = http.get(base + "/api/handoff", timeout=5).json()
+        assert [t["id"] for t in snapshot["turns"]] == ["001"]
+        assert snapshot["backend"] == "offline"
+        lookup = http.post(base + "/api/handoff/context", json={"user_id": "001", "query": "test"}, timeout=5)
+        assert lookup.status_code == 409
 
 
 def main():

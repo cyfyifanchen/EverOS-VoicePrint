@@ -10,6 +10,16 @@ When a voice matches, one figure lights up, the subtitle names the speaker and t
 
 <br>
 
+## Project handoff
+
+[Watch a release review](media/handoff.gif) · [Play the video](media/handoff.mp4) · [Try the example](handoff.md#try-the-example)
+
+| In session | After extraction | Decision |
+| --- | --- | --- |
+| [![Maya’s working memory](media/handoff.png)](media/handoff.png) | [![Priya’s episode](media/handoff-after.png)](media/handoff-after.png) | [![A reviewed handoff](media/handoff-review.png)](media/handoff-review.png) |
+
+The example uses three fictional speakers and a shared Android release policy. The [decision record](../examples/decision.md) keeps the review time and next step together.
+
 ## In the app
 
 These clips capture the actual interface with simulated microphone input and service responses. Timings are compressed. Open a still for a closer look at each control.

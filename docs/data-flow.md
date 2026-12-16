@@ -2,7 +2,9 @@
 
 # Where one sentence goes
 
-Lin Yue and Zhou Yan share a microphone. Lin says **“I like iced coffee without sugar.”** For this turn, the local model matches Lin to `001`. Later, when she asks about coffee, the app matches her voice again and looks up memories for `001`. When Zhou asks the same question, the lookup switches to `002`.
+During a [release review](handoff.md), Priya says **“I’ll own the fix and check the dashboard tomorrow at 09:00 UTC.”** A local voice match selects `003`. The app can send that statement to her EverOS session. Later, a search can retrieve her commitment, the release policy and an earlier agent case from separate sources.
+
+The short [coffee test](../README.md#the-coffee-test) below isolates the basic write and recall calls. For session buffers, episodes, facts, profiles, shared knowledge and Agent Memory, see [the source map](handoff.md#where-the-evidence-comes-from).
 
 ![The local speech pipeline sends text and IDs to one selected EverOS service.](media/memory-flow.svg)
 
@@ -69,7 +71,7 @@ Open `~/.everos/everos.toml` (`$HOME\.everos\everos.toml` in PowerShell). For th
 
 Run `everos server start` in the activated environment. In PowerShell, use `& "$HOME\.venvs\everos\Scripts\everos.exe" server start`. Keep the process running. The standalone `everos demo` command does not start the HTTP service.
 
-Open [127.0.0.1:8000/health](http://127.0.0.1:8000/health). Look for `"status": "ok"`. With the basic configuration, `capabilities.embed` and `capabilities.rerank` can both be `false`. **Keyword search still works.**
+Open [127.0.0.1:8000/health](http://127.0.0.1:8000/health). Look for `"status": "ok"`. With the basic configuration, `capabilities.embed` and `capabilities.rerank` can both be `false`. **Personal keyword search still works.** [Knowledge search](handoff.md#connect-shared-sources) requires both providers.
 
 ### Terminal 2 · Connect Voiceprint
 
@@ -91,7 +93,7 @@ The server receives text and IDs. It can send text to the provider configured fo
 
 ## Follow one turn
 
-Both backends use the [same five POST routes](../server/everos.py) under `/api/v2`. Each request includes `app_id` and `project_id`. A person keeps their user ID across sessions. In the default `per_user` mode, the session for Lin is `<room>__001`. The room defaults to the server startup date in `room_YYYYMMDD` format.
+Both backends use the [same five memory routes](../server/everos.py) under `/api/v2`. Each memory request includes `app_id` and `project_id`. The optional [knowledge search](handoff.md#connect-shared-sources) has separate routes and scopes. A person keeps their user ID across sessions. In the default `per_user` mode, the session for Lin is `<room>__001`. The room defaults to the server startup date in `room_YYYYMMDD` format.
 
 | Action | Voiceprint calls | What to check |
 | --- | --- | --- |
@@ -152,7 +154,7 @@ Open **EverOS request** right after each turn. The next turn replaces the reques
 | `200` · `no_extraction` | Nothing new was extracted from that session. | Check the earlier add response and session ID. |
 | `202` · `queued` | Work was accepted for later processing. | Check the returned request ID and task status before resubmitting. |
 | `401` or `403` | The service refused access. | Check Cloud credentials or your server’s gateway. |
-| `422` · `PROVIDER_NOT_CONFIGURED` | A required provider is unavailable. | For a search failure without embeddings, use `keyword`. For extraction, check the server’s LLM settings. |
+| `422` · `PROVIDER_NOT_CONFIGURED` | A required provider is unavailable. | For personal memory search without embeddings, use `keyword`. For extraction, check the server’s LLM settings. |
 | `200` with no episodes | Search returned no matching excerpts. | Verify the user, app and project IDs. Check extraction, wait for indexing and try a word used in the original statement. |
 
 ## Storage and deletion
@@ -163,8 +165,12 @@ Open **EverOS request** right after each turn. The next turn replaces the reques
 
 **Remove** and **Clear** only change the Voiceprint registry. Claiming a guest is a separate operation that can copy local turns to the selected backend and request cleanup of the old guest. When comparing Cloud and Open Source, use separate checkouts or clean test registries. Changing a URL does not move remote records or reset local history. A speaker ID scopes queries. Your backend must enforce authorization.
 
+**Check the original session after a guest claim.** User-scoped cleanup can leave pending messages in a session buffer, as observed on 1.8.0. The app never deletes entire sessions on claim. A shared session can contain other people’s speech. Inspect the [deletion scopes](https://github.com/EverMind-AI/EverOS/blob/v1.8.0/docs/api.md#what-each-scope-deletes) and your retention settings before using this workflow. A reviewed Markdown download is a separate local copy.
+
 ## Verification
 
 On macOS, two synthetic English voices went through the local HTTP endpoints, real CAM++ matching and FunASR transcription, then an isolated EverOS 1.8.0 server. A local stub returned scripted responses in place of a live language model. Both speakers asked **“What kind of coffee do I like?”** Keyword search returned iced coffee without sugar for `001` and hot coffee with extra milk for `002`. We also verified separate episode files, profile reads, a second flush with no new messages and deletion scoped to a single test ID.
 
-Cloud verification checked six requests against the [official OpenAPI schemas](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/openapi.json) and exercised the client with simulated responses. It did not use a live Cloud account. [Platform checks](guide.md#platforms) cover the Voiceprint application separately from the EverOS server.
+**Project handoff.** In a separate test with two synthetic voices, one speaker managed Android rollout in Canada and the other in Brazil. Voiceprint and Open Source 1.8.0 returned one pending statement per speaker before extraction, then each speaker’s episode and profile after indexing. Both found the same test checklist. The agent search was empty. A separate synthetic tool run produced an agent case that could be recalled by agent ID. The language model, embedding and reranking providers were local test doubles. One transcript changed “manage” to “managed”, and one keyword query missed an indexed episode in a separate run. Check important words against the speaker and try hybrid search when configured.
+
+**Cloud.** Nine request shapes, including buffer, agent and knowledge queries, were checked offline against the [official OpenAPI schemas](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/openapi.json). Client tests use simulated responses. No live Cloud account or hardware microphone was used for these checks. [Platform checks](guide.md#platforms) cover Voiceprint separately from the EverOS server.

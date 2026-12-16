@@ -23,6 +23,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from . import handoff
 from .asr import DEFAULT_MODEL as DEFAULT_ASR_MODEL
 from .everos import EverOS
 from .voiceprint import speech_region
@@ -42,6 +43,9 @@ def env(name, default=""):
 
 
 CFG = {
+    "knowledge": env("EVEROS_KNOWLEDGE", "off").lower() in ("on", "1", "true", "yes"),
+    "kb_id": env("EVEROS_KB_ID").strip(),
+    "agent_id": env("EVEROS_AGENT_ID").strip(),
     "threshold": float(env("MATCH_THRESHOLD", "0.45")),
     "min_seconds": float(env("MIN_SECONDS", "1.0")),
     # Create a guest only if every existing profile scores below this threshold.
@@ -221,6 +225,62 @@ def index():
     return FileResponse(ROOT / "web" / "index.html")
 
 
+@app.get("/room.js")
+def room_script():
+    return FileResponse(ROOT / "web" / "room.js", media_type="text/javascript")
+
+
+@app.get("/handoff")
+def handoff_page():
+    return FileResponse(ROOT / "web" / "handoff.html")
+
+
+@app.get("/handoff.js")
+def handoff_script():
+    return FileResponse(ROOT / "web" / "handoff.js", media_type="text/javascript")
+
+
+@app.get("/api/handoff")
+def handoff_turns():
+    """Snapshot current-room statements. Never infer the session for older registry entries."""
+    with STATE_LOCK:
+        turns = []
+        for entry in STATE["log"]:
+            uid = entry["speaker_id"]
+            if entry["mode"] != "remember" or entry.get("session_id") != session_id(uid):
+                continue
+            sp = STATE["speakers"].get(uid)
+            if sp:
+                turns.append({"id": uid, "name": sp["name"], "guest": sp["guest"],
+                              "ts": entry["ts"], "text": entry["text"], "written": entry["written"]})
+        return {"turns": turns, "room": CFG["room_id"], "backend": everos.backend,
+                "knowledge": CFG["knowledge"], "agent": CFG["agent_id"]}
+
+
+@app.post("/api/handoff/context")
+def handoff_context(body: handoff.ContextIn):
+    uid, query = body.user_id, body.query.strip()
+    if not query:
+        raise HTTPException(400, "Enter a topic to search.")
+    with STATE_LOCK:
+        sp = STATE["speakers"].get(uid)
+        if not sp or sp["guest"] or uid in BINDING:
+            raise HTTPException(409, "Enroll or claim this speaker before searching.")
+        sid = session_id(uid)
+        if not any(e["mode"] == "remember" and e["speaker_id"] == uid and e.get("session_id") == sid
+                   for e in STATE["log"]):
+            raise HTTPException(404, "No statement for this speaker in this room.")
+        if not everos.enabled:
+            raise HTTPException(409, "Connect EverOS to retrieve context.")
+        epoch = REGISTRY_EPOCH
+    result = handoff.lookup(everos, IO_POOL, CFG, uid, sid, query)
+    with STATE_LOCK:
+        check_epoch(epoch)
+        if STATE["speakers"].get(uid) is not sp or uid in BINDING:
+            raise HTTPException(409, "This profile changed. Reload the handoff.")
+    return result
+
+
 @app.get("/api/state")
 def get_state():
     with STATE_LOCK:
@@ -295,22 +355,24 @@ def user_result(res, user_id):
     if not isinstance(data, dict):
         return res
     def belongs_to_user(item):
-        if not isinstance(item, dict):
+        if not isinstance(item, dict) or item.get("stale"):
+            return False
+        if any(item.get(k, v) != v for k, v in everos.scope.items()):
+            return False
+        senders = item.get("sender_ids")
+        if senders and senders != [user_id]:
             return False
         if item.get("user_id") is not None:
             return item["user_id"] == user_id
-        senders = item.get("sender_ids")
-        return isinstance(senders, list) and user_id in senders
+        return senders == [user_id]
 
     filtered = dict(data)
     for key in ("episodes", "profiles"):
         if key in data:
             filtered[key] = [item for item in data[key] or [] if belongs_to_user(item)]
-    if "unprocessed_messages" in data:
-        filtered["unprocessed_messages"] = [
-            item for item in data["unprocessed_messages"] or []
-            if isinstance(item, dict) and item.get("sender_id") == user_id
-        ]
+    # Ask and Refresh have no session or agent scope. Use the handoff for those reads.
+    for key in ("unprocessed_messages", "agent_cases", "agent_skills"):
+        filtered.pop(key, None)
     return {**res, "response": {**response, "data": filtered}}
 
 
@@ -421,6 +483,7 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember")):
         entry = {"ts": int(time.time() * 1000), "speaker_id": uid, "text": text,
                  "mode": mode, "written": False}
         sid = session_for(uid) if mode == "remember" else None
+        entry["session_id"] = sid
         STATE["log"].append(entry)
         save_registry()
         IN_FLIGHT[uid] += 1
@@ -477,6 +540,15 @@ def reserve_binding(guest_id, new_id):
             BINDING.difference_update((guest_id, new_id))
 
 
+def claimed_session(entry, guest_id, new_id):
+    """Preserve each tagged turn's original meeting when moving a guest's history."""
+    sid = entry.get("session_id")
+    if not sid:
+        return session_id(new_id)
+    suffix = "__" + guest_id
+    return sid.removesuffix(suffix) + "__" + new_id if sid.endswith(suffix) else sid
+
+
 def merge_speakers(guest_id, new_id, name):
     guest = STATE["speakers"].pop(guest_id)
     guest.pop("pending_id", None)
@@ -493,6 +565,8 @@ def merge_speakers(guest_id, new_id, name):
             entry["speaker_id"] = new_id
             if entry["mode"] == "remember":
                 entry["written"] = everos.enabled
+                if entry.get("session_id"):
+                    entry["session_id"] = claimed_session(entry, guest_id, new_id)
     if CFG["session_mode"] != "shared":
         STATE["sessions"] = [sid for sid in STATE["sessions"] if not sid.endswith("__" + guest_id)]
     save_registry()
@@ -525,13 +599,15 @@ def bind(body: BindIn):
         result = None
         if everos.enabled:
             for entry in pending[copied:]:
-                result = everos.add(session_id(new_id), new_id, name, entry["text"], entry["ts"])
+                sid = claimed_session(entry, guest_id, new_id)
+                result = everos.add(sid, new_id, name, entry["text"], entry["ts"])
                 with STATE_LOCK:
                     if not result.get("ok"):
                         return {"complete": False, "moved": copied, "total": len(pending),
                                 "everos": result, "cleanup": None, "state": public_state()}
                     copied += 1
-                    session_for(new_id)
+                    if sid not in STATE["sessions"]:
+                        STATE["sessions"].append(sid)
                     STATE["speakers"][guest_id].update(pending_id=new_id, copied=copied)
                     save_registry()
 

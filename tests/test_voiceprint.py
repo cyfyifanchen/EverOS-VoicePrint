@@ -99,6 +99,91 @@ class VoiceprintTests(unittest.TestCase):
     def bind(self, uid="owner"):
         return self.app.bind(self.app.BindIn(guest_id="guest", user_id=uid, name="Owner"))
 
+    def seed_handoff(self):
+        app = self.app
+        app.enroll(wav(), "001", "Lee")
+        self.asr.transcribe.return_value = "Send the signed build on Friday."
+        self.http.side_effect = [ack()]
+        app.utterance(wav(), "remember")
+        self.http.reset_mock()
+        return app.handoff.ContextIn(user_id="001", query=" signed build ")
+
+    def test_handoff_only_lists_current_room_statements(self):
+        app = self.app
+        body = self.seed_handoff()
+        turn, = app.STATE["log"]
+        legacy = dict(turn, text="legacy")
+        legacy.pop("session_id")
+        app.STATE["log"].extend([legacy, dict(turn, mode="ask"), dict(turn, session_id="old__001")])
+        snapshot = app.handoff_turns()
+        self.assertEqual(snapshot["room"], "room")
+        self.assertEqual(snapshot["turns"], [{"id": "001", "name": "Lee", "guest": False,
+                                              "text": turn["text"], "ts": turn["ts"], "written": True}])
+        with patch.dict(app.CFG, room_id="next"):
+            self.assertEqual(app.handoff_turns()["turns"], [])
+            self.assert_http(404, app.handoff_context, body)
+        self.http.assert_not_called()
+
+    def test_handoff_filters_buffer_and_personal_evidence_with_optional_sources_off(self):
+        app = self.app
+        body = self.seed_handoff()
+        owner = dict(app.everos.scope, user_id="001")
+        msg = dict(app.everos.scope, sender_id="001", role="user", session_id="room__001", content="Friday")
+        episode = dict(owner, sender_ids=["001"], summary="Release", atomic_facts=[{"content": "Signed"}])
+        profile = dict(owner, profile_data={"summary": "Prefers PDF"})
+        data = {
+            "unprocessed_messages": [msg, dict(msg, sender_id="002"), dict(msg, role="assistant"),
+                                     dict(msg, session_id="old__001"), dict(msg, project_id="other")],
+            "episodes": [episode, dict(episode, user_id="002"), dict(episode, sender_ids=["001", "002"]),
+                         dict(episode, app_id="other"), dict(episode, user_id=None, sender_ids=[])],
+            "profiles": [profile, dict(profile, stale=True), dict(profile, user_id="002"),
+                         dict(profile, project_id="other"), dict(owner, profile_data={"summary": "(no summary)"})],
+        }
+        self.http.side_effect = lambda *args, **kwargs: response({"data": data})
+        result = app.handoff_context(body)
+        self.assertEqual([m["text"] for m in result["working"]["items"]], ["Friday"])
+        item, = result["personal"]["episodes"]
+        self.assertEqual((item["summary"], item["facts"]), ("Release", ["Signed"]))
+        self.assertEqual([p["summary"] for p in result["personal"]["profiles"]], ["Prefers PDF"])
+        self.assertTrue(result["knowledge"]["disabled"] and result["agent"]["disabled"])
+        payloads = [call.kwargs["json"] for call in self.http.call_args_list]
+        self.assertCountEqual([p.get("filters") for p in payloads], [None, {"session_id": "room__001"}])
+        self.assertTrue(all(p["user_id"] == "001" and p["query"] == "signed build" for p in payloads))
+
+    def test_handoff_keeps_other_sources_when_knowledge_fails(self):
+        app = self.app
+        body = self.seed_handoff()
+
+        def search(url, **kwargs):
+            payload = kwargs["json"]
+            self.assertEqual(payload["query"], "signed build")
+            if url.endswith("/knowledge/search"):
+                self.assertNotIn("user_id", payload)
+                raise requests.Timeout("private details")
+            if "agent_id" in payload:
+                self.assertNotIn("user_id", payload)
+                case = dict(app.everos.scope, agent_id="editor", id="c1", task_intent="Check signature")
+                return response({"data": {"agent_cases": [case], "agent_skills": []}})
+            return response({"data": {"episodes": [], "unprocessed_messages": []}})
+
+        self.http.side_effect = search
+        with patch.dict(app.CFG, knowledge=True, agent_id="editor"):
+            result = app.handoff_context(body)
+        self.assertFalse(result["knowledge"]["ok"])
+        self.assertNotIn("private details", json.dumps(result))
+        self.assertTrue(all(result[source]["ok"] for source in ("working", "personal", "agent")))
+        self.assertEqual(result["agent"]["items"][0]["id"], "c1")
+        self.assertEqual(self.http.call_count, 4)
+
+    def test_handoff_rejects_guest_and_offline_lookup_before_network(self):
+        app = self.app
+        body = self.seed_handoff()
+        with patch.dict(app.STATE["speakers"]["001"], guest=True):
+            self.assert_http(409, app.handoff_context, body)
+        app.everos.enabled = False
+        self.assert_http(409, app.handoff_context, body)
+        self.http.assert_not_called()
+
     def test_english_default_and_mandarin_override(self):
         from _voiceprint_test_server import asr
 
@@ -226,6 +311,20 @@ class VoiceprintTests(unittest.TestCase):
         self.assertEqual(app.STATE["sessions"], ["room__owner"])
         self.assert_http(404, self.bind)
 
+    def test_guest_claim_keeps_previous_meetings_out_of_this_handoff(self):
+        app = self.app
+        self.seed_guest()
+        app.STATE["log"][0]["session_id"] = "previous__guest"
+        app.STATE["log"][1]["session_id"] = "room__guest"
+        self.http.side_effect = [ack(), ack(), response({"data": {}})]
+        self.assertTrue(self.bind()["complete"])
+        sessions = [r.kwargs["json"]["session_id"] for r in self.http.call_args_list[:-1]]
+        self.assertEqual(sessions, ["previous__owner", "room__owner"])
+        self.assertEqual(app.STATE["sessions"], sessions)
+        self.assertEqual([t["text"] for t in app.handoff_turns()["turns"]], ["second"])
+        with patch.dict(app.CFG, room_id="previous"):
+            self.assertEqual([t["text"] for t in app.handoff_turns()["turns"]], ["first"])
+
     def test_offline_claim_preserves_unsent_status_and_blocks_remote_migration(self):
         self.seed_guest(written=False)
         self.app.everos.enabled = False
@@ -283,12 +382,16 @@ class VoiceprintTests(unittest.TestCase):
         }
         data["episodes"].extend([
             {"sender_ids": ["foreign"], "summary": "foreign"},
+            {"user_id": "guest", "sender_ids": ["guest", "foreign"], "summary": "foreign"},
+            {"user_id": "guest", "project_id": "other", "summary": "foreign"},
             {"sender_ids": "foreign-guest", "summary": "foreign"},
             {"summary": "foreign"},
             {"user_id": None, "sender_ids": ["guest"], "summary": "attributed by sender"},
         ])
         data["profiles"].append({"profile_data": "foreign"})
-        data["unprocessed_messages"] = [{"sender_id": "foreign", "content": "foreign"}]
+        data["unprocessed_messages"] = [{"sender_id": "guest", "session_id": "other", "content": "foreign"}]
+        data["profiles"].append({"user_id": "guest", "stale": True, "profile_data": "foreign"})
+        data["agent_cases"] = [{"agent_id": "any", "task_intent": "foreign"}]
         self.http.side_effect = lambda *args, **kwargs: response({"data": data})
         result = self.app.utterance(wav(), "ask")
         self.assertEqual(result["hits"]["profiles"], ["guest"])

@@ -1,44 +1,52 @@
 <h1 align="center">EverOS Voiceprint</h1>
 
 <p align="center">
-  <strong>One mic. A memory for every voice.</strong><br>
-  Match speech to a user ID on your device. Save and recall each person’s preferences in EverOS.
+  <strong>One microphone. Three voices. One release decision.</strong><br>
+  Match each voice to an EverOS user ID and bring that person’s history into the conversation.
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="docs/handoff.md">Project handoff</a> &nbsp;·&nbsp;
   <a href="#where-your-data-goes">Data flow</a> &nbsp;·&nbsp;
-  <a href="#the-coffee-test">Walkthrough</a> &nbsp;·&nbsp;
+  <a href="#the-coffee-test">Voice setup</a> &nbsp;·&nbsp;
   <a href="docs/gallery.md">Gallery</a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/voice-memory.png">
-    <img src="docs/media/voice-memory.gif" width="896" alt="Lin Yue and Zhou Yan ask the same question. Their voices select IDs 001 and 002 and retrieve two different drink preferences.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/handoff.png">
+    <img src="docs/media/handoff.gif" width="896" alt="Select Jules, compare pending speech with an extracted episode, then switch to Priya, cite the release policy and download a decision record.">
   </picture>
 </p>
 
 <p align="center">
-  <em>Simulated conversation</em> &nbsp;·&nbsp;
-  <a href="docs/media/voice-memory.png">Still</a> &nbsp;·&nbsp;
-  <a href="docs/media/voice-memory.mp4">HD video</a>
+  <em>Interactive example with fictional data</em> &nbsp;·&nbsp;
+  <a href="docs/media/handoff.mp4">Video</a> &nbsp;·&nbsp;
+  <a href="docs/media/handoff.png">Still</a> &nbsp;·&nbsp;
+  <a href="examples/decision.md">Decision record</a>
 </p>
 
-**“What’s my usual order?”** For Lin Yue, it’s an iced Americano with no sugar. For Zhou Yan, it’s a hot latte with extra milk. They share a microphone and neither has to say their name.
+**Should the Android rollout go beyond 10%?** Jules reports a crash rate of **0.7%**. The team’s policy requires **less than 0.5% for 24 hours**. Maya calls a hold. Priya takes the next shift and finds a clue in a past agent run. The crash only appeared on clean installs.
 
-EverOS Voiceprint runs on **Windows, macOS and Linux**. It identifies each speaker and transcribes their words locally. Connect [EverOS Cloud](https://everos.evermind.ai) or [EverOS Open Source](https://github.com/EverMind-AI/EverOS) to turn those conversations into searchable memories. The live app shows retrieved excerpts. The animation summarizes them on cards.
+In [Project handoff](docs/handoff.md), switch speakers to compare their statements with earlier episodes and preferences. Check the shared policy, review the agent’s experience and export a decision with an owner and a follow-up time.
+
+EverOS Voiceprint runs on **Windows, macOS and Linux**. Speaker matching and transcription run locally. Connect [EverOS Cloud](https://everos.evermind.ai) or [EverOS Open Source](https://github.com/EverMind-AI/EverOS) for memory extraction and search.
 
 <br>
 
 ## Quick start
 
-Install **Git** and **Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file. In a terminal, run these commands.
+Clone the repository with **Git**.
 
 ```bash
 git clone https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
+
+**Explore first.** After cloning, open [web/handoff.html](web/handoff.html) directly from disk. No installation, microphone or key is needed for the example. Select Jules, switch to **After extraction**, then select Priya. Expand **Knowledge base** and try **Cite in handoff**.
+
+**Run the voice room.** Install **Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
 
 | Operating system | Terminal | Start Voiceprint |
 | --- | --- | --- |
@@ -46,9 +54,9 @@ cd EverOS-VoicePrint
 | macOS on Apple silicon | Terminal | `./run.sh` |
 | Linux x86-64 | Bash | `./run.sh` |
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765). Wait for **Voiceprint** and **Transcription** to finish loading. The first launch creates `.venv` and `.env`, installs the CPU dependencies, fetches 3D-Speaker and downloads roughly 2 GB of speech models. Use `Ctrl+C` to stop the service.
+Start the app with the command above and open [127.0.0.1:8765](http://127.0.0.1:8765). Wait for **Voiceprint** and **Transcription** to finish loading. The first launch creates `.venv` and `.env`, installs the CPU dependencies, fetches 3D-Speaker and downloads roughly 2 GB of speech models. Use `Ctrl+C` to stop the service.
 
-**Try it without a key.** Leave the generated settings unchanged. **EverOS offline** lets you enroll voices, transcribe turns and inspect the proposed requests. For a quick look without installing anything, open [examples/room.html](examples/room.html) from the cloned folder. Drag to orbit the speakers and double-click to reset.
+With **EverOS offline**, you can enroll voices, transcribe turns and draft a local handoff. To retrieve real history, connect a backend below. See [how to run a meeting](docs/handoff.md#use-your-own-meeting) or start with [two voices and a microphone](#the-coffee-test).
 
 [Platform notes and checks](docs/guide.md#platforms) · [Choose a Python version](docs/guide.md#setup) · [Troubleshooting](docs/guide.md#troubleshooting)
 
@@ -100,7 +108,18 @@ Restart Voiceprint and reload the page. Put any language model credentials in th
 
 </details>
 
-The top-right label identifies your configuration. Verify a real response under **EverOS request**. Connecting does not automatically upload earlier local turns. Speak the examples below after setup.
+Check the destination at the top right and verify a response under **EverOS request**. Connecting does not automatically upload earlier local turns.
+
+### From speech to a handoff
+
+| When you… | What happens |
+| --- | --- |
+| **Remember** | A local voice match selects the speaker ID. EverOS can buffer the transcript as working memory in that session. |
+| **Extract memories** | EverOS can turn a conversation into an episode, pull out facts and update that person’s profile. Indexing can take longer. |
+| **Open handoff → Find context** | Search current working memory and that speaker’s history. Optionally look up shared knowledge and the agent’s past cases and skills using a topic you enter. |
+| **Review handoff** | Check the evidence, cite a document and save the fields you approve as Markdown. The handoff performs no remote writes. |
+
+Ordinary speech never becomes a team policy or an agent run by itself. [See which records live where](docs/handoff.md#where-the-evidence-comes-from) · [Connect a library and an agent](docs/handoff.md#connect-shared-sources)
 
 <br>
 
@@ -143,7 +162,7 @@ The illuminated figure shows the match. The transcript on the card is local. Bef
 
 Select **Extract memories**. The page checks for new memories after five seconds. If indexing is still running, wait and select **Refresh**. Choose **Ask** and start listening again if you stopped.
 
-Have each person ask **“What kind of coffee do I like?”** Both example statements contain “coffee”, so this works with keyword search. On Cloud you can also try the less literal question from the opening animation, **“What’s my usual order?”**
+Have each person ask **“What kind of coffee do I like?”** Both example statements contain “coffee”, so this works with keyword search. On Cloud you can also try the less literal question from the [preference demo](docs/gallery.md#voice-to-memory), **“What’s my usual order?”**
 
 <p align="center">
   <picture>
@@ -176,7 +195,7 @@ Thank you to the speech researchers at **Alibaba** and to the open-source contri
 - [FunASR](https://github.com/modelscope/FunASR) provides speech transcription. See [Zhifu Gao et al., *FunASR*](https://arxiv.org/abs/2305.11013). [ModelScope](https://github.com/modelscope/modelscope) distributes the [CAM++ speaker model](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) and [English Paraformer model](https://modelscope.cn/models/iic/speech_paraformer-large-vad-punc_asr_nat-en-16k-common-vocab10020).
 - [EverMind’s EverOS](https://github.com/EverMind-AI/EverOS) provides memory storage, extraction and retrieval. [PyTorch](https://github.com/pytorch/pytorch), [TorchAudio](https://github.com/pytorch/audio) and [FastAPI](https://github.com/fastapi/fastapi) power the local service.
 
-The monochrome particle room takes visual inspiration from the moving pin displays in *Man of Steel* (2013). The [WebGL scene](web/index.html) is original to this project.
+The monochrome particle room takes visual inspiration from the moving pin displays in *Man of Steel* (2013). The [WebGL scene](web/room.js) is original to this project.
 
 ## License
 

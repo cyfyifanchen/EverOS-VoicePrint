@@ -52,8 +52,11 @@ Settings come from the environment and `.env`. Existing shell variables take pre
 | `EVEROS_BASE_URL` | `https://api.evermind.ai` | Destination for text and memory operations |
 | `EVEROS_API_KEY` | Empty | Enables [EverOS Cloud](https://everos.evermind.ai) when provided |
 | `EVEROS_API_PREFIX` | `/api/v2` | Prepended to each memory route |
-| `EVEROS_APP_ID` / `EVEROS_PROJECT_ID` | `voiceprint_poc` / `default` | App and project sent with each request |
+| `EVEROS_APP_ID` / `EVEROS_PROJECT_ID` | `voiceprint_poc` / `default` | Scope for memory and open-source knowledge requests |
 | `EVEROS_SEARCH_METHOD` | `auto` | Selects `hybrid` for Cloud and `keyword` for other hosts. Explicit methods are `keyword`, `hybrid`, `vector` and `agentic`. Verify the provider requirements on your server |
+| `EVEROS_KNOWLEDGE` | `off` | Set to `on` for [read-only knowledge search](handoff.md#connect-shared-sources) in the handoff |
+| `EVEROS_KB_ID` | Empty | Required for Cloud knowledge search. Open Source uses the app and project |
+| `EVEROS_AGENT_ID` | Empty | Enable case and skill lookup for this agent during a handoff |
 | `SESSION_MODE` | `per_user` | Session ID is `<room>__<user_id>`. Experimental `shared` uses the room alone |
 | `ROOM_ID` | `room_YYYYMMDD` | Set at server startup. Choose a unique name to separate demo runs |
 | `MATCH_THRESHOLD` | `0.45` | Minimum cosine similarity. The UI slider changes the running server until restart |
@@ -79,7 +82,7 @@ Settings come from the environment and `.env`. Existing shell variables take pre
 
 In remember mode, a sufficiently long, distinct new voice can get a temporary `spk_…` ID. With EverOS enabled, its transcript can be sent immediately under that ID. In ask mode, unknown speakers are skipped.
 
-**Claim** links the guest to a permanent ID. An existing ID merges profiles. Check both voices first. When connected, claiming copies the guest’s remembered turns in order, including unsent local turns, then saves the merged profile. If the guest had remote writes, the app requests deletion of the old guest’s remote records. Check the cleanup result separately.
+**Claim** links the guest to a permanent ID. An existing ID merges profiles. Check both voices first. When connected, claiming copies the guest’s remembered turns in order, including unsent local turns, then saves the merged profile. Tagged turns retain their original meeting. Older turns without session tags use the current session for replay and stay out of the local handoff list. If the guest had remote writes, the app requests deletion of the old guest’s remote records. Check the cleanup result separately. User cleanup can leave buffered guest messages behind. [Review deletion scope](data-flow.md#storage-and-deletion).
 
 After a failed transfer, **Resume claim** resumes after the last acknowledged message. Losing a response after a successful write may cause a duplicate on retry. Offline claims require a local-only guest with no remote migration in progress.
 
@@ -89,6 +92,9 @@ Use the [interactive API docs](http://127.0.0.1:8765/docs) with the service runn
 
 | Route | Input and behavior |
 | --- | --- |
+| `GET /handoff` | Project review. Add `?example=1` for an offline illustration |
+| `GET /api/handoff` | Snapshot of local Remember turns tagged with the current room, plus source settings |
+| `POST /api/handoff/context` | JSON `{"user_id":"001","query":"Android rollout"}`. Search working memory, personal history and any configured knowledge base and agent. Uses the current session for the buffer only |
 | `GET /api/state` | Model readiness, profiles, local turns and settings |
 | `POST /api/enroll` | Multipart `audio`, `user_id`, optional `name`. A second recording for the same ID updates its embedding |
 | `POST /api/identify` | Multipart `audio`. Preview a match without transcription or updates |
@@ -117,7 +123,7 @@ python -m unittest discover -s tests -v
 python tests/smoke_launcher.py
 ```
 
-The [suite](../tests/test_voiceprint.py) isolates the registry in a temporary directory. It uses generated audio, controlled embeddings and simulated EverOS responses to check routing, uncertain matches, write acknowledgements, recovery and audio handling. The [launcher check](../tests/smoke_launcher.py) copies the app into a temporary directory with spaces in its name, starts a local server, enrolls a synthetic WAV and checks both request previews. These checks do not benchmark model accuracy.
+The [route suite](../tests/test_voiceprint.py) isolates the registry in a temporary directory. It uses generated audio, controlled embeddings and simulated EverOS responses to check routing, uncertain matches, write acknowledgements, recovery and audio handling. The [source tests](../tests/test_sources.py) cover both knowledge routes, provider errors and agent ownership. The [launcher check](../tests/smoke_launcher.py) copies the app into a temporary directory with spaces in its name, starts a local server, enrolls a synthetic WAV and checks both request previews, the handoff assets and offline behavior. These checks do not benchmark model accuracy.
 
 The [Tests workflow](../.github/workflows/test.yml) runs both checks on all three systems. To repeat the full dependency check in GitHub Actions, choose **Tests → Run workflow** and enable **Install and import the full CPU stack without downloading speech models**.
 
