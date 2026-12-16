@@ -184,7 +184,7 @@ With **EverOS offline**, you can enroll voices, transcribe turns and draft a loc
 
 Two people share a microphone and ask the same question. Start with [Cloud or Open Source](#where-your-data-goes) for recall. Get everyone’s permission to record. Speak one at a time, with a short pause between turns.
 
-**[Listen to the two replies · 16 s](docs/media/voice-replies-zh.mp4)** &nbsp; Lin gets a hot latte. Zhou gets an iced Americano. The Mandarin clip uses synthetic voices and simulated search results. The English walkthrough below uses a different pair of orders.
+**[Listen to the two replies · 16 s](docs/media/voice-replies-zh.mp4)** &nbsp; The assistant remembers Lin’s hot latte and Zhou’s iced Americano. The English walkthrough below uses different drinks. The Mandarin demo uses three synthetic voices and simulated search results. The app reads replies using a voice installed on your device.
 
 <table>
 <tr>
