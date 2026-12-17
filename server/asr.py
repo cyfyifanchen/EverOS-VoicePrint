@@ -1,9 +1,12 @@
 """Transcribe speech locally with FunASR alongside 3D-Speaker voice matching."""
+import logging
 import os
 import tempfile
 
 import numpy as np
 import soundfile as sf
+
+log = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "paraformer-en"
 
@@ -32,12 +35,14 @@ class ASR:
         from funasr import AutoModel
 
         kw = {"model": fetch(NAMES.get(model, model)), "disable_update": True}
+        self.missing_optional = []
         # Transcription still works without punctuation or voice activity detection.
         for key, name in (("punc_model", "ct-punc"), ("vad_model", "fsmn-vad")):
             try:
                 kw[key] = fetch(NAMES[name])
-            except Exception:
-                pass
+            except Exception as err:
+                self.missing_optional.append(name)
+                log.warning("Optional ASR component %s unavailable; continuing without it: %s", name, err)
         self.model = AutoModel(**kw)
 
     def transcribe(self, wav: np.ndarray) -> str:

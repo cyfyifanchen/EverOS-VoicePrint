@@ -114,3 +114,26 @@ class SourceSearchTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(result["items"], [])
         self.assertNotIn("secret", str(result))
+
+    def test_empty_prefix_omits_duplicate_slash(self):
+        for prefix in ("", "/", "   "):
+            with self.subTest(prefix=prefix):
+                client = EverOS(LOCAL, "", prefix, **SCOPE)
+                self.reply({"data": {"episodes": []}})
+                result = client.search("lee", "coffee")
+                self.assertTrue(result["ok"])
+                self.assertEqual(result["endpoint"], "POST /memory/search")
+                self.assertEqual(self.post.call_args.args[0], LOCAL + "/memory/search")
+
+    def test_agent_allows_missing_or_null_optional_lists(self):
+        case = {**SCOPE, "id": "c1", "agent_id": "editor", "task_intent": "Proof", "key_insight": "Check PDF."}
+        for payload, expected in (
+            ({"agent_cases": [case]}, [{"kind": "case", "id": "c1", "title": "Proof",
+                                        "text": "Check PDF.", "source": "editor"}]),
+            ({"agent_cases": None, "agent_skills": None}, []),
+            ({}, []),
+        ):
+            with self.subTest(payload=payload):
+                self.reply({"data": payload})
+                self.assertEqual(self.cloud.agent("editor", "proof"),
+                                 {"ok": True, "error": None, "items": expected})

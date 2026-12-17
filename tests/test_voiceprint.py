@@ -217,6 +217,24 @@ class VoiceprintTests(unittest.TestCase):
             asr.ASR("paraformer-zh")
             self.assertIn("nat-zh-cn-16k", backend.AutoModel.call_args.kwargs["model"])
 
+    def test_asr_logs_warning_when_optional_components_fail(self):
+        from _voiceprint_test_server import asr
+
+        backend = Mock()
+
+        def fail_punc(model_id):
+            if model_id == asr.NAMES["ct-punc"]:
+                raise RuntimeError("offline cache miss")
+            return model_id
+
+        with patch.dict(sys.modules, {"funasr": backend}), patch.object(asr, "fetch", side_effect=fail_punc):
+            with self.assertLogs(asr.log, level="WARNING") as logs:
+                instance = asr.ASR()
+        self.assertEqual(instance.missing_optional, ["ct-punc"])
+        self.assertNotIn("punc_model", backend.AutoModel.call_args.kwargs)
+        self.assertIn("vad_model", backend.AutoModel.call_args.kwargs)
+        self.assertTrue(any("ct-punc" in msg for msg in logs.output))
+
     def test_same_question_uses_each_speakers_id(self):
         app = self.app
         people = [("001", [1, 0], "I like coffee."), ("002", [0, 1], "I like tea.")]

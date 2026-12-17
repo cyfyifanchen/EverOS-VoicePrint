@@ -39,7 +39,8 @@ class EverOS:
                  search_method: str = "auto"):
         self.base = (base_url or "").strip().rstrip("/")
         self.key = (api_key or "").strip()
-        self.prefix = "/" + prefix.strip("/")
+        clean_prefix = (prefix or "").strip().strip("/")
+        self.prefix = f"/{clean_prefix}" if clean_prefix else ""
         self.scope = {"app_id": app_id, "project_id": project_id}
         is_cloud = (urlsplit(self.base).hostname or "").rstrip(".") == "api.evermind.ai"
         self.enabled = bool(self.base) and (bool(self.key) or not is_cloud)
@@ -173,7 +174,9 @@ class EverOS:
             ("skill", "name", "description", "content"),
         ):
             hits = data.get(f"agent_{kind}s")
-            if not isinstance(hits, list):
+            if hits is None:
+                hits = []
+            elif not isinstance(hits, list):
                 return _source_result(error="EverOS returned an invalid agent search result.")
             for hit in hits[:5]:
                 if not isinstance(hit, dict) or any(hit.get(k) != v for k, v in owner.items()):
