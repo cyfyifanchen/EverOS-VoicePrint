@@ -324,8 +324,8 @@ if (example) {
   if (!isLocal) {
     $("#exampleLink").href = "devices.html";
     $("#exampleLink").textContent = "Device demos ↗";
-    $("#back").href = "../examples/room.html";
-    $("#back").textContent = "Camera preview ↗";
+    $("#back").href = "../";
+    $("#back").textContent = "3D room ↗";
   }
   $("#draftLabel").textContent = "Example  /  Editable draft";
   const values = ["Android rollout", "Hold at 10%. The crash rate is 0.7%, above the 0.5% limit.", "Priya",

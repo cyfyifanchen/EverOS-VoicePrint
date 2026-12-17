@@ -265,6 +265,8 @@ $("#photo").onerror = () => {
 const isLocal = ["127.0.0.1","localhost","[::1]"].includes(location.hostname) &&
   ["http:","https:"].includes(location.protocol);
 const room = $("#room");
+$("#roomLink").href = isLocal ? "/" : "../";
+$("#roomLink").textContent = isLocal ? "Voice room ↗" : "3D room ↗";
 $("#handoffLink").href = isLocal ? "/handoff" : "handoff.html";
 $("#import").hidden = !isLocal;
 $("#close").onclick = () => room.close();
