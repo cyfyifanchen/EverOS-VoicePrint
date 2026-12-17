@@ -163,7 +163,7 @@ git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**Explore first.** Open the [**live 3D voice memory room ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) directly in your browser to watch and test the full flow — speaker voiceprint match → per-user EverOS memory write → isolated search by ID → spoken reply. You can also try the [handoff preview ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) or [device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) (or open [web/handoff.html](web/handoff.html) from disk after cloning). No installation, microphone or key is needed.
+**Try online first, then deploy locally for the full stack.** Open the [**live 3D voice memory room ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) with zero install to watch the full flow — speech → speaker ID → isolated EverOS vault → spoken reply — or click **Try your voice** to enroll 1–3 real speakers on your mic using a lightweight in-browser acoustic voiceprint (MFCC + pitch, audio never leaves the tab). **For higher-accuracy neural voiceprints (3D-Speaker CAM++), offline FunASR transcription, and real persistent EverOS Cloud or Open Source memory, clone this repository and launch it locally below.** (You can also try the [handoff preview ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) or [device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) directly in the browser.)
 
 **Run the voice room.** Install **Git** and **64-bit Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
 

@@ -163,7 +163,7 @@ git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**只想看看效果？** 直接打开[**在线 3D 语音记忆房 ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/)，一点即用，实时体验「说话声纹识别 → 写入个人 EverOS 记忆 → 按 ID 检索 → 吐出回答」全流程；也可以直接在线预览[发布交接 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html)或[四设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（克隆后也可离线打开 [web/handoff.html](web/handoff.html)），无需安装依赖、连接麦克风或填写 API 密钥。
+**先在线体验，再决定是否本地部署。** 打开[**在线 3D 语音记忆房 ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/)，无需安装即可观看「说话 → 声纹锁 ID → 存入 EverOS → 按 ID 检索 → 吐出回答」全流程，也可以点击**「开麦亲测」**，用浏览器本地轻量声学声纹（MFCC + 基频）直接录入 1–3 人现场体验跨人记忆隔离；音频与记忆仅留在当前标签页。**想要生产级精度的 3D-Speaker CAM++ 深度声纹、FunASR 本地离线转写，以及接入真实 EverOS Cloud / 开源版持久化长期记忆，直接克隆本仓库按下方步骤部署到本地即可。**（也可以直接在线预览[发布交接 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html)或[四设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)。）
 
 **要用自己的声音？** 安装 **Git** 和带有 `venv`、pip 的 **64 位 Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
 
