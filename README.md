@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html">在线体验 ↗</a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
   <a href="#同一个人四种设备">设备演示</a> &nbsp;·&nbsp;
   <a href="#一次发布交接">项目交接</a> &nbsp;·&nbsp;
@@ -31,7 +32,7 @@
 
 [用 42 秒看完四个场景](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
-克隆仓库后，打开 [web/devices.html](web/devices.html) 就能离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
+直接[在线体验设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（无需安装），或克隆仓库后打开 [web/devices.html](web/devices.html) 离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
 
 <table>
 <tr>
@@ -149,7 +150,7 @@ Agent 上次发现，只有全新安装才会触发崩溃。引用知识库里�
 
 首图和动图使用实际界面与虚构数据。示例展示了一种可能的记忆提取结果。
 
-[体验交互示例](docs/handoff.md#try-the-example) · [观看视频](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [查看完整动图](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
+[在线体验交接演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) · [体验说明](docs/handoff.md#try-the-example) · [观看视频](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [查看完整动图](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
 
 <br>
 
@@ -162,7 +163,7 @@ git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**只想看看效果？** 直接在本地用浏览器打开 [web/handoff.html](web/handoff.html)，无需安装依赖、连接麦克风或填写 API 密钥。选中 Jules，切换到 **After extraction**，再选 Priya。展开 **Knowledge base**，点击 **Cite in handoff**，就能把资料来源加入交接单。
+**只想看看效果？** 直接在浏览器打开[在线发布交接演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html)或[四设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（也可克隆后离线打开 [web/handoff.html](web/handoff.html)），无需安装依赖、连接麦克风或填写 API 密钥。选中 Jules，切换到 **After extraction**，再选 Priya。展开 **Knowledge base**，点击 **Cite in handoff**，就能把资料来源加入交接单。
 
 **要用自己的声音？** 安装 **Git** 和带有 `venv`、pip 的 **64 位 Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
 

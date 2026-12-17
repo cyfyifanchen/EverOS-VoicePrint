@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html">Live preview ↗</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#four-devices-one-voice">Device demos</a> &nbsp;·&nbsp;
   <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
@@ -31,7 +32,7 @@ A voiceprint helps identify **who** is speaking. A temperature setting, a photo,
 
 [Watch all four demos · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
-After cloning, open [web/devices.html](web/devices.html) offline or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
+Try the [live device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) in your browser (no install needed), open [web/devices.html](web/devices.html) offline after cloning, or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
 
 <table>
 <tr>
@@ -149,7 +150,7 @@ An agent caught the last crash on a clean install. Cite the policy and export Pr
 
 The desktop preview and clips show the app with fictional data. The timeline illustrates one possible extraction.
 
-[Try the example](docs/handoff.md#try-the-example) · [Video](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [Full animation](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
+[Try live preview ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) · [Walkthrough](docs/handoff.md#try-the-example) · [Video](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [Full animation](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
 
 <br>
 
@@ -162,7 +163,7 @@ git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**Explore first.** After cloning, open [web/handoff.html](web/handoff.html) directly from disk. No installation, microphone or key is needed for the example. Select Jules, switch to **After extraction**, then select Priya. Expand **Knowledge base** and try **Cite in handoff**.
+**Explore first.** Open the [live handoff preview ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) or [device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) in your browser (or open [web/handoff.html](web/handoff.html) from disk after cloning). No installation, microphone or key is needed for the example. Select Jules, switch to **After extraction**, then select Priya. Expand **Knowledge base** and try **Cite in handoff**.
 
 **Run the voice room.** Install **Git** and **64-bit Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
 
