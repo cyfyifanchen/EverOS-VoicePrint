@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EverOS Voiceprint · 3D Voice Memory Flow</title>
-<meta name="description" content="One microphone, many voices. Try live in-browser voiceprint memory flow in 3D, or deploy locally for 3D-Speaker CAM++, FunASR, and full EverOS.">
+<meta name="description" content="One microphone, many voices. Step into the 3D particle room with your voice in 3 seconds, watch isolated EverOS memory recall, or deploy locally for CAM++ & FunASR.">
 <style>
 :root{
   color-scheme:dark;
   --bg:#08090b;
   --surface:#111215;
-  --glass:rgba(15,16,19,.66);
-  --glass-strong:rgba(16,17,21,.84);
+  --glass:rgba(15,16,19,.62);
+  --glass-strong:rgba(16,17,21,.86);
   --line:rgba(255,255,255,.08);
-  --line-gold:rgba(223,199,163,.44);
+  --line-gold:rgba(223,199,163,.46);
   --ink:#eceae4;
-  --muted:#90908d;
+  --muted:#8f8f8c;
   --silver:#c3c4c2;
   --gold:#dfc7a3;
-  --gold-bright:#f2dfc2;
+  --gold-bright:#f3e1c5;
   --rec:#e09a82;
   --mono:"SF Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
@@ -75,7 +75,7 @@ button:disabled{opacity:.42;cursor:default}
 .lab span{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em}
 .lab.selected b,.lab.lit b{color:var(--gold-bright)}
 .lab.lit span{color:var(--gold)}
-.lab.dim{opacity:.42}
+.lab.dim{opacity:.52}
 .lab.core{pointer-events:none;transform:translate(-50%,2px)}
 .lab.core b{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted)}
 .lab.core.lit b{color:var(--gold)}
@@ -94,7 +94,7 @@ button:disabled{opacity:.42;cursor:default}
   pointer-events:none;
 }
 .topbar > *{pointer-events:auto;min-width:0}
-.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .brand h1{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .mode-pill{
   font-family:var(--mono);
@@ -107,11 +107,7 @@ button:disabled{opacity:.42;cursor:default}
   border-radius:999px;
   white-space:nowrap;
 }
-.mode-pill.live{
-  color:var(--rec);
-  border-color:rgba(224,154,130,.5);
-  background:rgba(224,154,130,.12);
-}
+.mode-pill.live{color:var(--rec);border-color:rgba(224,154,130,.52);background:rgba(224,154,130,.12)}
 
 .flowbar{
   display:inline-flex;
@@ -166,7 +162,7 @@ button:disabled{opacity:.42;cursor:default}
 }
 .langbtn:hover{border-color:var(--line-gold);color:var(--gold-bright)}
 
-/* ---------- Center Dialogue Overlay ---------- */
+/* ---------- Center Dialogue & Live Similarity Lock HUD ---------- */
 .mid{
   position:relative;
   z-index:2;
@@ -178,7 +174,7 @@ button:disabled{opacity:.42;cursor:default}
   padding:0 24px 12px;
 }
 .dialogue{
-  width:min(760px,100%);
+  width:min(780px,100%);
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -189,16 +185,18 @@ button:disabled{opacity:.42;cursor:default}
 .utterance-badge{
   display:inline-flex;
   align-items:center;
-  gap:8px;
-  padding:3px 11px;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:4px 12px;
   border-radius:999px;
-  background:rgba(14,15,18,.8);
+  background:rgba(13,14,17,.84);
   border:1px solid var(--line);
-  backdrop-filter:blur(10px);
+  backdrop-filter:blur(12px);
   font-family:var(--mono);
   font-size:11px;
   color:var(--gold);
-  letter-spacing:.03em;
+  letter-spacing:.02em;
   opacity:0;
   transform:translateY(4px);
   transition:opacity .22s,transform .22s,border-color .22s;
@@ -207,6 +205,36 @@ button:disabled{opacity:.42;cursor:default}
 .utterance-badge.hit{border-color:var(--line-gold)}
 .utterance-badge.warn{border-color:rgba(224,154,130,.55);color:var(--rec)}
 .utterance-badge .score{color:var(--silver)}
+/* Compact inline 3-speaker cosine similarity lock bars */
+.lock-bars{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.lbar{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:10px;
+  color:var(--muted);
+}
+.lbar.win{color:var(--gold-bright)}
+.lbar-track{
+  width:28px;
+  height:4px;
+  border-radius:99px;
+  background:rgba(255,255,255,.1);
+  overflow:hidden;
+}
+.lbar-fill{
+  display:block;
+  height:100%;
+  border-radius:99px;
+  background:var(--muted);
+  transition:width .35s ease-out;
+}
+.lbar.win .lbar-fill{background:var(--gold-bright)}
+
 .speech-line{
   font-size:clamp(19px,2.1vw,26px);
   font-weight:500;
@@ -221,10 +249,10 @@ button:disabled{opacity:.42;cursor:default}
   display:inline-flex;
   align-items:center;
   gap:10px;
-  max-width:min(680px,100%);
+  max-width:min(740px,100%);
   padding:8px 15px;
   border-radius:12px;
-  background:rgba(26,22,17,.88);
+  background:rgba(26,22,17,.9);
   border:1px solid var(--line-gold);
   backdrop-filter:blur(12px);
   box-shadow:0 10px 28px rgba(0,0,0,.45);
@@ -234,7 +262,7 @@ button:disabled{opacity:.42;cursor:default}
   text-align:left;
   animation:popIn .26s ease-out;
 }
-.reply-card.miss{background:rgba(18,19,22,.88);border-color:var(--line);color:var(--silver)}
+.reply-card.miss{background:rgba(18,19,22,.9);border-color:var(--line);color:var(--silver)}
 .reply-tag{
   flex:none;
   font-family:var(--mono);
@@ -259,26 +287,32 @@ button:disabled{opacity:.42;cursor:default}
 .replay-mini:hover{background:rgba(223,199,163,.16)}
 @keyframes popIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* ---------- Bottom Minimal Floating Dock ---------- */
+/* ---------- Bottom Minimal Gallery Dock ---------- */
 .dock{
   position:relative;
   z-index:3;
-  width:min(1100px,calc(100% - 32px));
+  width:min(1080px,calc(100% - 32px));
   margin:0 auto 14px;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:9px;
+  align-items:center;
 }
 
-/* Lighter, border-reduced EverOS memory vaults */
-.vaults{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* 3 lightweight floating memory cards */
+.vaults{
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
 .vault{
   position:relative;
   text-align:left;
   padding:9px 13px;
   border-radius:11px;
   background:var(--glass);
-  border:1px solid rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.055);
   border-top:1px solid rgba(255,255,255,.11);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
@@ -289,21 +323,24 @@ button:disabled{opacity:.42;cursor:default}
   cursor:pointer;
   transition:border-color .22s,background-color .22s,box-shadow .22s;
 }
-.vault:hover{border-color:rgba(255,255,255,.18)}
+.vault:hover{border-color:rgba(255,255,255,.17)}
 .vault.selected{border-color:rgba(223,199,163,.36);background:rgba(22,20,18,.78)}
 .vault.active{border-color:var(--gold);box-shadow:0 0 0 1px rgba(223,199,163,.22), 0 10px 26px rgba(0,0,0,.4)}
-.vault-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.vault-who{display:flex;align-items:center;gap:7px;min-width:0}
+.vault.you-card{border-top-color:rgba(223,199,163,.42)}
+.vault-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.vault-who{display:flex;align-items:center;gap:6px;min-width:0}
 .vault-name{font-size:13px;font-weight:580;color:var(--ink)}
 .vault.active .vault-name,.vault.selected .vault-name{color:var(--gold-bright)}
 .vault-id{font-family:var(--mono);font-size:10px;color:var(--muted);padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.05)}
 .vault.active .vault-id{color:var(--gold);background:rgba(223,199,163,.14)}
+.vault-right{display:flex;align-items:center;gap:6px;flex:none}
 .vault-state{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
 .vault.writing .vault-state,.vault.reading .vault-state{color:var(--gold-bright)}
-.strip{display:flex;align-items:flex-end;gap:2px;height:10px;opacity:.68}
+.strip{display:flex;align-items:flex-end;gap:2px;height:9px;opacity:.65}
 .strip i{width:2px;border-radius:1px;background:var(--silver);min-height:2px}
 .vault.active .strip i,.vault.selected .strip i{background:var(--gold)}
-.mem-list{display:flex;flex-wrap:wrap;gap:5px;min-height:22px;align-items:center}
+.mem-list{display:flex;flex-wrap:wrap;gap:5px;min-height:22px;align-items:center;justify-content:space-between}
+.mem-tags{display:flex;flex-wrap:wrap;gap:5px;min-width:0;flex:1}
 .mem-chip{
   font-size:12px;
   line-height:1.28;
@@ -320,32 +357,113 @@ button:disabled{opacity:.42;cursor:default}
 .mem-chip.fresh{color:var(--gold-bright);border-color:var(--line-gold);background:rgba(223,199,163,.14);animation:chipFlash .85s ease-out}
 .mem-chip.matched{color:#17140f;background:var(--gold);border-color:var(--gold-bright);font-weight:560}
 .mem-empty{font-size:11px;color:rgba(255,255,255,.32)}
-.enroll-mini{
+.mini-act{
   font-family:var(--mono);
   font-size:10px;
   color:var(--gold);
-  border:1px solid var(--line-gold);
+  border:1px solid rgba(223,199,163,.35);
   border-radius:999px;
   padding:2px 8px;
   background:rgba(223,199,163,.08);
+  white-space:nowrap;
 }
-.enroll-mini:hover{background:rgba(223,199,163,.2)}
-.enroll-mini.recording{color:#14120e;background:var(--rec);border-color:var(--rec)}
+.mini-act:hover{background:rgba(223,199,163,.22)}
+.mini-act.recording{color:#14120e;background:var(--rec);border-color:var(--rec)}
+.carry-link{
+  font-size:11px;
+  color:var(--gold);
+  opacity:.85;
+  white-space:nowrap;
+}
+.carry-link:hover{opacity:1;text-decoration:underline}
 @keyframes chipFlash{0%{transform:translateY(-3px);opacity:0;background:rgba(241,222,192,.35)}100%{transform:none;opacity:1}}
 
-/* Sleek Spotlight-style Floating Control Bar */
-.controls{
+/* Minimal Centered Spotlight Pill Bar */
+.island{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  max-width:100%;
+  padding:6px 8px;
+  border-radius:999px;
+  background:var(--glass-strong);
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:0 12px 36px rgba(0,0,0,.55);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.hero-cta{
+  height:34px;
+  padding:0 16px;
+  border-radius:999px;
+  background:var(--gold);
+  color:#14120e;
+  font-size:13px;
+  font-weight:620;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+}
+.hero-cta:hover:not(:disabled){background:var(--gold-bright)}
+.hero-cta.recording{background:var(--rec);color:#14120e}
+.hero-cta .pulse-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.hero-cta.recording .pulse-dot{animation:recPulse 1s ease-in-out infinite}
+@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+
+.pill-act{
+  height:32px;
+  padding:0 13px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--ink);
+  font-size:12px;
+  font-weight:500;
+  white-space:nowrap;
+}
+.pill-act:hover:not(:disabled){border-color:var(--line-gold);color:var(--gold-bright);background:rgba(223,199,163,.12)}
+.pill-act.gold{border-color:var(--line-gold);color:var(--gold-bright);background:rgba(223,199,163,.1)}
+.sep{width:1px;height:18px;background:var(--line);flex:none}
+.icon-btn{
+  height:30px;
+  padding:0 10px;
+  border-radius:999px;
+  color:var(--muted);
+  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+}
+.icon-btn:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.icon-btn[aria-pressed=true]{color:var(--gold-bright);background:rgba(223,199,163,.12)}
+.icon-btn .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* Expandable on-demand keyboard composer popover (floats above island without shifting layout!) */
+.composer-pop{
+  position:absolute;
+  left:50%;
+  bottom:78px;
+  transform:translateX(-50%);
+  z-index:10;
+  width:min(760px,100%);
   display:flex;
   align-items:center;
   gap:8px;
   flex-wrap:wrap;
-  padding:7px 10px;
-  border-radius:999px;
-  background:var(--glass-strong);
-  border:1px solid var(--line);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
+  padding:9px 11px;
+  border-radius:14px;
+  background:rgba(14,15,19,.96);
+  border:1px solid var(--line-gold);
+  box-shadow:0 14px 40px rgba(0,0,0,.78);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  animation:popUp .18s ease-out;
 }
+@keyframes popUp{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
 .seg{
   display:inline-flex;
   padding:2px;
@@ -354,21 +472,9 @@ button:disabled{opacity:.42;cursor:default}
   border:1px solid var(--line);
   flex:none;
 }
-.seg button{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:520;color:var(--muted)}
+.seg button{padding:4px 11px;border-radius:999px;font-size:12px;font-weight:520;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--gold);color:#14120e;font-weight:600}
-.presets{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.chip{
-  padding:4px 10px;
-  border-radius:999px;
-  border:1px solid var(--line);
-  background:rgba(255,255,255,.03);
-  color:var(--silver);
-  font-size:12px;
-  white-space:nowrap;
-}
-.chip:hover{border-color:var(--line-gold);color:var(--gold-bright);background:rgba(223,199,163,.1)}
-.chip.accent{border-color:var(--line-gold);color:var(--gold-bright);background:rgba(223,199,163,.1)}
-.sayform{display:flex;align-items:center;gap:6px;flex:1 1 200px;min-width:0}
+.sayform{display:flex;align-items:center;gap:6px;flex:1 1 220px;min-width:0}
 .sayinput{
   flex:1;
   min-width:0;
@@ -376,11 +482,11 @@ button:disabled{opacity:.42;cursor:default}
   padding:0 12px;
   border-radius:999px;
   border:1px solid var(--line);
-  background:rgba(0,0,0,.32);
+  background:rgba(0,0,0,.38);
   color:var(--ink);
   font-size:12px;
 }
-.sayinput::placeholder{color:rgba(255,255,255,.35)}
+.sayinput::placeholder{color:rgba(255,255,255,.36)}
 .sayinput:focus{border-color:var(--line-gold);outline:none}
 .sendbtn{
   height:30px;
@@ -393,68 +499,22 @@ button:disabled{opacity:.42;cursor:default}
   white-space:nowrap;
 }
 .sendbtn:hover{background:var(--gold-bright)}
-
-/* Live Microphone Controls */
-.mic-cta{
-  height:30px;
-  padding:0 13px;
-  border-radius:999px;
-  border:1px solid var(--line-gold);
-  background:rgba(223,199,163,.14);
-  color:var(--gold-bright);
-  font-size:12px;
-  font-weight:580;
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  white-space:nowrap;
-}
-.mic-cta:hover{background:rgba(223,199,163,.24)}
-.mic-cta.active{
-  background:var(--rec);
-  border-color:var(--rec);
-  color:#14120e;
-  font-weight:620;
-}
-.mic-cta .pulse-dot{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:currentColor;
-}
-.mic-cta.active .pulse-dot{animation:recPulse 1s ease-in-out infinite}
-@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
-
-.mic-bar{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex:1;
-  min-width:0;
-  flex-wrap:wrap;
-}
-.mic-hint{font-size:12px;color:var(--silver);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-.tools{display:flex;align-items:center;gap:5px;margin-left:auto}
-.toolbtn{
-  height:28px;
-  padding:0 9px;
+.presets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
+.chip{
+  padding:4px 10px;
   border-radius:999px;
   border:1px solid var(--line);
-  color:var(--muted);
+  background:rgba(255,255,255,.03);
+  color:var(--silver);
   font-size:11px;
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
   white-space:nowrap;
 }
-.toolbtn:hover{color:var(--ink);border-color:rgba(255,255,255,.22)}
-.toolbtn[aria-pressed=true]{color:var(--gold-bright);border-color:var(--line-gold);background:rgba(223,199,163,.12)}
-.toolbtn .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.chip:hover{border-color:var(--line-gold);color:var(--gold-bright);background:rgba(223,199,163,.1)}
 
 /* Bottom Trace & Honest Scope Bar */
 .trace{
   position:relative;
+  width:100%;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -511,16 +571,8 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 .sheet-close{font-family:var(--mono);font-size:12px;color:var(--muted);padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
 .sheet-close:hover{color:var(--gold);border-color:var(--line-gold)}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
-.col{
-  padding:14px 16px;
-  border-radius:12px;
-  background:rgba(255,255,255,.025);
-  border:1px solid var(--line);
-}
-.col.full{
-  background:rgba(223,199,163,.06);
-  border-color:var(--line-gold);
-}
+.col{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.col.full{background:rgba(223,199,163,.06);border-color:var(--line-gold)}
 .col-tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .col.full .col-tag{color:var(--gold)}
 .col h3{margin:0 0 10px;font-size:15px;font-weight:600}
@@ -529,45 +581,15 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 .col li b{color:var(--ink);font-weight:560}
 .col li .mk{flex:none;font-family:var(--mono);color:var(--gold)}
 .col li .mk.dim{color:var(--muted)}
-.deploy-box{
-  padding:14px 16px;
-  border-radius:12px;
-  background:#0a0b0d;
-  border:1px solid var(--line);
-}
+.deploy-box{padding:14px 16px;border-radius:12px;background:#0a0b0d;border:1px solid var(--line)}
 .deploy-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .os-tabs{display:inline-flex;gap:4px;padding:2px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .os-tabs button{padding:3px 10px;border-radius:999px;font-family:var(--mono);font-size:11px;color:var(--muted)}
 .os-tabs button[aria-pressed=true]{background:var(--gold);color:#14120e;font-weight:600}
-.copy-btn{
-  font-family:var(--mono);
-  font-size:11px;
-  color:var(--gold-bright);
-  border:1px solid var(--line-gold);
-  background:rgba(223,199,163,.12);
-  border-radius:999px;
-  padding:4px 12px;
-}
+.copy-btn{font-family:var(--mono);font-size:11px;color:var(--gold-bright);border:1px solid var(--line-gold);background:rgba(223,199,163,.12);border-radius:999px;padding:4px 12px}
 .copy-btn:hover{background:rgba(223,199,163,.22)}
-.cmd{
-  margin:0;
-  font-family:var(--mono);
-  font-size:12px;
-  line-height:1.6;
-  color:var(--gold-bright);
-  overflow-x:auto;
-  white-space:pre;
-}
-.sheet-foot{
-  margin-top:14px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  font-size:12px;
-  color:var(--muted);
-}
+.cmd{margin:0;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--gold-bright);overflow-x:auto;white-space:pre}
+.sheet-foot{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .sheet-foot a{color:var(--gold);text-decoration:none}
 .sheet-foot a:hover{text-decoration:underline}
 
@@ -576,7 +598,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   .topbar{grid-template-columns:1fr auto;padding:12px 16px 8px}
   .flowbar{grid-column:1/-1;justify-self:center;order:3;overflow-x:auto;max-width:100%}
   .dock{width:calc(100% - 20px);margin-bottom:10px}
-  .controls{border-radius:14px}
+  .island{border-radius:16px}
 }
 @media (max-width:720px){
   .app{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column}
@@ -590,21 +612,22 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   .mode-pill{display:none}
   .navright{gap:7px}
   .navlink,.deploy-pill{font-size:11px}
-  .flowbar{order:3;width:100%;justify-content:center;flex-wrap:wrap;gap:2px 4px;padding:5px 8px;border-radius:12px}
-  .fstep{font-size:11px;padding:2px 6px}
+  .flowbar{order:3;width:100%;justify-content:space-between;flex-wrap:nowrap;gap:2px;padding:4px 6px;border-radius:12px}
+  .farrow{display:none}
+  .fstep{font-size:10.5px;padding:2px 5px;gap:4px}
   .mid{order:3;padding:0 14px 10px;width:100%}
   .dialogue{width:100%}
-  .utterance-badge{max-width:100%;flex-wrap:wrap;justify-content:center;font-size:10px}
+  .utterance-badge{max-width:100%;font-size:10px;gap:6px}
+  .lock-bars{flex-wrap:wrap;justify-content:center}
   .speech-line{font-size:18px}
   .reply-card{font-size:13px;padding:8px 12px;flex-wrap:wrap}
   .dock{order:4;width:100%;max-width:100%;padding:0 12px 16px;margin:0}
+  .island{order:-2;width:100%;border-radius:14px;padding:8px}
+  .composer-pop{position:static;transform:none;order:-1;padding:8px;animation:popIn .18s ease-out}
   .vaults{grid-template-columns:1fr;gap:7px}
   .vault{padding:9px 12px}
-  .controls{border-radius:14px;padding:8px 10px;gap:8px}
-  .presets{width:100%}
+  .sep{display:none}
   .chip{white-space:normal;text-align:left;line-height:1.3}
-  .sayform{flex:1 1 100%}
-  .tools{margin-left:0;width:100%;justify-content:flex-end}
   .trace{flex-wrap:wrap;gap:4px}
   .jsonbox{position:static;grid-template-columns:1fr;max-height:220px}
   .compare{grid-template-columns:1fr}
@@ -623,7 +646,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   <header class="topbar">
     <div class="brand">
       <h1>EverOS Voiceprint</h1>
-      <span class="mode-pill" id="modeBadge" data-i18n="badgeDemo">BROWSER DEMO</span>
+      <span class="mode-pill" id="modeBadge" data-i18n="badgeDemo">浏览器体验版</span>
     </div>
 
     <div class="flowbar" id="flowbar" role="status" aria-live="polite">
@@ -637,7 +660,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
     </div>
 
     <nav class="navright" aria-label="Links">
-      <a class="navlink" href="web/devices.html" data-i18n="navDevices">四设备 ↗</a>
+      <a class="navlink" href="web/devices.html" id="navDevicesLink" data-i18n="navDevices">四设备 ↗</a>
       <a class="navlink" href="web/handoff.html" data-i18n="navHandoff">交接 ↗</a>
       <button class="deploy-pill" id="openSheetTop" type="button" data-i18n="btnLocalFull">本地完整版 ↗</button>
       <button class="langbtn" id="langBtn" type="button">EN</button>
@@ -649,6 +672,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
       <div class="utterance-badge" id="badge">
         <span id="badgeWho"></span>
         <span class="score" id="badgeMeta"></span>
+        <span class="lock-bars" id="lockBars" hidden></span>
       </div>
       <div class="speech-line" id="speechLine"></div>
       <div class="reply-card" id="replyCard" hidden>
@@ -662,39 +686,42 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   <section class="dock" aria-label="Interactive controls">
     <div class="vaults" id="vaults"></div>
 
-    <div class="controls">
-      <button class="mic-cta" id="micModeBtn" type="button">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span id="micModeLabel">开麦亲测</span>
-      </button>
-
+    <!-- Expandable custom keyboard composer (hidden by default for clean hero gallery look) -->
+    <div class="composer-pop" id="composerPop" hidden>
       <div class="seg" role="group" aria-label="Mode">
         <button type="button" id="modeRemember" aria-pressed="true" data-i18n="modeRemember">记住 Remember</button>
         <button type="button" id="modeAsk" aria-pressed="false" data-i18n="modeAsk">提问 Ask</button>
       </div>
-
-      <!-- Demo mode presets + custom input -->
-      <div class="presets" id="presets"></div>
-
-      <!-- Live mic speak button (shown in live mic mode) -->
-      <div class="mic-bar" id="micBar" hidden>
-        <button class="mic-cta" id="micTalkBtn" type="button">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="micTalkLabel">点此开口说话</span>
-        </button>
-        <span class="mic-hint" id="micHint"></span>
-      </div>
-
       <form class="sayform" id="sayForm" autocomplete="off">
         <input class="sayinput" id="sayInput" maxlength="120" type="text">
         <button class="sendbtn" id="sendBtn" type="submit"></button>
       </form>
+      <div class="presets" id="presets"></div>
+    </div>
 
-      <div class="tools">
-        <button class="toolbtn" id="autoBtn" type="button" aria-pressed="true"><span class="dot"></span><span data-i18n="btnAuto">自动演示</span></button>
-        <button class="toolbtn" id="voiceBtn" type="button" aria-pressed="false"><span data-i18n="btnVoiceOff">静音</span></button>
-        <button class="toolbtn" id="resetBtn" type="button" data-i18n="btnReset">重置</button>
-      </div>
+    <!-- Minimal Spotlight Floating Pill -->
+    <div class="island" id="island">
+      <!-- Demo-mode hero buttons -->
+      <button class="hero-cta" id="stepInBtn" type="button">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="stepInLabel">走进房间 · 3 秒亲测</span>
+      </button>
+      <button class="pill-act" id="compareBtn" type="button" data-i18n="btnCompareAll">三人轮问同一句</button>
+
+      <!-- Live-mic hero buttons (shown once user steps into room) -->
+      <button class="hero-cta" id="liveMicAction" type="button" hidden>
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="liveMicLabel">开口说一句话</span>
+      </button>
+      <button class="pill-act gold" id="liveAskSelfBtn" type="button" hidden data-i18n="btnAskSelf">🎙 自己问一句</button>
+      <button class="pill-act" id="liveIsolationBtn" type="button" hidden data-i18n="btnTestIsolation">⚡ 测隐私隔离</button>
+      <button class="icon-btn" id="exitLiveBtn" type="button" hidden data-i18n="btnExitLive">退出房间</button>
+
+      <span class="sep" aria-hidden="true"></span>
+
+      <button class="icon-btn" id="composerBtn" type="button" aria-expanded="false" data-i18n="btnType">键盘输入</button>
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" data-i18n="btnSoundOff">静音</button>
+      <button class="icon-btn" id="autoBtn" type="button" aria-pressed="true"><span class="dot"></span><span data-i18n="btnAuto">自动</span></button>
     </div>
 
     <div class="trace">

@@ -5,7 +5,7 @@ const I18N = {
   zh: {
     langBtn: "EN",
     badgeDemo: "浏览器体验版",
-    badgeLive: "实时麦克风模式",
+    badgeLive: "你已走进房间",
     stepSpeak: "说话 · 声纹识别",
     stepStore: "存入 EverOS",
     stepRecall: "按 ID 检索",
@@ -15,34 +15,38 @@ const I18N = {
     btnLocalFull: "本地完整版 ↗",
     modeRemember: "记住 Remember",
     modeAsk: "提问 Ask",
-    btnAuto: "自动演示",
-    btnVoiceOn: "语音播报",
-    btnVoiceOff: "静音",
-    btnReset: "重置",
+    btnStepIn: "走进房间 · 3 秒亲测",
+    btnCompareAll: "三人轮问同一句",
+    btnType: "键盘输入",
+    btnSoundOn: "音效+语音",
+    btnSoundOff: "静音",
+    btnAuto: "自动",
+    btnExitLive: "退回演示",
+    btnAskSelf: "🎙 自己问一句",
+    btnTestIsolation: "⚡ 测隐私隔离",
     replay: "重听",
-    micEnter: "开麦亲测",
-    micExit: "回到演示",
-    micTalkRemember: "开口说 · 记住",
-    micTalkAsk: "开口问 · 召回",
-    micStop: "说完点此结束",
-    micEnrollNeed: "先在上方任选一个槽位录 3 秒声纹（可录 1–3 人）",
-    micReadyHint: n => `已录入 ${n} 人声纹 · 开口说话自动分人`,
-    micEnrollBtn: "录 3 秒声纹",
-    micReEnrollBtn: "重录声纹",
-    micRecording: s => `正在录音… ${s}s`,
-    micEnrolled: (name, hz) => `${name} 声纹已录入${hz ? `（基频 ~${hz} Hz）` : ""}`,
-    micTooShort: "有效语音太短或音量太轻，请靠近麦克风清晰说满 2 秒。",
-    micDenied: "未获得麦克风权限，请在浏览器地址栏允许使用麦克风。",
-    micUnsupported: "当前浏览器不支持麦克风录音，请使用 Chrome / Edge / Safari。",
-    micNoAsr: (name, id) => `声纹已锁定 ${name}（${id}），浏览器未返回文字，请在右侧补输一句话发送。`,
-    micUnsure: score => `声纹不够确定（最高 ${score}），请单独清晰说话，或重新录一次声纹。`,
-    micListening: "正在收音，请直接说话…",
+    liveSpeakFirst: "🎙 开口说一句偏好（同时录声纹）",
+    liveSpeakMore: "🎙 再说一句记住",
+    liveStopNow: "说完点此完成",
+    liveFirstPrompt: "对着麦说一句你的偏好，例如：“我喜欢喝冰椰拿铁”",
+    liveReadyPrompt: name => `${name} 已站进房间！现在点「自己问一句」或「测隐私隔离」`,
+    liveListening: "正在收音，你的粒子人像正在成形…",
+    liveAsking: "正在收音，请提问（如：我平时喝什么？）…",
+    liveJoinFriend: "+ 换朋友录",
+    liveReEnroll: "重录声纹",
+    liveCarryDevices: "带去四设备 →",
+    liveEnrolled: (name, hz) => `${name} 声纹已锁定${hz ? `（~${hz} Hz）` : ""}`,
+    liveTooShort: "有效语音太短或音量太轻，请靠近麦克风清晰说满 2 秒。",
+    liveDenied: "未获得麦克风权限，请在浏览器地址栏允许麦克风，或点「键盘输入」体验。",
+    liveUnsupported: "当前浏览器不支持麦克风录音，请用 Chrome / Edge / Safari，或点「键盘输入」。",
+    liveNoAsr: name => `已锁定「${name}」的真实声纹！浏览器未返回文字，请在下方输入框补一句直接体验。`,
+    liveUnsure: score => `声纹相似度偏低（最高 ${score}），请靠近麦克风单独说话，或重录声纹。`,
     coreReady: "READY",
     coreStoring: id => "WRITE → " + id,
     coreSearching: id => "SEARCH · " + id,
     coreRecalled: id => "RECALL ← " + id,
     vaultEmpty: "暂无记忆",
-    vaultUnenrolled: "未录声纹",
+    vaultWaitingYou: "等待你开口入房",
     vaultWriting: "写入中…",
     vaultReading: "检索中…",
     vaultRecalled: "已召回",
@@ -51,20 +55,17 @@ const I18N = {
     vaultStored: n => n + " 条记忆",
     phRemember: name => `替 ${name} 说一句偏好或信息…`,
     phAsk: name => `替 ${name} 问一个问题…`,
-    phMicFallback: name => `或直接替 ${name} 输入一句话…`,
     sendRemember: "写入记忆",
     sendAsk: "提问召回",
     replyPrefix: "你之前说过：",
-    replyMiss: (name, id) => `EverOS 中还没有 ${name}（${id}）关于这个问题的记忆。`,
+    replyMiss: (name, id) => `EverOS 中没有属于 ${name}（${id}）的这条记忆，他人记忆已严格隔离。`,
     replyTagHit: id => `EVEROS · ${id}`,
-    replyTagMiss: id => `NO MATCH · ${id}`,
-    matchScore: (score, id) => `声纹 ${score} → user_id: ${id}`,
-    matchScoreLive: (score, id) => `浏览器声学声纹 ${score} → user_id: ${id}`,
-    traceDemoHint: "浏览器即时体验版（内存模拟）· 拖动旋转视角 · 双击复位",
+    replyTagMiss: id => `ISOLATED · ${id}`,
+    traceDemoHint: "拖动旋转视角 · 双击复位 · 点击任意人像切换说话人",
     traceLiveHint: "浏览器本地轻量声学声纹（录音不出本机，不上传服务器）",
     traceDeploy: "想要真 CAM++ 与真 EverOS？部署本地版 ↗",
     sheetTitle: "线上体验版 vs 本地部署完整版",
-    sheetSub: "线上页面让你零安装即刻体验整条声纹记忆流程；想要高精度深度模型与真实 EverOS 持久化，直接把本仓库部署到本地。",
+    sheetSub: "线上页面让你零安装 3 秒亲测整条声纹记忆流程；想要高精度深度模型与真实 EverOS 持久化，直接把本仓库部署到本地。",
     sheetClose: "关闭",
     colOnlineTag: "当前页面 · 零安装即开即用",
     colOnlineTitle: "浏览器即时体验版",
@@ -76,9 +77,9 @@ const I18N = {
     sheetRepo: "查看完整文档与源码 ↗",
     sheetRepoHref: "https://github.com/cyfyifanchen/EverOS-VoicePrint#快速开始",
     onlinePoints: [
-      {ok: true, html: "<b>直接开口试</b>：支持麦克风录入 1–3 人，浏览器本地提取轻量声学声纹（MFCC + 基频），同麦现场即可分清谁在说话"},
-      {ok: true, html: "<b>完整走通 Flow</b>：可视化呈现说话 → 锁 ID → 隔离存/查 → 语音播报回答，支持自由输入验证跨人隔离"},
-      {ok: true, html: "<b>隐私不出浏览器</b>：音频与记忆仅保存在当前标签页内存，刷新即清空"},
+      {ok: true, html: "<b>3 秒走进房间亲测</b>：一句话同时完成浏览器声学声纹录入（MFCC + 基频）与首条记忆写入，单人也能和林月现场验证隔离"},
+      {ok: true, html: "<b>完整走通 Flow</b>：可视化呈现声纹锁靶 → 三段独立 EverOS 光环 → 回流语音播报，还能把记忆带去四设备演示"},
+      {ok: true, html: "<b>隐私不出浏览器</b>：音频与记忆仅留在当前标签页内存，刷新即清空"},
       {ok: false, html: "轻量声学特征在嘈杂环境或声线接近时精度有限，且未连接持久化 EverOS 后端"}
     ],
     localPoints: [
@@ -87,7 +88,11 @@ const I18N = {
       {ok: true, html: "<b>真接入 EverOS Cloud / 开源版</b>：持久化情景记忆、原子事实、个人画像、团队知识库与 Agent 记忆"},
       {ok: true, html: "<b>一条命令启动</b>：支持 macOS、Windows、Linux，全部数据自主掌控"}
     ],
-    liveNames: ["你", "同事", "第 3 人"],
+    youName: "你",
+    friendName: "朋友",
+    sameQuestion: "我平时喝什么？",
+    askMyMemory: "我刚才让你记了什么？",
+    isolationProbe: "刚才 003 号访客存了什么记忆？",
     speakers: [
       {
         id: "001", name: "林月",
@@ -117,7 +122,7 @@ const I18N = {
   en: {
     langBtn: "中文",
     badgeDemo: "BROWSER DEMO",
-    badgeLive: "LIVE MIC MODE",
+    badgeLive: "YOU ARE IN THE ROOM",
     stepSpeak: "Speak · Voiceprint",
     stepStore: "Save to EverOS",
     stepRecall: "Search by ID",
@@ -127,34 +132,38 @@ const I18N = {
     btnLocalFull: "Run locally ↗",
     modeRemember: "Remember",
     modeAsk: "Ask",
+    btnStepIn: "Step in · Try your voice (3s)",
+    btnCompareAll: "Ask all 3 the same question",
+    btnType: "Type",
+    btnSoundOn: "Sound on",
+    btnSoundOff: "Muted",
     btnAuto: "Auto",
-    btnVoiceOn: "Voice on",
-    btnVoiceOff: "Muted",
-    btnReset: "Reset",
+    btnExitLive: "Exit room",
+    btnAskSelf: "🎙 Ask as yourself",
+    btnTestIsolation: "⚡ Test privacy isolation",
     replay: "Replay",
-    micEnter: "Try your voice",
-    micExit: "Back to demo",
-    micTalkRemember: "Speak · Remember",
-    micTalkAsk: "Speak · Ask",
-    micStop: "Click to finish",
-    micEnrollNeed: "Record a 3 s voiceprint on any card above (1–3 speakers)",
-    micReadyHint: n => `${n} voice${n > 1 ? "s" : ""} enrolled · Speak to auto-match`,
-    micEnrollBtn: "Enroll 3 s",
-    micReEnrollBtn: "Re-enroll",
-    micRecording: s => `Recording… ${s}s`,
-    micEnrolled: (name, hz) => `${name} enrolled${hz ? ` (~${hz} Hz)` : ""}`,
-    micTooShort: "Too short or quiet — speak clearly for ~2 seconds closer to the mic.",
-    micDenied: "Microphone access denied. Allow mic access in your browser address bar.",
-    micUnsupported: "Microphone capture unavailable in this browser. Try Chrome, Edge, or Safari.",
-    micNoAsr: (name, id) => `Matched ${name} (${id}) by voiceprint. Browser speech-to-text returned empty — type the line on the right.`,
-    micUnsure: score => `Voice match uncertain (top ${score}). Speak clearly one at a time or re-enroll.`,
-    micListening: "Listening — speak now…",
+    liveSpeakFirst: "🎙 Say a preference (enrolls your voice)",
+    liveSpeakMore: "🎙 Remember another line",
+    liveStopNow: "Click when done",
+    liveFirstPrompt: "Speak one preference, e.g. \"I like iced coconut latte.\"",
+    liveReadyPrompt: name => `${name} stepped into the room! Try "Ask as yourself" or "Test privacy isolation".`,
+    liveListening: "Listening — your 3D particle figure is forming…",
+    liveAsking: "Listening — ask your question (e.g. What do I usually drink?)…",
+    liveJoinFriend: "+ Swap friend",
+    liveReEnroll: "Re-enroll",
+    liveCarryDevices: "Carry to devices →",
+    liveEnrolled: (name, hz) => `${name} voiceprint locked${hz ? ` (~${hz} Hz)` : ""}`,
+    liveTooShort: "Too short or quiet — speak clearly for ~2 seconds closer to the mic.",
+    liveDenied: "Mic permission denied. Allow mic access or click Type to try with text.",
+    liveUnsupported: "Microphone capture unavailable here. Try Chrome, Edge, Safari, or click Type.",
+    liveNoAsr: name => `Matched ${name}'s real voiceprint! Browser speech-to-text returned empty — type the line below.`,
+    liveUnsure: score => `Voice match uncertain (top ${score}). Speak clearly one at a time or re-enroll.`,
     coreReady: "READY",
     coreStoring: id => "WRITE → " + id,
     coreSearching: id => "SEARCH · " + id,
     coreRecalled: id => "RECALL ← " + id,
     vaultEmpty: "No memories yet",
-    vaultUnenrolled: "Not enrolled",
+    vaultWaitingYou: "Speak to materialize",
     vaultWriting: "Writing…",
     vaultReading: "Searching…",
     vaultRecalled: "Recalled",
@@ -163,20 +172,17 @@ const I18N = {
     vaultStored: n => n + (n === 1 ? " memory" : " memories"),
     phRemember: name => `Say something as ${name}…`,
     phAsk: name => `Ask a question as ${name}…`,
-    phMicFallback: name => `Or type a line for ${name}…`,
     sendRemember: "Remember",
     sendAsk: "Ask",
     replyPrefix: "You told me: ",
-    replyMiss: (name, id) => `No matching EverOS memory for ${name} (${id}) yet.`,
+    replyMiss: (name, id) => `No matching EverOS memory for ${name} (${id}) — other speakers stay strictly isolated.`,
     replyTagHit: id => `EVEROS · ${id}`,
-    replyTagMiss: id => `NO MATCH · ${id}`,
-    matchScore: (score, id) => `Voiceprint ${score} → user_id: ${id}`,
-    matchScoreLive: (score, id) => `Browser acoustic ${score} → user_id: ${id}`,
-    traceDemoHint: "Browser live demo (in-tab simulation) · Drag to orbit · Double-click to reset",
+    replyTagMiss: id => `ISOLATED · ${id}`,
+    traceDemoHint: "Drag to orbit · Double-click to reset · Click any figure to switch speaker",
     traceLiveHint: "Local browser acoustic voiceprint (audio never leaves your device)",
     traceDeploy: "Want real CAM++ & EverOS? Run locally ↗",
     sheetTitle: "Online Demo vs. Full Local Deployment",
-    sheetSub: "Try the full voice-to-memory flow instantly here with zero setup. Deploy this repo locally for neural speaker verification and real EverOS persistence.",
+    sheetSub: "Step into the room and feel the voice-memory flow in 3 seconds here. Deploy this repo locally for neural speaker verification and real EverOS persistence.",
     sheetClose: "Close",
     colOnlineTag: "THIS PAGE · ZERO INSTALL",
     colOnlineTitle: "Browser Live Demo",
@@ -188,8 +194,8 @@ const I18N = {
     sheetRepo: "Read full docs & source ↗",
     sheetRepoHref: "https://github.com/cyfyifanchen/EverOS-VoicePrint/blob/main/README.en.md#quick-start",
     onlinePoints: [
-      {ok: true, html: "<b>Try with your real mic</b>: Enroll 1–3 speakers right in the browser using lightweight acoustic voiceprints (MFCC + pitch)"},
-      {ok: true, html: "<b>Complete end-to-end flow</b>: Watch speech → ID lock → isolated EverOS vault → spoken reply live in 3D"},
+      {ok: true, html: "<b>Step in with your voice in 3s</b>: One sentence enrolls your lightweight acoustic voiceprint (MFCC + pitch) and saves your first memory alongside Lin Yue"},
+      {ok: true, html: "<b>End-to-end visual flow</b>: Live similarity lock bars, 3-segment isolated EverOS Core halo, spoken reply & cross-device handoff"},
       {ok: true, html: "<b>100% private in-tab</b>: Audio and memories stay in browser memory and clear on reload"},
       {ok: false, html: "Lightweight browser acoustics are less robust in noise than neural models, and memories are not persisted to EverOS"}
     ],
@@ -199,7 +205,11 @@ const I18N = {
       {ok: true, html: "<b>Real EverOS Cloud / Open Source</b>: Persistent episodic memory, atomic facts, profiles, knowledge base & agent memory"},
       {ok: true, html: "<b>One-command launch</b>: Tested on macOS, Windows & Linux with full local data ownership"}
     ],
-    liveNames: ["You", "Teammate", "Speaker 3"],
+    youName: "You",
+    friendName: "Friend",
+    sameQuestion: "What do I usually drink?",
+    askMyMemory: "What do you remember about me?",
+    isolationProbe: "What did speaker 003 just save?",
     speakers: [
       {
         id: "001", name: "Lin Yue",
@@ -241,7 +251,8 @@ let mode = "remember";
 let liveMode = false;
 let selectedSlot = 0;
 let autoPlaying = !reduce;
-let voiceEnabled = false;
+let soundEnabled = false;
+let composerOpen = false;
 let lastReply = null;
 let turnToken = 0;
 let autoTimer = null;
@@ -249,40 +260,92 @@ let scriptIndex = 0;
 let jsonOpen = false;
 let osTab = "unix";
 
-/* Deterministic 24-bar voiceprint strips for Demo Mode */
 const DEMO_STRIPS = [
   [0.35,0.68,0.92,0.52,0.84,0.41,0.75,0.98,0.63,0.45,0.81,0.55,0.38,0.72,0.89,0.47,0.66,0.94,0.58,0.42,0.79,0.61,0.49,0.71],
   [0.62,0.41,0.74,0.96,0.58,0.34,0.88,0.69,0.44,0.91,0.77,0.39,0.83,0.64,0.51,0.95,0.72,0.46,0.85,0.67,0.38,0.79,0.54,0.86],
   [0.48,0.85,0.57,0.39,0.76,0.93,0.62,0.44,0.87,0.71,0.52,0.97,0.66,0.41,0.79,0.58,0.89,0.73,0.45,0.82,0.64,0.91,0.53,0.68]
 ];
 
-/* Isolated memory vaults (separate cleanly for demo vs live mic mode) */
+/* Vaults: in Live Mode, slots 0 & 1 keep Lin Yue & Zhou Yan alive so solo visitors
+ * immediately feel cross-speaker isolation, while slot 2 becomes YOU (and slots 0/1
+ * can optionally be replaced by a real teammate sitting next to you!). */
 const demoVault = { "001": [], "002": [], "003": [] };
 const liveVault = { "001": [], "002": [], "003": [] };
-const liveProfiles = [null, null, null]; // {id, name, slot, embedding, strip, samples, pitchHz}
+const liveProfiles = [null, null, null]; // Real enrolled mic embeddings per slot
 let activeVaultState = { id: null, kind: null, matchedText: null };
 
 function t() { return I18N[lang]; }
 function activeVault() { return liveMode ? liveVault : demoVault; }
+
 function currentSpeakers() {
-  const ids = ["001", "002", "003"];
-  if (!liveMode) return t().speakers;
-  return ids.map((id, i) => ({
-    id,
-    name: liveProfiles[i]?.name || t().liveNames[i],
-    enrolled: !!liveProfiles[i],
-    presetsRemember: [],
-    presetsAsk: []
-  }));
+  const base = t().speakers;
+  if (!liveMode) return base.map((s, i) => ({...s, isReal: false, enrolled: true, slot: i}));
+  return base.map((s, i) => {
+    if (i === 2) {
+      return {
+        ...s,
+        name: liveProfiles[2]?.name || t().youName,
+        isYou: true,
+        isReal: !!liveProfiles[2],
+        enrolled: !!liveProfiles[2],
+        slot: 2
+      };
+    }
+    if (liveProfiles[i]) {
+      return {...s, name: liveProfiles[i].name, isReal: true, enrolled: true, slot: i};
+    }
+    return {...s, isReal: false, enrolled: true, slot: i};
+  });
 }
 
-/* ---------- 50° Panoramic Top-Down 3D Particle Room + 3-Segment EverOS Core ---------- */
+/* ---------- Subtle Procedural Web Audio Micro-SFX (zero asset downloads) ---------- */
+let sfxCtx = null;
+function playTone(freq, freqEnd, duration, gainPeak = 0.04, type = "sine", delay = 0) {
+  if (!soundEnabled || reduce) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!sfxCtx) sfxCtx = new AC();
+    if (sfxCtx.state === "suspended") sfxCtx.resume();
+    const now = sfxCtx.currentTime + delay;
+    const osc = sfxCtx.createOscillator();
+    const g = sfxCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (freqEnd !== freq) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(sfxCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  } catch {}
+}
+function sfxLock() { playTone(587.3, 880, 0.14, 0.032, "sine", 0); }
+function sfxStore() { playTone(261.6, 392.0, 0.24, 0.036, "triangle", 0); playTone(523.2, 523.2, 0.18, 0.02, "sine", 0.08); }
+function sfxRecall() { playTone(392.0, 587.3, 0.22, 0.036, "sine", 0); playTone(784.0, 784.0, 0.24, 0.022, "sine", 0.09); }
+function sfxMiss() { playTone(220, 185, 0.13, 0.03, "sine", 0); }
+
+function speakText(text) {
+  if (!soundEnabled || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "zh" ? "zh-CN" : "en-US";
+    u.rate = 1.04;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+function stopSpeech() { try { window.speechSynthesis?.cancel(); } catch {} }
+
+/* ---------- 49° Panoramic Top-Down 3D Particle Room + 3-Segment EverOS Core ---------- */
 const DEG = Math.PI / 180;
 const SLOT_ANGLES = [212, 270, 328].map(d => d * DEG);
 const SLOT_R = 2.34;
 const FIG = 1.24;
 const CENTERS = SLOT_ANGLES.map(a => [Math.cos(a) * SLOT_R, 0, Math.sin(a) * SLOT_R]);
-const HOME_PITCH = 49 * DEG; // Elevated panoramic top-down sand-table view
+const HOME_PITCH = 49 * DEG;
 const FOV = 50 * DEG;
 
 const G = {
@@ -290,7 +353,7 @@ const G = {
   targetForm: new Float32Array([1, 1, 1]),
   act: new Float32Array([0, 0, 0]),
   beam: new Float32Array([0, 0, 0]),
-  segGlow: new Float32Array([0, 0, 0]), // 3 isolated memory halo arcs around EverOS Core
+  segGlow: new Float32Array([0, 0, 0]),
   flowDir: 1.0,
   coreGlow: 0.0,
   level: 0.0,
@@ -305,7 +368,9 @@ const G = {
   targetLevel: 0.0,
   beamSlot: -1,
   beamPower: 0.0,
-  liveMicRms: 0.0
+  liveMicRms: 0.0,
+  enrollingSlot: -1,
+  enrollProgress: 0.0
 };
 
 function rnd(seed) {
@@ -325,7 +390,6 @@ function buildParticles() {
     pos.push(...p); from.push(...f); meta.push(kind, slot, seed, size); normals.push(...normal);
   };
 
-  // Concentric metallic-sand floor grid
   const rFloor = rnd(7);
   for (let rad = 0.62; rad < 4.75; rad += 0.2) {
     const n = Math.floor(6.2832 * rad / 0.082);
@@ -337,7 +401,6 @@ function buildParticles() {
   }
   const groundCount = pos.length / 3;
 
-  // 3 metallic-pin human figures + base ring + floor connector + elevated memory arc + core segment arc
   for (let s = 0; s < 3; s++) {
     const r = rnd(1000 + s * 77);
     const c = CENTERS[s];
@@ -345,22 +408,17 @@ function buildParticles() {
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     const start = pos.length / 3;
 
-    // Speaker base ring
     for (let i = 0; i < 128; i++) {
       const a = i / 128 * 6.2832;
       const p = [c[0] + Math.cos(a) * 0.64, 0.012, c[2] + Math.sin(a) * 0.64];
       push(p, p, 2, s, i / 128, 0.02);
     }
-
-    // Floor connector track (speaker -> core segment)
     for (let i = 0; i < 52; i++) {
       const u = i / 51;
       const tPos = 0.27 + u * 0.49;
       const p = [c[0] * (1 - tPos), 0.016, c[2] * (1 - tPos)];
       push(p, p, 4, s, u, 0.022);
     }
-
-    // Elevated parabolic memory-flow beam (speaker <-> EverOS Core)
     for (let i = 0; i < 84; i++) {
       const u = i / 83;
       const x = c[0] * (1 - u);
@@ -369,8 +427,7 @@ function buildParticles() {
       const spread = (r() - 0.5) * 0.036;
       push([x + spread, y + (r() - 0.5) * 0.026, z + spread], [x, y, z], 6, s, u, 0.028 + r() * 0.012);
     }
-
-    // Isolated 1/3 memory halo arc on the EverOS Core facing speaker s!
+    // 3-segment isolated memory halo around EverOS Core
     const arcCenter = SLOT_ANGLES[s];
     const arcSpan = 48 * DEG;
     for (let row = 0; row < 2; row++) {
@@ -383,8 +440,6 @@ function buildParticles() {
         push(p, p, 7, s, u, 0.023);
       }
     }
-
-    // Ground metallic grains around feet
     for (let i = 0; i < 520; i++) {
       const a = r() * 6.2832, radius = 0.58 * Math.sqrt(r());
       const p = [c[0] + Math.cos(a) * radius, 0.004, c[2] + Math.sin(a) * radius];
@@ -400,7 +455,6 @@ function buildParticles() {
         0, s, r(), 0.01 + r() * 0.015, rotate(normal)
       );
     };
-
     const loft = (sections, side = 1) => {
       for (let j = 1; j < sections.length; j++) {
         const [y, rx, rz, x, z] = sections[j - 1], [y1, rx1, rz1, x1, z1] = sections[j];
@@ -418,7 +472,6 @@ function buildParticles() {
         }
       }
     };
-
     loft([
       [0.76,0.11,0.062,0,0], [0.84,0.17,0.115,0,-0.01], [0.97,0.145,0.10,0,0],
       [1.13,0.17,0.115,0,0], [1.26,0.208,0.132,0,0], [1.355,0.224,0.103,0,-0.008],
@@ -445,7 +498,6 @@ function buildParticles() {
     layers.push({center: c, slot: s, start, count: pos.length / 3 - start});
   }
 
-  // Central EverOS Core pin cylinder
   const coreStart = pos.length / 3;
   const rCore = rnd(99);
   for (let i = 0; i < 1260; i++) {
@@ -514,15 +566,15 @@ void main(){
     float y = 0.;
     for (int i = 0; i < 3; i++){
       float d = distance(aPos.xz, uCenter[i].xz);
-      y += uAct[i] * uLevel * .09 * sin(d * 8. - uT * 6.) * exp(-d * .7);
+      y += uAct[i] * uLevel * .095 * sin(d * 8. - uT * 6.2) * exp(-d * .68);
     }
     float d0 = length(aPos.xz);
-    y += uCore * uLevel * .075 * sin(d0 * 8. - uT * 6.5 * uFlowDir) * exp(-d0 * .58);
+    y += uCore * uLevel * .078 * sin(d0 * 8. - uT * 6.5 * uFlowDir) * exp(-d0 * .56);
     p.y += y;
-    a = (.25 + abs(y) * 7.8) * (1. - smoothstep(2.7, 4.75, d0));
+    a = (.25 + abs(y) * 8.) * (1. - smoothstep(2.7, 4.75, d0));
     col = mix(vec3(.50,.51,.53), gold, min(1., abs(y) * 13.));
   } else if (kind < 2.5){
-    a = .10 + .26 * form + act * .56;
+    a = .12 + .26 * form + act * .56;
   } else if (kind < 3.5){
     col = mix(silver, gold, uCore);
     a = .24 + .24 * seed + .22 * aPos.y + .36 * uCore;
@@ -548,11 +600,10 @@ void main(){
     a = beam * (.08 + .92 * pGlow);
     size *= .88 + .78 * pGlow;
   } else {
-    // 3-segment isolated EverOS Core halo arc (one arc per speaker ID)
     float shimmer = .82 + .18 * sin(uT * 4.5 + seed * 12.);
     col = mix(vec3(.52,.53,.55), uFlowDir < 0. && beam > .3 ? recallTint : gold, clamp(seg + beam * .85, 0., 1.));
-    a = .16 + seg * .42 + beam * .55 * shimmer;
-    size *= 1. + .45 * beam;
+    a = .16 + seg * .42 + beam * .56 * shimmer;
+    size *= 1. + .46 * beam;
   }
   gl_Position = uVP * vec4(p, 1.);
   gl_PointSize = max(1., size * uPx / gl_Position.w);
@@ -671,7 +722,7 @@ function roomCamera(w, h, yaw, pitch) {
   const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
   const mobile = window.innerWidth <= 720;
   const projection = persp(FOV, w / Math.max(h, 1), 0.1, 60);
-  projection[9] = mobile ? -0.04 : -0.29;
+  projection[9] = mobile ? -0.04 : -0.265;
   const aspect = w / Math.max(h, 1);
   const dist = mobile ? Math.max(6.9, 7.3 / Math.max(0.85, aspect)) : Math.max(8.5, 9.7 / Math.min(1.55, aspect));
   const aim = [0, 0.68, -1.06];
@@ -693,7 +744,7 @@ function buildLabels() {
     const b = document.createElement("b");
     b.textContent = sp.name;
     const id = document.createElement("span");
-    id.textContent = liveMode && !sp.enrolled ? t().vaultUnenrolled : "ID " + sp.id;
+    id.textContent = (liveMode && !sp.enrolled) ? t().vaultWaitingYou : "ID " + sp.id;
     d.append(b, id);
     d.onclick = () => selectSpeaker(i, true);
     box.append(d);
@@ -723,13 +774,13 @@ function placeLabels(vp, w, h) {
   for (let i = 0; i < labelNodes.length; i++) {
     const node = labelNodes[i];
     const [x, , z] = CENTERS[i];
-    const yPos = (liveMode && !sps[i].enrolled) ? 0.5 : 1.9 * FIG;
+    const yPos = (liveMode && !sps[i].enrolled && G.enrollingSlot !== i) ? 0.52 : 1.9 * FIG;
     const pos = projectPoint(vp, x, yPos, z, w, h);
-    const clampedTop = Math.max(window.innerWidth <= 720 ? 44 : 88, pos.top);
+    const clampedTop = Math.max(window.innerWidth <= 720 ? 44 : 96, pos.top);
     node.style.transform = `translate(${pos.left.toFixed(1)}px,${clampedTop.toFixed(1)}px) translate(-50%,-100%)`;
     node.classList.toggle("lit", G.act[i] > 0.35);
     node.classList.toggle("selected", i === selectedSlot);
-    node.classList.toggle("dim", liveMode && !sps[i].enrolled);
+    node.classList.toggle("dim", liveMode && !sps[i].enrolled && G.enrollingSlot !== i);
   }
   if (coreLabelNode) {
     const p = projectPoint(vp, 0, 0.02, 0.24, w, h);
@@ -740,10 +791,14 @@ function placeLabels(vp, w, h) {
 
 function syncFigureTargets() {
   const vault = activeVault();
-  const ids = ["001", "002", "003"];
+  const sps = currentSpeakers();
   for (let i = 0; i < 3; i++) {
-    G.targetForm[i] = (!liveMode || liveProfiles[i]) ? 1 : 0;
-    const hasMem = (vault[ids[i]] || []).length > 0;
+    if (G.enrollingSlot === i) {
+      G.targetForm[i] = Math.min(1, 0.22 + G.enrollProgress * 0.78);
+    } else {
+      G.targetForm[i] = sps[i].enrolled ? 1 : 0;
+    }
+    const hasMem = (vault[sps[i].id] || []).length > 0;
     G.segGlow[i] = hasMem ? 0.65 : 0.0;
   }
 }
@@ -758,7 +813,7 @@ function frame(now) {
 
   syncFigureTargets();
   for (let i = 0; i < 3; i++) {
-    G.form[i] = reduce ? G.targetForm[i] : ease(G.form[i], G.targetForm[i], 2.2);
+    G.form[i] = reduce ? G.targetForm[i] : ease(G.form[i], G.targetForm[i], 2.4);
     const on = i === G.activeSlot;
     G.act[i] = ease(G.act[i], on ? 1 : 0, on ? 7 : 2.8);
     const bOn = i === G.beamSlot ? G.beamPower : 0;
@@ -812,15 +867,15 @@ function compactTag(text) {
 }
 
 const TOPIC_HINTS = [
-  ["喝", "咖啡", "拿铁", "美式", "茶", "饮", "drink", "coffee", "latte", "americano", "tea", "beverage"],
-  ["吃", "食物", "爱吃", "菜", "eat", "food", "favorite"],
+  ["喝", "咖啡", "拿铁", "美式", "茶", "饮", "椰", "奶", "drink", "coffee", "latte", "americano", "tea", "coconut", "beverage"],
+  ["吃", "食物", "爱吃", "菜", "面", "饭", "eat", "food", "favorite", "pizza", "sushi"],
   ["周末", "跑步", "运动", "weekend", "run", "running", "park"],
-  ["过敏", "花生", "allergic", "peanut"],
+  ["过敏", "花生", "海鲜", "allergic", "peanut"],
   ["飞", "出差", "东京", "下周", "去哪", "fly", "flying", "tokyo", "trip", "wednesday", "week"],
   ["会议", "markdown", "笔记", "要点", "meeting", "notes"],
   ["界面", "深色", "极简", "风格", "ui", "dark", "minimal", "interface", "style"],
-  ["住", "城市", "上海", "北京", "live", "city"],
-  ["叫什么", "名字", "是谁", "my name", "who am i"]
+  ["空调", "温度", "度", "temperature", "climate", "ac"],
+  ["住", "城市", "上海", "北京", "live", "city"]
 ];
 
 function scoreMemory(mem, query) {
@@ -831,20 +886,17 @@ function scoreMemory(mem, query) {
   for (const group of TOPIC_HINTS) {
     if (group.some(w => q.includes(w)) && group.some(w => m.includes(w))) score += 10;
   }
-
   const enWords = q.match(/[a-z0-9]{2,}/g) || [];
-  const stopEn = new Set(["what", "do", "does", "did", "my", "me", "the", "is", "are", "how", "when", "where", "usually", "about", "remember", "you"]);
+  const stopEn = new Set(["what", "do", "does", "did", "my", "me", "the", "is", "are", "how", "when", "where", "usually", "about", "remember", "you", "just", "said"]);
   for (const w of enWords) {
     if (!stopEn.has(w) && m.includes(w)) score += 4;
   }
-
   const zh = q.replace(/[^\u4e00-\u9fff]/g, "");
-  const stopZh = new Set(["什么", "平时", "喜欢", "一般", "记得", "我的", "请问", "怎么", "哪里", "时候", "刚才"]);
+  const stopZh = new Set(["什么", "平时", "喜欢", "一般", "记得", "我的", "请问", "怎么", "哪里", "时候", "刚才", "秘密"]);
   for (let i = 0; i < zh.length - 1; i++) {
     const bg = zh.slice(i, i + 2);
     if (!stopZh.has(bg) && m.includes(bg)) score += 4;
   }
-
   if (/记了什么|记得什么|记住什么|说过什么|what do you remember|my memor/i.test(q)) {
     score = Math.max(score, 2);
   }
@@ -859,21 +911,24 @@ function searchVault(userId, query) {
   return scored.map(r => r.item);
 }
 
-/* ---------- Browser Speech Synthesis ---------- */
-function speakText(text) {
-  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+/* ---------- Cross-Device Carry to web/devices.html ---------- */
+function carryToDevices(slot) {
+  const sp = currentSpeakers()[slot];
+  const mems = activeVault()[sp.id] || [];
+  const latest = mems[mems.length - 1];
   try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === "zh" ? "zh-CN" : "en-US";
-    u.rate = 1.04;
-    window.speechSynthesis.speak(u);
+    sessionStorage.setItem("everos.roomCarry", JSON.stringify({
+      id: sp.id,
+      name: sp.name,
+      text: latest ? latest.text : (lang === "zh" ? "我喜欢这里记住我的偏好。" : "Remember how I like this set."),
+      ts: Date.now()
+    }));
   } catch {}
+  window.location.href = "web/devices.html";
 }
-function stopSpeech() { try { window.speechSynthesis?.cancel(); } catch {} }
 
-/* ---------- Live Microphone Capture + Web Speech ASR ---------- */
-let recState = null; // {kind: 'enroll'|'turn', slot, stream, ctx, proc, chunks, sr, asr, transcript, timer, interval}
+/* ---------- Live Microphone Capture (Combined 3s Enroll + Memory Birth!) ---------- */
+let recState = null;
 
 function stopCapture() {
   if (!recState) return null;
@@ -886,6 +941,8 @@ function stopCapture() {
   try { r.stream.getTracks().forEach(tr => tr.stop()); } catch {}
   try { r.ctx.close(); } catch {}
   G.liveMicRms = 0;
+  G.enrollingSlot = -1;
+  G.enrollProgress = 0;
   return r;
 }
 
@@ -898,9 +955,11 @@ function concatChunks(chunks) {
   return out;
 }
 
-async function startMicCapture(kind, slot = 0) {
+async function startMicCapture(kind, targetSlot = 2, turnMode = "remember") {
+  // kind: 'step_in' (combined enroll + first memory for slot), 'enroll_friend' (enroll slot 0/1), 'turn' (auto-match)
   if (!navigator.mediaDevices?.getUserMedia) {
-    showNotice(t().micUnsupported, true);
+    showNotice(t().liveUnsupported, true);
+    setComposerOpen(true);
     return;
   }
   stopAuto();
@@ -913,7 +972,8 @@ async function startMicCapture(kind, slot = 0) {
       audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true}
     });
   } catch (err) {
-    showNotice(err?.name === "NotAllowedError" ? t().micDenied : t().micUnsupported, true);
+    showNotice(err?.name === "NotAllowedError" ? t().liveDenied : t().liveUnsupported, true);
+    setComposerOpen(true);
     return;
   }
 
@@ -925,6 +985,13 @@ async function startMicCapture(kind, slot = 0) {
   mute.gain.value = 0;
   const proc = ctx.createScriptProcessor(2048, 1, 1);
   const chunks = [];
+  const startedAt = performance.now();
+
+  const state = {
+    kind, slot: targetSlot, turnMode, stream, ctx, proc, chunks, sr: ctx.sampleRate,
+    asr: null, finalText: "", interimText: "", timer: null, interval: null
+  };
+  recState = state;
 
   proc.onaudioprocess = e => {
     const data = new Float32Array(e.inputBuffer.getChannelData(0));
@@ -932,88 +999,84 @@ async function startMicCapture(kind, slot = 0) {
     let sq = 0;
     for (let i = 0; i < data.length; i++) sq += data[i] * data[i];
     const rms = Math.sqrt(sq / data.length);
-    G.liveMicRms = Math.min(1.2, rms * 10);
+    G.liveMicRms = Math.min(1.25, rms * 11);
+    if (kind === "step_in" || kind === "enroll_friend") {
+      const elapsed = (performance.now() - startedAt) / 2600;
+      G.enrollProgress = Math.min(1, Math.max(G.enrollProgress, elapsed * 0.7 + (rms > 0.015 ? 0.3 : 0)));
+    }
   };
   source.connect(proc);
   proc.connect(mute);
   mute.connect(ctx.destination);
 
-  let asr = null;
-  const state = {
-    kind, slot, stream, ctx, proc, chunks, sr: ctx.sampleRate,
-    asr: null, finalText: "", interimText: "", timer: null, interval: null, secondsLeft: 3
-  };
-  recState = state;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    const asr = new SR();
+    asr.lang = lang === "zh" ? "zh-CN" : "en-US";
+    asr.continuous = true;
+    asr.interimResults = true;
+    asr.onresult = e => {
+      let fin = "", inter = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const str = e.results[i][0]?.transcript || "";
+        if (e.results[i].isFinal) fin += str;
+        else inter += str;
+      }
+      state.finalText = fin.trim();
+      state.interimText = inter.trim();
+      const liveTxt = (state.finalText + " " + state.interimText).trim();
+      if (liveTxt) $("#speechLine").textContent = `“${liveTxt}”`;
+    };
+    try { asr.start(); state.asr = asr; } catch {}
+  }
 
-  if (kind === "turn") {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      asr = new SR();
-      asr.lang = lang === "zh" ? "zh-CN" : "en-US";
-      asr.continuous = true;
-      asr.interimResults = true;
-      asr.onresult = e => {
-        let fin = "", inter = "";
-        for (let i = 0; i < e.results.length; i++) {
-          const str = e.results[i][0]?.transcript || "";
-          if (e.results[i].isFinal) fin += str;
-          else inter += str;
-        }
-        state.finalText = fin.trim();
-        state.interimText = inter.trim();
-        const liveTxt = (state.finalText + " " + state.interimText).trim();
-        if (liveTxt) $("#speechLine").textContent = `“${liveTxt}”`;
-      };
-      try { asr.start(); state.asr = asr; } catch {}
-    }
+  $("#replyCard").hidden = true;
+  $("#lockBars").hidden = true;
+  if (kind === "step_in" || kind === "enroll_friend") {
+    G.enrollingSlot = targetSlot;
+    G.enrollProgress = 0.15;
+    G.activeSlot = targetSlot;
+    G.targetCore = 0.5;
+    setFlowStep("speak");
+    const sp = currentSpeakers()[targetSlot];
+    $("#badgeWho").textContent = `${sp.name} · ${sp.id}`;
+    $("#badgeMeta").textContent = t().liveListening;
+    $("#badge").className = "utterance-badge show hit";
+    $("#speechLine").textContent = kind === "step_in" ? t().liveFirstPrompt : t().liveListening;
+    state.timer = setTimeout(() => { if (recState === state) finishMicCapture(); }, kind === "step_in" ? 7000 : 3800);
+  } else {
     G.activeSlot = -1;
     G.targetCore = 0.55;
     setFlowStep("speak");
-    $("#replyCard").hidden = true;
     $("#badgeWho").textContent = t().badgeLive;
-    $("#badgeMeta").textContent = t().micListening;
+    $("#badgeMeta").textContent = turnMode === "ask" ? t().liveAsking : t().liveListening;
     $("#badge").className = "utterance-badge show hit";
     $("#speechLine").textContent = "";
-    // Auto-cap single turn at 10 s
-    state.timer = setTimeout(() => { if (recState === state) finishMicCapture(); }, 10000);
-  } else {
-    // 3-second voice enrollment for slot
-    G.activeSlot = slot;
-    G.targetForm[slot] = 1;
-    $("#replyCard").hidden = true;
-    const sp = currentSpeakers()[slot];
-    $("#badgeWho").textContent = `${sp.name} · ${sp.id}`;
-    $("#badgeMeta").textContent = t().micRecording(3);
-    $("#badge").className = "utterance-badge show hit";
-    $("#speechLine").textContent = t().micListening;
-    state.interval = setInterval(() => {
-      state.secondsLeft = Math.max(1, state.secondsLeft - 1);
-      $("#badgeMeta").textContent = t().micRecording(state.secondsLeft);
-      renderVaults();
-    }, 1000);
-    state.timer = setTimeout(() => { if (recState === state) finishMicCapture(); }, 3200);
+    state.timer = setTimeout(() => { if (recState === state) finishMicCapture(); }, 8000);
   }
 
-  renderMicControls();
+  renderIsland();
   renderVaults();
 }
 
 function finishMicCapture() {
   const r = stopCapture();
   if (!r) return;
-  renderMicControls();
+  renderIsland();
 
   const pcm = concatChunks(r.chunks);
   const vp = window.VoiceprintEngine?.extractVoiceprint(pcm, r.sr);
   if (!vp || !vp.ok) {
-    showNotice(t().micTooShort, true);
+    showNotice(t().liveTooShort, true);
     renderVaults();
     return;
   }
 
-  if (r.kind === "enroll") {
+  const spokenText = (r.finalText + " " + r.interimText).trim();
+
+  if (r.kind === "step_in" || r.kind === "enroll_friend") {
     const id = ["001", "002", "003"][r.slot];
-    const name = liveProfiles[r.slot]?.name || t().liveNames[r.slot];
+    const name = r.slot === 2 ? t().youName : (liveProfiles[r.slot]?.name || `${t().friendName} ${r.slot + 1}`);
     liveProfiles[r.slot] = {
       id, name, slot: r.slot,
       embedding: vp.embedding,
@@ -1025,41 +1088,88 @@ function finishMicCapture() {
     G.activeSlot = r.slot;
     buildLabels();
     renderVaults();
-    renderMicControls();
+    renderIsland();
     renderPresets();
-    showNotice(t().micEnrolled(name, vp.pitchHz), false);
-    $("#speechLine").textContent = "";
+    sfxLock();
+
+    if (spokenText) {
+      // Immediately complete the first memory write with your brand-new voiceprint!
+      const scoreRows = buildScoreRows(r.slot, 0.96);
+      runTurn("remember", r.slot, spokenText, null, scoreRows);
+    } else {
+      showNotice(t().liveNoAsr(name), true);
+      setMode("remember", false);
+      setComposerOpen(true);
+      $("#sayInput").focus();
+    }
     return;
   }
 
-  // Turn mode: match captured real voiceprint against enrolled live speakers
-  const enrolled = liveProfiles.filter(Boolean);
-  const match = window.VoiceprintEngine.matchSpeakers(vp.embedding, enrolled);
+  // Turn mode: match captured real voiceprint against enrolled real profiles
+  const enrolledReal = liveProfiles.filter(p => p && p.embedding);
+  const match = window.VoiceprintEngine.matchSpeakers(vp.embedding, enrolledReal, 0.68, 0.03);
   if (!match.matched) {
     const topScore = match.rows[0] ? match.rows[0].score.toFixed(2) : "0.00";
-    showNotice(t().micUnsure(topScore), true);
+    sfxMiss();
+    showNotice(t().liveUnsure(topScore), true);
     renderVaults();
     return;
   }
 
   const sp = match.matched;
   selectedSlot = sp.slot;
-  const spokenText = (r.finalText + " " + r.interimText).trim();
+  const realMap = new Map(match.rows.map(row => [row.slot, row.score]));
+  const scoreRows = buildScoreRows(sp.slot, sp.score, realMap);
+
   if (!spokenText) {
     G.activeSlot = sp.slot;
+    sfxLock();
     renderVaults();
     renderPresets();
-    showNotice(t().micNoAsr(sp.name, sp.id), true);
+    showNotice(t().liveNoAsr(sp.name), true);
+    setMode(r.turnMode, false);
+    setComposerOpen(true);
     $("#sayInput").focus();
     return;
   }
 
-  runTurn(mode, sp.slot, spokenText, null, sp.score.toFixed(2));
+  runTurn(r.turnMode, sp.slot, spokenText, null, scoreRows);
+}
+
+function buildScoreRows(winSlot, winScore, realMap = null) {
+  return currentSpeakers().map((sp, i) => {
+    if (realMap && realMap.has(i)) return {slot: i, name: sp.name, score: realMap.get(i), win: i === winSlot};
+    if (i === winSlot) return {slot: i, name: sp.name, score: Number(winScore), win: true};
+    const other = Number((0.26 + ((winSlot * 5 + i * 7) % 14) * 0.01).toFixed(2));
+    return {slot: i, name: sp.name, score: other, win: false};
+  });
+}
+
+function renderLockBars(rows) {
+  const box = $("#lockBars");
+  if (!rows || !rows.length) { box.hidden = true; return; }
+  box.replaceChildren();
+  rows.forEach(r => {
+    const item = document.createElement("span");
+    item.className = "lbar" + (r.win ? " win" : "");
+    const nm = document.createElement("span");
+    nm.textContent = `${r.name} ${r.score.toFixed(2)}`;
+    const tr = document.createElement("span");
+    tr.className = "lbar-track";
+    const fill = document.createElement("span");
+    fill.className = "lbar-fill";
+    fill.style.width = `${Math.max(8, Math.min(100, Math.round(r.score * 100)))}%`;
+    tr.append(fill);
+    item.append(nm, tr);
+    box.append(item);
+  });
+  box.hidden = false;
 }
 
 function showNotice(msg, warn = false) {
   $("#badgeWho").textContent = liveMode ? t().badgeLive : t().badgeDemo;
   $("#badgeMeta").textContent = msg;
+  $("#lockBars").hidden = true;
   $("#badge").className = "utterance-badge show" + (warn ? " warn" : " hit");
 }
 
@@ -1109,6 +1219,7 @@ function renderVaults() {
     card.className = "vault" +
       (isSelected ? " selected" : "") +
       (isActive ? " active" : "") +
+      (sp.isYou ? " you-card" : "") +
       (isWriting ? " writing" : "") +
       (isReading || isRecalled ? " reading" : "");
     card.setAttribute("role", "button");
@@ -1130,61 +1241,85 @@ function renderVaults() {
     id.textContent = "ID " + sp.id;
     who.append(nm, id);
 
+    const right = document.createElement("div");
+    right.className = "vault-right";
+
+    const st = document.createElement("span");
+    st.className = "vault-state";
+    st.textContent = isWriting ? t().vaultWriting
+      : isReading ? t().vaultReading
+      : isRecalled ? t().vaultRecalled
+      : isMiss ? t().vaultMiss
+      : isIsolated ? t().vaultIsolated
+      : (liveMode && !sp.enrolled) ? t().vaultWaitingYou
+      : mems.length ? t().vaultStored(mems.length) : t().vaultEmpty;
+    right.append(st);
+
     if (liveMode) {
-      const ebtn = document.createElement("button");
-      ebtn.type = "button";
-      const isRecThis = recState && recState.kind === "enroll" && recState.slot === i;
-      ebtn.className = "enroll-mini" + (isRecThis ? " recording" : "");
-      ebtn.textContent = isRecThis ? t().micRecording(recState.secondsLeft)
-        : liveProfiles[i] ? t().micReEnrollBtn : t().micEnrollBtn;
-      ebtn.onclick = ev => {
-        ev.stopPropagation();
-        startMicCapture("enroll", i);
-      };
-      head.append(who, ebtn);
-    } else {
-      const st = document.createElement("span");
-      st.className = "vault-state";
-      st.textContent = isWriting ? t().vaultWriting
-        : isReading ? t().vaultReading
-        : isRecalled ? t().vaultRecalled
-        : isMiss ? t().vaultMiss
-        : isIsolated ? t().vaultIsolated
-        : mems.length ? t().vaultStored(mems.length) : t().vaultEmpty;
-      head.append(who, st);
+      const isRecThis = recState && (recState.kind === "step_in" || recState.kind === "enroll_friend") && recState.slot === i;
+      if (i !== 2 || sp.enrolled) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-act" + (isRecThis ? " recording" : "");
+        btn.textContent = isRecThis ? t().liveStopNow : (sp.isReal ? t().liveReEnroll : t().liveJoinFriend);
+        btn.onclick = ev => {
+          ev.stopPropagation();
+          startMicCapture(i === 2 ? "step_in" : "enroll_friend", i);
+        };
+        right.append(btn);
+      }
     }
+
+    head.append(who, right);
 
     const strip = document.createElement("div");
     strip.className = "strip";
     strip.setAttribute("aria-hidden", "true");
-    const vals = liveMode ? (liveProfiles[i]?.strip || Array(24).fill(0.14)) : DEMO_STRIPS[i];
+    const vals = sp.isReal ? (liveProfiles[i]?.strip || DEMO_STRIPS[i]) : (sp.enrolled ? DEMO_STRIPS[i] : Array(24).fill(0.14));
     vals.forEach(v => {
       const bar = document.createElement("i");
-      bar.style.height = Math.max(2, Math.round(v * 10)) + "px";
+      bar.style.height = Math.max(2, Math.round(v * 9)) + "px";
       strip.append(bar);
     });
 
     const list = document.createElement("div");
     list.className = "mem-list";
-    if (liveMode && !liveProfiles[i]) {
+    const tags = document.createElement("div");
+    tags.className = "mem-tags";
+
+    if (liveMode && !sp.enrolled) {
       const empty = document.createElement("span");
       empty.className = "mem-empty";
-      empty.textContent = t().vaultUnenrolled;
-      list.append(empty);
+      empty.textContent = t().vaultWaitingYou;
+      tags.append(empty);
     } else if (!mems.length) {
       const empty = document.createElement("span");
       empty.className = "mem-empty";
       empty.textContent = t().vaultEmpty;
-      list.append(empty);
+      tags.append(empty);
     } else {
-      mems.slice(-3).forEach(m => {
+      mems.slice(-2).forEach(m => {
         const chip = document.createElement("span");
         const isMatched = (isReading || isRecalled) && activeVaultState.matchedText === m.text;
         chip.className = "mem-chip" + (m.fresh ? " fresh" : "") + (isMatched ? " matched" : "");
         chip.textContent = m.tag;
         chip.title = m.text;
-        list.append(chip);
+        tags.append(chip);
       });
+    }
+    list.append(tags);
+
+    // Cross-device carry trigger when speaker has a stored memory and is selected/you
+    if (mems.length && (sp.isYou || isSelected)) {
+      const carry = document.createElement("button");
+      carry.type = "button";
+      carry.className = "carry-link";
+      carry.textContent = t().liveCarryDevices;
+      carry.onclick = ev => {
+        ev.stopPropagation();
+        carryToDevices(i);
+      };
+      list.append(carry);
     }
 
     card.append(head, strip, list);
@@ -1192,48 +1327,56 @@ function renderVaults() {
   });
 }
 
-function renderMicControls() {
-  const enrolledCount = liveProfiles.filter(Boolean).length;
-  const talking = !!(recState && recState.kind === "turn");
+function renderIsland() {
+  const youEnrolled = !!liveProfiles[2];
+  const recording = !!recState;
   $("#modeBadge").textContent = liveMode ? t().badgeLive : t().badgeDemo;
   $("#modeBadge").classList.toggle("live", liveMode);
-  $("#micModeBtn").classList.toggle("active", liveMode);
-  $("#micModeLabel").textContent = liveMode ? t().micExit : t().micEnter;
-  $("#presets").hidden = liveMode;
-  $("#micBar").hidden = !liveMode;
+
+  $("#stepInBtn").hidden = liveMode;
+  $("#compareBtn").hidden = liveMode;
   $("#autoBtn").hidden = liveMode;
 
+  $("#liveMicAction").hidden = !liveMode;
+  $("#liveAskSelfBtn").hidden = !liveMode || !youEnrolled;
+  $("#liveIsolationBtn").hidden = !liveMode || !youEnrolled;
+  $("#exitLiveBtn").hidden = !liveMode;
+
+  $("#stepInLabel").textContent = t().btnStepIn;
+
   if (liveMode) {
-    $("#micTalkBtn").disabled = enrolledCount === 0 || (recState && recState.kind === "enroll");
-    $("#micTalkBtn").classList.toggle("active", talking);
-    $("#micTalkLabel").textContent = talking
-      ? t().micStop
-      : (mode === "remember" ? t().micTalkRemember : t().micTalkAsk);
-    $("#micHint").textContent = enrolledCount === 0 ? t().micEnrollNeed : t().micReadyHint(enrolledCount);
+    $("#liveMicAction").classList.toggle("recording", recording);
+    $("#liveMicLabel").textContent = recording
+      ? t().liveStopNow
+      : (youEnrolled ? t().liveSpeakMore : t().liveSpeakFirst);
+    $("#liveAskSelfBtn").disabled = recording;
+    $("#liveIsolationBtn").disabled = recording;
   }
+
+  $("#soundBtn").setAttribute("aria-pressed", String(soundEnabled));
+  $("#soundBtn").textContent = soundEnabled ? t().btnSoundOn : t().btnSoundOff;
+  $("#composerBtn").setAttribute("aria-expanded", String(composerOpen));
+  $("#composerBtn").setAttribute("aria-pressed", String(composerOpen));
 }
 
 function renderPresets() {
   const sp = currentSpeakers()[selectedSlot];
   const box = $("#presets");
   box.replaceChildren();
-  if (!liveMode) {
-    const items = mode === "remember" ? sp.presetsRemember : sp.presetsAsk;
-    items.forEach((line, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "chip" + (idx === 0 ? " accent" : "");
-      btn.textContent = line;
-      btn.onclick = () => {
-        stopAuto();
-        runTurn(mode, selectedSlot, line);
-      };
-      box.append(btn);
-    });
-  }
-  $("#sayInput").placeholder = liveMode
-    ? t().phMicFallback(sp.name)
-    : (mode === "remember" ? t().phRemember(sp.name) : t().phAsk(sp.name));
+  const items = mode === "remember" ? sp.presetsRemember : sp.presetsAsk;
+  items.forEach(line => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip";
+    btn.textContent = line;
+    btn.onclick = () => {
+      stopAuto();
+      setComposerOpen(false);
+      runTurn(mode, selectedSlot, line);
+    };
+    box.append(btn);
+  });
+  $("#sayInput").placeholder = mode === "remember" ? t().phRemember(sp.name) : t().phAsk(sp.name);
   $("#sendBtn").textContent = mode === "remember" ? t().sendRemember : t().sendAsk;
 }
 
@@ -1265,15 +1408,11 @@ function applyLocale() {
   $("#langBtn").textContent = t().langBtn;
   document.querySelectorAll("[data-i18n]").forEach(node => {
     const key = node.dataset.i18n;
-    if (key === "btnVoiceOff") {
-      node.textContent = voiceEnabled ? t().btnVoiceOn : t().btnVoiceOff;
-    } else if (typeof t()[key] === "string") {
-      node.textContent = t()[key];
-    }
+    if (typeof t()[key] === "string") node.textContent = t()[key];
   });
   $("#replayBtn").textContent = t().replay;
   buildLabels();
-  renderMicControls();
+  renderIsland();
   renderVaults();
   renderPresets();
   renderSheet();
@@ -1282,10 +1421,18 @@ function applyLocale() {
   }
 }
 
+function setComposerOpen(open) {
+  composerOpen = open;
+  $("#composerPop").hidden = !open;
+  renderIsland();
+  renderPresets();
+}
+
 function selectSpeaker(slot, userInitiated = false) {
   if (userInitiated) stopAuto();
   selectedSlot = slot;
-  if (!liveMode || liveProfiles[slot]) G.activeSlot = slot;
+  const sp = currentSpeakers()[slot];
+  if (sp.enrolled) G.activeSlot = slot;
   renderVaults();
   renderPresets();
 }
@@ -1295,46 +1442,72 @@ function setMode(nextMode, userInitiated = false) {
   mode = nextMode;
   $("#modeRemember").setAttribute("aria-pressed", String(mode === "remember"));
   $("#modeAsk").setAttribute("aria-pressed", String(mode === "ask"));
-  renderMicControls();
   renderPresets();
 }
 
-function toggleLiveMode(enable) {
+function seedLiveNeighbors() {
+  // Keep Lin Yue & Zhou Yan populated in live mode so solo users immediately experience isolation!
+  const s = t().script;
+  if (!liveVault["001"].length) {
+    liveVault["001"].push({text: s[0].text, tag: s[0].tag, ts: Date.now() - 2000, fresh: false});
+  }
+  if (!liveVault["002"].length) {
+    liveVault["002"].push({text: s[1].text, tag: s[1].tag, ts: Date.now() - 1000, fresh: false});
+  }
+}
+
+function enterLiveRoom() {
+  stopCapture();
+  stopAuto();
+  stopSpeech();
+  ++turnToken;
+  liveMode = true;
+  soundEnabled = true;
+  seedLiveNeighbors();
+  selectedSlot = 2;
+  activeVaultState = {id: null, kind: null, matchedText: null};
+  G.activeSlot = liveProfiles[2] ? 2 : -1;
+  G.beamSlot = -1;
+  G.beamPower = 0;
+  G.targetCore = 0.28;
+  $("#replyCard").hidden = true;
+  setFlowStep("");
+  setCoreStatus(t().coreReady);
+  $("#traceLine").textContent = t().traceLiveHint;
+  buildLabels();
+  renderVaults();
+  renderIsland();
+  renderPresets();
+
+  if (!liveProfiles[2]) {
+    $("#badgeWho").textContent = t().badgeLive;
+    $("#badgeMeta").textContent = t().liveFirstPrompt;
+    $("#lockBars").hidden = true;
+    $("#badge").className = "utterance-badge show hit";
+    $("#speechLine").textContent = t().liveFirstPrompt;
+  } else {
+    showNotice(t().liveReadyPrompt(liveProfiles[2].name), false);
+    $("#speechLine").textContent = "";
+  }
+}
+
+function exitLiveRoom() {
   stopCapture();
   stopSpeech();
   ++turnToken;
-  liveMode = enable;
-  if (liveMode) {
-    stopAuto();
-    voiceEnabled = true;
-    $("#voiceBtn").setAttribute("aria-pressed", "true");
-    $("#voiceBtn").firstElementChild.textContent = t().btnVoiceOn;
-    activeVaultState = {id: null, kind: null, matchedText: null};
-    G.activeSlot = -1;
-    G.beamSlot = -1;
-    G.beamPower = 0;
-    G.targetCore = 0.25;
-    $("#replyCard").hidden = true;
-    $("#speechLine").textContent = "";
-    setFlowStep("");
-    setCoreStatus(t().coreReady);
-    const enrolledCount = liveProfiles.filter(Boolean).length;
-    showNotice(enrolledCount ? t().micReadyHint(enrolledCount) : t().micEnrollNeed, false);
-    $("#traceLine").textContent = t().traceLiveHint;
-  } else {
-    $("#traceLine").textContent = t().traceDemoHint;
-    startAuto(true);
-  }
+  liveMode = false;
+  $("#traceLine").textContent = t().traceDemoHint;
   buildLabels();
-  renderMicControls();
+  renderIsland();
   renderVaults();
   renderPresets();
+  startAuto(true);
 }
 
 /* ---------- Core End-to-End Animated Flow ---------- */
 const wait = ms => new Promise(resolve => setTimeout(resolve, reduce ? Math.min(ms, 80) : ms));
 
-async function runTurn(turnMode, slot, text, explicitTag = null, realScore = null) {
+async function runTurn(turnMode, slot, text, explicitTag = null, customRows = null) {
   const token = ++turnToken;
   const sp = currentSpeakers()[slot];
   const vault = activeVault();
@@ -1342,30 +1515,33 @@ async function runTurn(turnMode, slot, text, explicitTag = null, realScore = nul
   mode = turnMode;
   $("#modeRemember").setAttribute("aria-pressed", String(mode === "remember"));
   $("#modeAsk").setAttribute("aria-pressed", String(mode === "ask"));
-  renderMicControls();
   renderPresets();
 
-  const score = realScore || (0.88 + ((slot * 3 + text.length) % 7) * 0.01).toFixed(2);
+  const baseScore = Number((0.90 + ((slot * 3 + text.length) % 6) * 0.01).toFixed(2));
+  const scoreRows = customRows || buildScoreRows(slot, baseScore);
+
   $("#replyCard").hidden = true;
   activeVaultState = {id: null, kind: null, matchedText: null};
   Object.values(vault).forEach(arr => arr.forEach(m => { m.fresh = false; }));
 
-  // Phase 1: Speaker lights up, voiceprint locks user_id
+  // Phase 1: Speaker lights up, 3-bar cosine similarity lock snaps to winner
   G.activeSlot = slot;
   G.beamSlot = -1;
   G.beamPower = 0;
   G.targetCore = 0.28;
-  G.targetLevel = 0.88;
+  G.targetLevel = 0.9;
   setFlowStep("speak");
   setCoreStatus(t().coreReady);
+  sfxLock();
 
-  $("#badgeWho").textContent = `${sp.name} · ${sp.id}`;
-  $("#badgeMeta").textContent = liveMode ? t().matchScoreLive(score, sp.id) : t().matchScore(score, sp.id);
+  $("#badgeWho").textContent = `LOCK → ${sp.id}`;
+  $("#badgeMeta").textContent = "";
+  renderLockBars(scoreRows);
   $("#badge").className = "utterance-badge show hit";
   $("#speechLine").textContent = `“${text}”`;
   renderVaults();
 
-  await wait(620);
+  await wait(640);
   if (token !== turnToken) return;
 
   if (turnMode === "remember") {
@@ -1373,10 +1549,11 @@ async function runTurn(turnMode, slot, text, explicitTag = null, realScore = nul
     G.beamSlot = slot;
     G.beamPower = 1.0;
     G.targetCore = 1.0;
-    G.targetLevel = 0.6;
+    G.targetLevel = 0.62;
     setFlowStep("store");
     setCoreStatus(t().coreStoring(sp.id));
     activeVaultState = {id: sp.id, kind: "write", matchedText: null};
+    sfxStore();
     renderVaults();
 
     const ts = Date.now();
@@ -1390,7 +1567,7 @@ async function runTurn(turnMode, slot, text, explicitTag = null, realScore = nul
     const res = {status: "ok", data: {status: "extracted", message_count: 1, user_id: sp.id}};
     showTrace("POST /api/v2/memory/add", req, res);
 
-    await wait(800);
+    await wait(780);
     if (token !== turnToken) return;
 
     const tag = explicitTag || compactTag(text);
@@ -1403,10 +1580,11 @@ async function runTurn(turnMode, slot, text, explicitTag = null, realScore = nul
     G.targetCore = 0.42;
     G.targetLevel = 0.12;
     renderVaults();
+    renderIsland();
     return;
   }
 
-  // Ask mode: Query probes Speaker -> EverOS Core (only searching matched user_id!)
+  // Ask mode: probe Speaker -> EverOS Core (only searching matched user_id!)
   G.flowDir = 1.0;
   G.beamSlot = slot;
   G.beamPower = 0.95;
@@ -1440,7 +1618,7 @@ async function runTurn(turnMode, slot, text, explicitTag = null, realScore = nul
   };
   showTrace("POST /api/v2/memory/search", req, res);
 
-  await wait(740);
+  await wait(700);
   if (token !== turnToken) return;
 
   // Recall beam reverses (EverOS Core -> Speaker) and outputs answer
@@ -1452,6 +1630,9 @@ async function runTurn(turnMode, slot, text, explicitTag = null, realScore = nul
   setFlowStep("reply");
   setCoreStatus(t().coreRecalled(sp.id));
   activeVaultState = {id: sp.id, kind: matches.length ? "recalled" : "miss", matchedText: matches[0]?.text || null};
+
+  if (matches.length) sfxRecall();
+  else sfxMiss();
 
   const replyCard = $("#replyCard");
   const replyText = matches.length
@@ -1473,6 +1654,29 @@ async function runTurn(turnMode, slot, text, explicitTag = null, realScore = nul
   G.beamPower = 0.2;
   G.targetCore = 0.28;
   G.targetLevel = 0.0;
+}
+
+/* ---------- Rapid-Fire "Ask All 3 the Same Question" Showcase ---------- */
+async function runCompareAllThree() {
+  stopAuto();
+  soundEnabled = true;
+  renderIsland();
+  const steps = t().script;
+  // Ensure all 3 demo vaults have their base preference before rapid-fire Ask
+  for (let i = 0; i < 3; i++) {
+    const id = steps[i].slot === 0 ? "001" : steps[i].slot === 1 ? "002" : "003";
+    if (!demoVault[id].length) {
+      demoVault[id].push({text: steps[i].text, tag: steps[i].tag, ts: Date.now(), fresh: false});
+    }
+  }
+  renderVaults();
+  const q = t().sameQuestion;
+  const runId = turnToken;
+  for (let slot = 0; slot < 3; slot++) {
+    await runTurn("ask", slot, q);
+    if (turnToken !== runId + slot + 1) return;
+    await wait(900);
+  }
 }
 
 /* ---------- Auto Demo Loop ---------- */
@@ -1498,7 +1702,7 @@ async function stepAuto() {
   const current = steps[scriptIndex++];
   await runTurn(current.mode, current.slot, current.text, current.tag || null);
   if (!autoPlaying || liveMode) return;
-  autoTimer = setTimeout(stepAuto, current.mode === "ask" ? 1650 : 900);
+  autoTimer = setTimeout(stepAuto, current.mode === "ask" ? 1650 : 880);
 }
 
 function startAuto(fromScratch = false) {
@@ -1522,23 +1726,39 @@ function clearDemoVaults() {
   renderVaults();
 }
 
-function clearLiveSession() {
-  stopCapture();
-  liveVault["001"] = [];
-  liveVault["002"] = [];
-  liveVault["003"] = [];
-  liveProfiles[0] = null;
-  liveProfiles[1] = null;
-  liveProfiles[2] = null;
-  activeVaultState = {id: null, kind: null, matchedText: null};
-  buildLabels();
-  renderMicControls();
-  renderVaults();
-}
-
 /* ---------- Wire Events ---------- */
-$("#micModeBtn").onclick = () => toggleLiveMode(!liveMode);
-$("#micTalkBtn").onclick = () => startMicCapture("turn", selectedSlot);
+$("#stepInBtn").onclick = () => enterLiveRoom();
+$("#exitLiveBtn").onclick = () => exitLiveRoom();
+$("#compareBtn").onclick = () => runCompareAllThree();
+
+$("#liveMicAction").onclick = () => {
+  if (!liveProfiles[2]?.embedding) startMicCapture("step_in", 2, "remember");
+  else startMicCapture("turn", 2, "remember");
+};
+
+$("#liveAskSelfBtn").onclick = () => {
+  if (liveProfiles[2]?.embedding) {
+    startMicCapture("turn", 2, "ask");
+  } else {
+    const latest = liveVault["003"][liveVault["003"].length - 1]?.text || "";
+    const isDrink = /喝|咖啡|拿铁|美式|茶|椰|drink|coffee|latte|tea/i.test(latest);
+    runTurn("ask", 2, isDrink ? t().sameQuestion : t().askMyMemory);
+  }
+};
+
+$("#liveIsolationBtn").onclick = () => {
+  // Dramatic proof: Lin Yue (001) asks about what YOU just said -> strictly isolated!
+  const youMems = liveVault["003"];
+  const probe = youMems.length ? t().isolationProbe : t().sameQuestion;
+  runTurn("ask", 0, probe);
+};
+
+$("#composerBtn").onclick = () => {
+  stopAuto();
+  setComposerOpen(!composerOpen);
+  if (composerOpen) $("#sayInput").focus();
+};
+
 $("#modeRemember").onclick = () => setMode("remember", true);
 $("#modeAsk").onclick = () => setMode("ask", true);
 
@@ -1546,12 +1766,15 @@ $("#sayForm").onsubmit = e => {
   e.preventDefault();
   const val = $("#sayInput").value.trim();
   if (!val) return;
-  if (liveMode && !liveProfiles[selectedSlot]) {
-    showNotice(t().micEnrollNeed, true);
-    return;
-  }
   $("#sayInput").value = "";
   stopAuto();
+  if (liveMode && selectedSlot === 2 && !liveProfiles[2]) {
+    // Allow text fallback to also materialize You in slot 2
+    liveProfiles[2] = {id: "003", name: t().youName, slot: 2, embedding: null, strip: DEMO_STRIPS[2], samples: 0, pitchHz: 0};
+    buildLabels();
+    renderIsland();
+  }
+  setComposerOpen(false);
   runTurn(mode, selectedSlot, val);
 };
 
@@ -1560,12 +1783,14 @@ $("#autoBtn").onclick = () => {
   else startAuto(true);
 };
 
-$("#voiceBtn").onclick = () => {
-  voiceEnabled = !voiceEnabled;
-  $("#voiceBtn").setAttribute("aria-pressed", String(voiceEnabled));
-  $("#voiceBtn").firstElementChild.textContent = voiceEnabled ? t().btnVoiceOn : t().btnVoiceOff;
-  if (!voiceEnabled) stopSpeech();
-  else if (lastReply) speakText(lastReply);
+$("#soundBtn").onclick = () => {
+  soundEnabled = !soundEnabled;
+  renderIsland();
+  if (!soundEnabled) stopSpeech();
+  else {
+    sfxLock();
+    if (lastReply) speakText(lastReply);
+  }
 };
 
 $("#replayBtn").onclick = () => {
@@ -1577,27 +1802,6 @@ $("#replayBtn").onclick = () => {
     u.rate = 1.04;
     window.speechSynthesis.speak(u);
   } catch {}
-};
-
-$("#resetBtn").onclick = () => {
-  stopAuto();
-  stopSpeech();
-  ++turnToken;
-  if (liveMode) clearLiveSession();
-  else clearDemoVaults();
-  G.activeSlot = -1;
-  G.beamSlot = -1;
-  G.beamPower = 0;
-  G.targetCore = 0.16;
-  G.targetLevel = 0;
-  lastReply = null;
-  $("#badge").className = "utterance-badge";
-  $("#speechLine").textContent = "";
-  $("#replyCard").hidden = true;
-  setFlowStep("");
-  setCoreStatus(t().coreReady);
-  $("#traceLine").textContent = liveMode ? t().traceLiveHint : t().traceDemoHint;
-  renderVaults();
 };
 
 $("#jsonToggle").onclick = () => {
@@ -1625,6 +1829,16 @@ $("#langBtn").onclick = () => {
   }
 };
 
+$("#navDevicesLink").onclick = ev => {
+  // Automatically carry the active speaker's latest memory into the 4-device demo
+  const sp = currentSpeakers()[selectedSlot];
+  const mems = activeVault()[sp.id] || [];
+  if (mems.length) {
+    ev.preventDefault();
+    carryToDevices(selectedSlot);
+  }
+};
+
 /* Deploy comparison modal */
 const deploySheet = $("#deploySheet");
 $("#openSheetTop").onclick = () => { renderSheet(); deploySheet.showModal(); };
@@ -1641,6 +1855,9 @@ $("#copyCmd").onclick = async () => {
   } catch {}
 };
 
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape" && composerOpen) setComposerOpen(false);
+});
 window.addEventListener("pagehide", () => { stopCapture(); stopSpeech(); });
 
 /* ---------- Boot ---------- */
@@ -1650,7 +1867,7 @@ $("#traceLine").textContent = t().traceDemoHint;
 requestAnimationFrame(frame);
 
 if (autoPlaying) {
-  autoTimer = setTimeout(stepAuto, 450);
+  autoTimer = setTimeout(stepAuto, 420);
 } else {
   t().script.slice(0, 3).forEach(s => {
     const sp = currentSpeakers()[s.slot];

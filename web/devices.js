@@ -217,6 +217,7 @@ $("#reset").onclick = () => {
   dropDraft();
   for (const row of memories.values()) if (row.glasses?.photo) URL.revokeObjectURL(row.glasses.photo);
   memories.clear();
+  try { sessionStorage.removeItem("everos.roomCarry"); } catch {}
   roomTurn = null;
   person = samples[0];
   $("#parking").value = "";
@@ -302,5 +303,17 @@ $("#import").onclick = async () => {
     if (!request.signal.aborted) list.textContent = "Could not read the voice room. Check the local server and try again.";
   }
 };
+
+// Carry a speaker's latest line from the 3D Voice Room into this tab's 4-device demo.
+try {
+  const raw = sessionStorage.getItem("everos.roomCarry");
+  if (raw) {
+    const carried = JSON.parse(raw);
+    if (carried && typeof carried.name === "string" && typeof carried.id === "string" && typeof carried.text === "string" && carried.text.trim()) {
+      roomTurn = {name: carried.name.trim(), id: carried.id.trim(), text: carried.text.trim(), room: "3d-room"};
+      person = roomTurn;
+    }
+  }
+} catch {}
 
 start();
