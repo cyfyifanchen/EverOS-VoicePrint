@@ -5,7 +5,7 @@ if [ ! -x .venv/bin/python ]; then
   if [ -z "${PYTHON:-}" ]; then
     if command -v python3.11 >/dev/null; then PYTHON=python3.11; else PYTHON=python3; fi
   fi
-  "$PYTHON" -m venv .venv
+  "$PYTHON" bootstrap.py --create-venv
 fi
 .venv/bin/python bootstrap.py
 port=${VOICEPRINT_PORT:-8765}

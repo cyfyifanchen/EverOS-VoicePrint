@@ -20,7 +20,7 @@ For Linux, use a distribution with glibc 2.28 or newer. Check the [PyTorch](http
 
 ## Setup
 
-Follow the [quick start](../README.md#quick-start). The launchers prefer Python 3.11 when available and reuse an existing `.venv`. To choose an interpreter explicitly, create the environment before the first launch.
+Follow the [quick start](../README.md#quick-start). The launchers reuse an existing `.venv`. On a fresh checkout, they use the executable specified by `PYTHON` or look for Python 3.11 first. If a previous environment uses an incompatible interpreter, stop the server and rename `.venv` before starting again. Keep `.env` and `data/` in place to preserve settings and local profiles. To choose the interpreter explicitly, create the environment before the first launch.
 
 **Windows PowerShell**
 
@@ -36,7 +36,7 @@ python3.11 -m venv .venv
 ./run.sh
 ```
 
-1. The scripts run [bootstrap.py](../bootstrap.py) in the project environment. Linux and Windows get matching CPU wheels for PyTorch and TorchAudio from the PyTorch index. Dependencies install again when the requirements change. The script creates `.env` from [the template](../.env.example) only when missing.
+1. The scripts run [bootstrap.py](../bootstrap.py) in the project environment. Linux and Windows get matching CPU wheels for PyTorch and TorchAudio from the PyTorch index. The launcher checks for missing packages without loading the speech models. It runs pip again if a package is missing or the requirements change. It creates `.env` from [the template](../.env.example) only when missing.
 2. The first run fetches the pinned 3D-Speaker source from GitHub. If you already have a compatible checkout, copy `.env.example` to `.env` before starting and set `SPEAKER_REPO` to that directory. An existing checkout is left untouched.
 3. The local service starts at [127.0.0.1:8765](http://127.0.0.1:8765). The browser can open while models are loading. ModelScope checks the local cache before downloading missing weights. Allow several GB of free space for dependencies and models.
 4. After editing `.env`, stop the process with `Ctrl+C`, start it again and reload your tab. On macOS, [scripts/restart.command](../scripts/restart.command) is an optional restart shortcut for this checkout.
@@ -127,6 +127,8 @@ Use the [interactive API docs](http://127.0.0.1:8765/docs) with the service runn
 | `POST /api/speaker/delete` | JSON `user_id` removes that local profile and its turns |
 | `POST /api/reset` | Clear the entire local registry |
 
+The voice room requests `?recent_only=1` on routes that return speaker cards. Each card gets the four most recent Remember turns for that speaker. Omit the parameter to get the full local history. This setting leaves the registry and handoff unchanged. Once a live preview identifies a speaker, the browser waits for the end of the turn and sends the complete recording for a final match.
+
 To test without a microphone, replace the filenames with two different single-speaker clips from the same person. Use the default empty Cloud key to preview the proposed write.
 
 ```bash
@@ -152,7 +154,9 @@ The [Tests workflow](../.github/workflows/test.yml) runs these checks on all thr
 
 ## Documentation media
 
-Keep screenshots, animations and video outside the Git checkout. The [documentation assets](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v1) are hosted on GitHub Releases. Use a new filename or tag when replacing a demo so existing links keep working. Update both READMEs and the [gallery](gallery.md), including the still image for reduced motion. A shallow clone with `--depth 1` skips historical media.
+Attach review screenshots and recordings directly to the issue or pull request. The [documentation assets](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v1) live on GitHub Releases. Use a new filename or tag when replacing a demo so existing links keep working. Update both READMEs and the [gallery](gallery.md), including the still image for reduced motion.
+
+Run `python scripts/check_tree.py` from the repository root after staging changes. It flags files covered by [the ignore rules](../.gitignore) and individual files over 1 MiB. CI checks every commit in a pull request. If you accidentally commit a recording, remove it from the local commits before pushing.
 
 ## Troubleshooting
 

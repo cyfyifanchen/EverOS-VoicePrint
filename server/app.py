@@ -128,11 +128,21 @@ def public_speaker(s, logs):
             "pending_id": s.get("pending_id")}
 
 
-def public_state():
+def public_state(recent_only=False):
+    # The room cards show four statements per speaker. Keep full history for API clients.
     logs = defaultdict(list)
-    for entry in STATE["log"]:
-        if entry["mode"] == "remember":
-            logs[entry["speaker_id"]].append({k: entry[k] for k in ("text", "ts", "written")})
+    pending = set(STATE["speakers"])
+    for entry in reversed(STATE["log"]):
+        uid = entry["speaker_id"]
+        if entry["mode"] != "remember" or uid not in pending:
+            continue
+        logs[uid].append({k: entry[k] for k in ("text", "ts", "written")})
+        if recent_only and len(logs[uid]) == 4:
+            pending.remove(uid)
+            if not pending:
+                break
+    for turns in logs.values():
+        turns.reverse()
     return {
         "speakers": [public_speaker(s, logs[s["id"]]) for s in STATE["speakers"].values()],
         "config": {"threshold": CFG["threshold"], "min_seconds": CFG["min_seconds"], "new_below": CFG["new_below"],
@@ -309,9 +319,9 @@ def handoff_context(body: handoff.ContextIn):
 
 
 @app.get("/api/state")
-def get_state():
+def get_state(recent_only: bool = False):
     with STATE_LOCK:
-        return public_state()
+        return public_state(recent_only)
 
 
 class ConfigIn(BaseModel):
@@ -319,15 +329,16 @@ class ConfigIn(BaseModel):
 
 
 @app.post("/api/config")
-def set_config(body: ConfigIn):
+def set_config(body: ConfigIn, recent_only: bool = False):
     with STATE_LOCK:
         CFG["threshold"] = min(0.95, max(0.05, body.threshold))
-        return public_state()
+        return public_state(recent_only)
 
 
 # ---------- Enrollment ----------
 @app.post("/api/enroll")
-def enroll(audio: UploadFile = File(...), user_id: str = Form(...), name: str = Form("")):
+def enroll(audio: UploadFile = File(...), user_id: str = Form(...), name: str = Form(""),
+           recent_only: bool = False):
     user_id = user_id.strip()
     if not user_id:
         raise HTTPException(400, "Enter a user ID.")
@@ -356,7 +367,7 @@ def enroll(audio: UploadFile = File(...), user_id: str = Form(...), name: str = 
             STATE["speakers"][user_id] = {"id": user_id, "name": name or user_id, "vp_id": new_vp_id(),
                                           "guest": False, "emb": emb.tolist(), "n": 1, "created": time.time()}
         save_registry()
-        return public_state()
+        return public_state(recent_only)
 
 
 # ---------- Speaker matching and transcription ----------
@@ -469,7 +480,7 @@ def previous_question(uid, handle, text):
 
 @app.post("/api/utterance")
 def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
-              previous_ask: Annotated[str | None, Form(max_length=64)] = None):
+              previous_ask: Annotated[str | None, Form(max_length=64)] = None, recent_only: bool = False):
     if mode not in ("remember", "ask"):
         raise HTTPException(400, "Select Remember or Ask mode.")
     epoch = REGISTRY_EPOCH
@@ -481,10 +492,10 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
            "threshold": CFG["threshold"]}
     if active == 0:
         return {**out, "status": "no_speech", "message": "No speech detected. Check your microphone.",
-                "state": get_state()}
+                "state": get_state(recent_only)}
     if duration < CFG["min_seconds"] or active < 0.4:
         return {**out, "status": "too_short", "message": "The clip was too short. Try a longer sentence.",
-                "state": get_state()}
+                "state": get_state(recent_only)}
 
     asr = MODELS["asr"]
     transcription = ASR_POOL.submit(asr.transcribe, wav) if asr else None
@@ -493,10 +504,10 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
         text = transcription.result() if transcription else ""
     except Exception as error:
         return {**out, "status": "no_text", "asr_error": str(error),
-                "message": "Transcription failed. Please try again.", "state": get_state()}
+                "message": "Transcription failed. Please try again.", "state": get_state(recent_only)}
     if asr and not text:
         return {**out, "status": "no_speech", "message": "Could not hear you clearly. Please repeat that.",
-                "state": get_state()}
+                "state": get_state(recent_only)}
 
     with STATE_LOCK:
         check_epoch(epoch)
@@ -511,7 +522,8 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
         if sp is None:
             LAST_ASK.clear()
             return {**out, "status": "unsure", "message": decision,
-                    "match": {"rows": rows, "decision": "skipped", "speaker_id": None}, "state": public_state()}
+                    "match": {"rows": rows, "decision": "skipped", "speaker_id": None},
+                    "state": public_state(recent_only)}
 
         uid, name = sp["id"], sp["name"]
         out["match"] = {"rows": rows, "decision": decision, "speaker_id": uid}
@@ -520,7 +532,7 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
                 save_registry()
             return {**out, "status": "no_text", "message": MODELS["asr_error"] or
                     ("Loading transcription." if CFG["asr_on"] else "Transcription is off. Matching speakers only."),
-                    "state": public_state()}
+                    "state": public_state(recent_only)}
 
         previous = previous_question(uid, previous_ask, text) if mode == "ask" else ""
         LAST_ASK.clear()
@@ -554,7 +566,7 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
             if mode == "remember" and res.get("ok"):
                 entry["written"] = True
                 save_registry()
-            return {**out, "everos": res, "state": public_state()}
+            return {**out, "everos": res, "state": public_state(recent_only)}
     finally:
         with STATE_LOCK:
             IN_FLIGHT[uid] -= 1
@@ -630,7 +642,7 @@ def merge_speakers(guest_id, new_id, name):
 
 
 @app.post("/api/bind")
-def bind(body: BindIn):
+def bind(body: BindIn, recent_only: bool = False):
     guest_id, new_id = body.guest_id, body.user_id.strip()
     if not new_id or new_id == guest_id:
         raise HTTPException(400, "Enter a user ID different from the guest ID.")
@@ -661,7 +673,7 @@ def bind(body: BindIn):
                 with STATE_LOCK:
                     if not result.get("ok"):
                         return {"complete": False, "moved": copied, "total": len(pending),
-                                "everos": result, "cleanup": None, "state": public_state()}
+                                "everos": result, "cleanup": None, "state": public_state(recent_only)}
                     copied += 1
                     if sid not in STATE["sessions"]:
                         STATE["sessions"].append(sid)
@@ -673,7 +685,8 @@ def bind(body: BindIn):
             merge_speakers(guest_id, new_id, name)
         cleanup = everos.delete_user(guest_id) if has_remote else None
         return {"complete": True, "moved": len(pending), "total": len(pending),
-                "local_only": not everos.enabled, "everos": result, "cleanup": cleanup, "state": get_state()}
+                "local_only": not everos.enabled, "everos": result, "cleanup": cleanup,
+                "state": get_state(recent_only)}
 
 
 # ---------- EverOS memory ----------
@@ -704,7 +717,7 @@ class DeleteIn(BaseModel):
 
 
 @app.post("/api/speaker/delete")
-def delete_speaker(body: DeleteIn):
+def delete_speaker(body: DeleteIn, recent_only: bool = False):
     """Remove one local profile and its turns. Keep remote memories in EverOS."""
     global REGISTRY_EPOCH
     with STATE_LOCK:
@@ -714,7 +727,7 @@ def delete_speaker(body: DeleteIn):
         STATE["log"] = [entry for entry in STATE["log"] if entry["speaker_id"] != body.user_id]
         save_registry()
         REGISTRY_EPOCH += 1
-        return public_state()
+        return public_state(recent_only)
 
 
 @app.post("/api/reset")

@@ -155,7 +155,7 @@ The desktop preview and clips show the app with fictional data. The timeline ill
 
 ## Quick start
 
-EverOS Voiceprint runs on **Windows, macOS and Linux**. Clone the repository with **Git**.
+EverOS Voiceprint runs on **Windows, macOS and Linux**. The clone includes the interactive examples. [Screenshots and videos](docs/gallery.md) stay on GitHub Releases.
 
 ```bash
 git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
@@ -164,7 +164,7 @@ cd EverOS-VoicePrint
 
 **Explore first.** After cloning, open [web/handoff.html](web/handoff.html) directly from disk. No installation, microphone or key is needed for the example. Select Jules, switch to **After extraction**, then select Priya. Expand **Knowledge base** and try **Cite in handoff**.
 
-**Run the voice room.** Install **Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
+**Run the voice room.** Install **Git** and **64-bit Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
 
 | Operating system | Terminal | Start Voiceprint |
 | --- | --- | --- |
@@ -172,7 +172,9 @@ cd EverOS-VoicePrint
 | macOS on Apple silicon | Terminal | `./run.sh` |
 | Linux x86-64 | Bash | `./run.sh` |
 
-Start the app with the command above and open [127.0.0.1:8765](http://127.0.0.1:8765). Wait for **Voiceprint** and **Transcription** to finish loading. The first launch creates `.venv` and `.env`, installs the CPU dependencies, fetches 3D-Speaker and downloads roughly 2 GB of speech models. Use `Ctrl+C` to stop the service.
+Open [127.0.0.1:8765](http://127.0.0.1:8765) and wait for **Voiceprint** and **Transcription** to finish loading. Use `Ctrl+C` to stop the service.
+
+**First launch** creates `.venv` and a missing `.env`, installs CPU dependencies, fetches 3D-Speaker and downloads roughly 2 GB of speech models. Later launches reuse the local environment and cached models.
 
 With **EverOS offline**, you can enroll voices, transcribe turns and draft a local handoff. To retrieve real history, [connect a backend](#where-your-data-goes). See [how to run a meeting](docs/handoff.md#use-your-own-meeting) or start with [two voices and a microphone](#the-coffee-test).
 

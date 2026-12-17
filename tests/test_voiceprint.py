@@ -108,6 +108,26 @@ class VoiceprintTests(unittest.TestCase):
         self.http.reset_mock()
         return app.handoff.ContextIn(user_id="001", query=" signed build ")
 
+    def test_recent_state_keeps_four_per_speaker_without_truncating_history(self):
+        app = self.app
+        self.seed_handoff()
+        entry, = app.STATE["log"]
+        app.STATE["speakers"]["002"] = guest("002", (0, 1))
+        app.STATE["log"] = [
+            dict(entry, speaker_id=uid, text=uid + str(i), session_id="room__" + uid)
+            for i in range(6) for uid in ("001", "002")
+        ] + [dict(entry, mode="ask", text="question")]
+        self.http.side_effect = [ack()]
+        self.asr.transcribe.return_value = "latest"
+        recent = app.utterance(wav(), "remember", recent_only=True)["state"]
+        self.assertEqual(recent, app.get_state(recent_only=True))
+        app.load_registry()
+        full = app.get_state()["speakers"]
+        self.assertEqual([len(s["utterances"]) for s in full], [7, 6])
+        self.assertEqual(len(app.handoff_turns()["turns"]), 13)
+        for card, speaker in zip(recent["speakers"], full):
+            self.assertEqual(card["utterances"], speaker["utterances"][-4:])
+
     def test_handoff_only_lists_current_room_statements(self):
         app = self.app
         body = self.seed_handoff()

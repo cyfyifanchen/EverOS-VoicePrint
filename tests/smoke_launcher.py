@@ -43,7 +43,9 @@ asr.ASR = lambda *args: SimpleNamespace(transcribe=lambda wav: "Test transcript"
     source = app / "3D-Speaker/speakerlab/models/campplus/DTDNN.py"
     source.parent.mkdir(parents=True)
     source.touch()
-    # Simulate cached dependencies. The launcher still creates its own venv.
+    # Simulate cached inference packages without installing or importing any of them.
+    for name in ("torch", "torchaudio", "modelscope", "funasr", "transformers"):
+        (app / (name + ".py")).touch()
     (app / ".venv").mkdir()
     digest = hashlib.sha256((app / "requirements.txt").read_bytes()).hexdigest()
     (app / ".venv/.deps_installed").write_text(digest)

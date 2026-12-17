@@ -3,13 +3,13 @@ setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0" || exit /b 1
 if not exist ".venv\Scripts\python.exe" (
     if defined PYTHON (
-        "%PYTHON%" -m venv .venv || exit /b 1
+        "%PYTHON%" bootstrap.py --create-venv || exit /b 1
     ) else (
         py -3.11 --version >nul 2>&1
         if errorlevel 1 (
-            python -m venv .venv || exit /b 1
+            python bootstrap.py --create-venv || exit /b 1
         ) else (
-            py -3.11 -m venv .venv || exit /b 1
+            py -3.11 bootstrap.py --create-venv || exit /b 1
         )
     )
 )

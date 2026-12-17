@@ -155,7 +155,7 @@ Agent 上次发现，只有全新安装才会触发崩溃。引用知识库里�
 
 ## 快速开始
 
-EverOS Voiceprint 支持 **Windows、macOS 和 Linux**。先用 Git 克隆仓库。
+EverOS Voiceprint 支持 **Windows、macOS 和 Linux**。克隆仓库即可获取交互示例。[截图、动图和视频](docs/gallery.md) 单独托管在 GitHub Releases。
 
 ```bash
 git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
@@ -164,7 +164,7 @@ cd EverOS-VoicePrint
 
 **只想看看效果？** 直接在本地用浏览器打开 [web/handoff.html](web/handoff.html)，无需安装依赖、连接麦克风或填写 API 密钥。选中 Jules，切换到 **After extraction**，再选 Priya。展开 **Knowledge base**，点击 **Cite in handoff**，就能把资料来源加入交接单。
 
-**要用自己的声音？** 安装带有 `venv` 和 pip 的 **Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
+**要用自己的声音？** 安装 **Git** 和带有 `venv`、pip 的 **64 位 Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
 
 **用普通话试一试。** 首次运行前，如果还没有 `.env`，请将 `.env.example` 复制为 `.env`。在 `.env` 里设置 `ASR_MODEL=paraformer-zh`，保留 `ASR=on`，这样可以跳过默认的英文转写模型。已经启动过的用户修改后重启服务即可，原有声纹会保留。
 
@@ -174,7 +174,9 @@ cd EverOS-VoicePrint
 | macOS（Apple 芯片） | 终端 | `./run.sh` |
 | Linux x86-64 | Bash | `./run.sh` |
 
-启动后打开 [127.0.0.1:8765](http://127.0.0.1:8765)，等 **Voiceprint** 和 **Transcription** 加载完成。首次启动会创建 `.venv` 并补齐缺失的 `.env`，安装 CPU 版依赖，拉取 3D-Speaker，并下载约 2 GB 的语音模型。在终端按 `Ctrl+C` 可以停止服务。
+启动后打开 [127.0.0.1:8765](http://127.0.0.1:8765)，等 **Voiceprint** 和 **Transcription** 加载完成。在终端按 `Ctrl+C` 可以停止服务。
+
+**首次启动**会创建 `.venv` 并补齐缺失的 `.env`，安装 CPU 版依赖，拉取 3D-Speaker，并下载约 2 GB 的语音模型。之后启动会复用本地环境和模型缓存。
 
 在 **EverOS offline** 模式下，可以录入声纹、转写对话、起草本地交接单。要检索过往记忆，请先[连接 EverOS](#数据流向)，再试试[两个人的咖啡偏好](#两个人的咖啡偏好)。
 

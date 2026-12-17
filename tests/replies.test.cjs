@@ -1,6 +1,7 @@
 // Run with node --test tests/replies.test.cjs. No browser, audio device or external packages.
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
+const {createContext, runInContext} = require("node:vm");
 const {ReplyVoice, localVoice} = require("../web/replies.js");
 
 const zh = {lang:"zh-CN", name:"Tingting", localService:true};
@@ -103,9 +104,8 @@ test("text stays usable when speech synthesis is missing or blocked", t => {
   assert.match(voice.error, /Replay/);
 });
 
-test("Extract waits for the last Remember segment and its write acknowledgement", async () => {
+function voiceRoom() {
   const {readFileSync} = require("node:fs");
-  const {createContext, runInContext} = require("node:vm");
   const html = readFileSync(require.resolve("../web/index.html"), "utf8");
   const controls = new Map();
   const document = {addEventListener() {}, querySelector(key) {
@@ -113,19 +113,63 @@ test("Extract waits for the last Remember segment and its write acknowledgement"
     return controls.get(key);
   }};
   const page = createContext({document, window:{addEventListener() {}}, matchMedia:() => ({}),
-    ReplyVoice:class {}, Blob, FormData, clearTimeout});
+    ReplyVoice:class {filterMic(frame) {return [frame];}}, Blob, FormData, clearTimeout});
   runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], page);
+  runInContext('ctx = {sampleRate:48000}; listening = true; ST = {speakers:[{}]}', page);
+  page.showUtterance = () => {};
+  return page;
+}
+
+test("a confident preview stops repeat uploads without shortening the final turn", async () => {
+  const page = voiceRoom();
+  const calls = [];
+  page.api = async (path, {body}) => {
+    calls.push([path, body.get("audio").size]);
+    return {speaker_id:"001"};
+  };
+  const block = new Float32Array(2048).fill(.05);
+  for (let i = 0; i < 352; i++) {
+    page.onFrame(block);
+    await Promise.resolve();
+  }
+  assert.deepEqual(calls, [["/api/identify", 44 + 33 * 4096], ["/api/utterance?recent_only=1", 44 + 352 * 4096]]);
+});
+
+test("previews retry an uncertain match and ignore the previous turn's late result", async () => {
+  const page = voiceRoom();
+  const pending = [];
+  page.api = () => new Promise(resolve => pending.push(resolve));
+  const speak = (blocks = 33) => {
+    for (let i = 0; i < blocks; i++) page.onFrame(new Float32Array(2048).fill(.05));
+  };
+  speak();
+  page.clearSegment();
+  speak();
+  pending[0]({speaker_id:"001"});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(runInContext("liveSpeaker", page), null);
+  speak();
+  assert.equal(pending.length, 2); // No duplicate while the second preview is pending.
+  pending[1]({speaker_id:null});
+  await new Promise(resolve => setImmediate(resolve));
+  speak(1); // A skipped preview did not reset the retry interval.
+  assert.equal(pending.length, 3);
+  pending[2]({speaker_id:"002"});
+});
+
+test("Extract waits for the last Remember segment and its write acknowledgement", async () => {
+  const page = voiceRoom();
   const calls = [];
   let acknowledge;
-  page.api = path => {
+  page.api = url => {
+    const path = url.split("?")[0];
     calls.push(path);
     if (path === "/api/utterance") return new Promise(resolve => { acknowledge = resolve; });
     return {results:[]};
   };
-  page.showUtterance = () => {};
   // The speaker just stopped. The microphone waits for 750 ms of silence before enqueueing.
   runInContext('Object.assign(V, {mode:"remember", cur:[new Float32Array(24000)], speech:1.2, silent:.3})', page);
-  const extraction = document.querySelector("#btnFlush").onclick();
+  const extraction = page.document.querySelector("#btnFlush").onclick();
   assert.deepEqual(calls, []);
   page.finishSegment();
   await new Promise(resolve => setImmediate(resolve));

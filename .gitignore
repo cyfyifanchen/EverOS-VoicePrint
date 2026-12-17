@@ -8,6 +8,10 @@ data/
 *.mp3
 *.m4a
 *.ogg
+*.aac
+*.aiff
+*.opus
+*.wma
 *.pem
 *.key
 
@@ -19,9 +23,17 @@ data/
 *.gif
 *.webp
 *.avif
+*.bmp
+*.heic
+*.tiff
+*.svg
 *.mp4
 *.mov
 *.webm
+*.mkv
+*.m4v
+*.avi
+*.apng
 
 # Generated dependencies and model weights
 .venv*/
@@ -32,6 +44,13 @@ data/
 *.pth
 *.onnx
 *.safetensors
+*.ckpt
+*.gguf
+*.zip
+*.tar
+*.gz
+*.7z
+*.bundle
 
 # Runtime and editor files
 __pycache__/

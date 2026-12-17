@@ -387,7 +387,7 @@ async function claimSpeaker(sp, draft){
   renderPeople();
   say("Claiming " + sp.name);
   try {
-    const result = await api("/api/bind", {
+    const result = await api("/api/bind?recent_only=1", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({guest_id: sp.id, user_id: id, name: draft.name.trim()})
     });
@@ -428,7 +428,7 @@ async function claimSpeaker(sp, draft){
 async function removeSpeaker(id){
   nextInput();
   try {
-    const state = await api("/api/speaker/delete", {
+    const state = await api("/api/speaker/delete?recent_only=1", {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({user_id: id})
     });
     if (resetting) return;
@@ -777,6 +777,7 @@ let identifying = null;
 async function liveIdentify(frames){
   if (identifying === frames) return;
   identifying = frames;
+  V.idAt = V.speech;
   try {
     const fd = new FormData();
     fd.append("audio", wavBlob(frames), "part.wav");
@@ -851,8 +852,8 @@ function onFrame(f){
     V.speech += frameSec;
   } else V.silent += frameSec;
   if (V.silent >= 0.75 || V.cur.length * frameSec >= 15) finishSegment();
-  else if (V.speech - V.idAt >= 1.4 && ST?.speakers.length) {
-    V.idAt = V.speech;
+  // A confident preview is enough for the animation. The full turn is always matched again.
+  else if (!liveSpeaker && V.speech - V.idAt >= 1.4 && ST?.speakers.length) {
     liveIdentify(V.cur);
   }
 }
@@ -885,7 +886,7 @@ async function pump(){
         fd.append("audio", job.blob, "utt.wav");
         fd.append("mode", job.mode);
         if (job.previous) fd.append("previous_ask", job.previous);
-        const result = await api("/api/utterance", {method: "POST", body: fd});
+        const result = await api("/api/utterance?recent_only=1", {method: "POST", body: fd});
         // Always finish writes, but never show or speak an older speaker's late answer.
         if (!resetting && job.inputId === inputId && (job.mode === "remember" || mode === "ask")) {
           const current = job.playbackId === playbackId && !document.hidden;
@@ -933,7 +934,7 @@ $("#thr").oninput = () => {
   clearTimeout(thrTimer);
   thrTimer = setTimeout(async () => {
     try {
-      const state = await api("/api/config", {
+      const state = await api("/api/config?recent_only=1", {
         method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({threshold})
       });
       if (ST && threshold === Number($("#thr").value)) ST.config.threshold = state.config.threshold;
@@ -951,7 +952,7 @@ async function sendEnroll(blob){
   fd.append("name", enrolling.name);
   $("#btnEnroll").textContent = "Enrolling";
   try {
-    const state = await api("/api/enroll", {method: "POST", body: fd});
+    const state = await api("/api/enroll?recent_only=1", {method: "POST", body: fd});
     clearFail();
     lastLit = enrolling.id;
     spokeAt = performance.now();
@@ -1111,7 +1112,7 @@ $("#btnReset").onclick = async () => {
 <script src="room.js"></script>
 <script>
 async function boot(){
-  try { setState(await api("/api/state")); clearFail(); if (ST.status.loading) setTimeout(boot, 3000); }
+  try { setState(await api("/api/state?recent_only=1")); clearFail(); if (ST.status.loading) setTimeout(boot, 3000); }
   catch (e) { fail(e); setTimeout(boot, 5000); }
 }
 $("#gl").addEventListener("webglcontextlost", showRoomFallback);

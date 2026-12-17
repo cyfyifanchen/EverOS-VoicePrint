@@ -27,16 +27,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check that documentation media stays out of Git
-        if: runner.os == 'Linux'
-        run: |
-          if git ls-files | grep -Ei '\.(gif|jpe?g|png|webp|avif|mp4|mov|webm)$'; then
-            echo "::error::Upload demo media as GitHub release assets and link to them in the docs."
-            exit 1
-          fi
+          # Check intermediate PR commits too, even if a later commit removes a file.
+          fetch-depth: ${{ runner.os == 'Linux' && github.event_name == 'pull_request' && '0' || '1' }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"
+      - name: Keep media, local data and large files out of Git
+        if: runner.os == 'Linux'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check_tree.py "$BASE_SHA"
       - name: Install test dependencies
         run: python -m pip install -r requirements-test.txt
       - name: Run tests with simulated models and API responses
