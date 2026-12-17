@@ -1,4 +1,4 @@
-[EverOS Voiceprint](../README.en.md) &nbsp;·&nbsp; [Installation](../README.en.md#quick-start) &nbsp;·&nbsp; [Data flow](data-flow.md)
+[EverOS Voiceprint（简体中文）](../README.md) &nbsp;·&nbsp; [English](../README.en.md) &nbsp;·&nbsp; [Installation](../README.en.md#quick-start) &nbsp;·&nbsp; [Data flow](data-flow.md)
 
 # Should we expand the Android rollout?
 

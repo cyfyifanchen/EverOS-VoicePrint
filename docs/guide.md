@@ -1,4 +1,4 @@
-[EverOS Voiceprint](../README.en.md)
+[EverOS Voiceprint（简体中文）](../README.md) &nbsp;·&nbsp; [English](../README.en.md)
 
 # Run and develop
 

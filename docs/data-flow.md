@@ -1,4 +1,4 @@
-[EverOS Voiceprint](../README.en.md) &nbsp;·&nbsp; [Setup and settings](guide.md) &nbsp;·&nbsp; [Visual walkthrough](../README.en.md#the-coffee-test)
+[EverOS Voiceprint（简体中文）](../README.md) &nbsp;·&nbsp; [English](../README.en.md) &nbsp;·&nbsp; [Setup and settings](guide.md) &nbsp;·&nbsp; [Visual walkthrough](../README.en.md#the-coffee-test)
 
 # Where one sentence goes
 

@@ -186,7 +186,7 @@ With **EverOS offline**, you can enroll voices, transcribe turns and draft a loc
 
 Two people share a microphone and ask the same question. Start with [Cloud or Open Source](#where-your-data-goes) for recall. Get everyone’s permission to record. Speak one at a time, with a short pause between turns.
 
-**[Watch EverOS save and recall two coffee orders · 27 s](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin says she likes hot lattes. Zhou prefers iced Americanos. At **0:08**, see [both transcripts](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/saved-to-everos.png) saved under separate speaker IDs. At **0:11**, listen as they ask the same question.
+**[Watch EverOS save and recall two coffee orders · 27 s · Mandarin audio](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin says she likes hot lattes. Zhou prefers iced Americanos. At **0:08**, see [both transcripts](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/saved-to-everos.png) saved under separate speaker IDs. At **0:11**, listen as they ask the same question.
 
 The Mandarin video uses synthetic voices and [recorded writes and searches](docs/data-flow.md#verification) from EverOS Open Source. A local test extractor kept each transcript verbatim. The GIFs below use simulated input and responses to show the same two orders in English.
 

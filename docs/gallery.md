@@ -1,4 +1,4 @@
-[EverOS Voiceprint](../README.en.md) &nbsp;·&nbsp; [Walkthrough](../README.en.md#the-coffee-test) &nbsp;·&nbsp; [Data flow](data-flow.md)
+[EverOS Voiceprint（简体中文）](../README.md) &nbsp;·&nbsp; [English](../README.en.md) &nbsp;·&nbsp; [Walkthrough](../README.en.md#the-coffee-test) &nbsp;·&nbsp; [Data flow](data-flow.md)
 
 # The listening room
 
