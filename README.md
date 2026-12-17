@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint-room-zh.png" width="960" alt="EverOS Voiceprint 3D 声纹记忆房间：林月、周言与小满站在光学景深粒子空间中，说话人以香槟金点亮，平面声波波阵面沿地面导轨回流召回专属 EverOS 记忆，其余说话人严格隔离。">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint-room-zh-v2.png" width="960" alt="EverOS Voiceprint 3D 声纹记忆房间：林月、周言与小满站在光学景深粒子空间中，说话人以香槟金点亮，平面声波波阵面沿地面导轨回流召回专属 EverOS 记忆，其余说话人严格隔离。">
   </a>
 </p>
 

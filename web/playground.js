@@ -1019,9 +1019,12 @@ function roomCamera(w, h, yaw, pitch) {
   const mobile = window.innerWidth <= 720;
   const aspect = w / Math.max(h, 1);
   const projection = persp(FOV, aspect, 0.1, 60);
-  const shiftY = mobile ? -0.02 : -0.23;
+  // Keep EVEROS CORE cleanly above the dialogue dock even on shorter MacBook browser viewports
+  const shortBoost = mobile ? 0 : Math.max(0, (930 - h) / 930);
+  const shiftY = mobile ? -0.02 : (-0.23 - shortBoost * 0.58);
   projection[9] = shiftY;
-  const dist = mobile ? Math.max(7.2, 7.6 / Math.max(0.85, aspect)) : Math.max(8.5, 9.6 / Math.min(1.55, aspect));
+  const baseDist = mobile ? Math.max(7.2, 7.6 / Math.max(0.85, aspect)) : Math.max(8.5, 9.6 / Math.min(1.55, aspect));
+  const dist = baseDist * (1 + shortBoost * 0.26);
   const aim = [0, 0.90, -0.82];
   const eye = [aim[0] + sy * cp * dist, aim[1] + sp * dist, aim[2] + cy * cp * dist];
   // Compute exact orthonormal camera basis for volumetric raymarch lock

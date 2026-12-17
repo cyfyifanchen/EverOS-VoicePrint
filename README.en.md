@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint-room-en.png" width="960" alt="EverOS Voiceprint 3D voice memory room: Lin Yue, Zhou Yan and Xiaoman stand in a volumetric optical-DoF particle chamber as planar acoustic wavefronts recall isolated EverOS memory back to the active speaker.">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint-room-en-v2.png" width="960" alt="EverOS Voiceprint 3D voice memory room: Lin Yue, Zhou Yan and Xiaoman stand in a volumetric optical-DoF particle chamber as planar acoustic wavefronts recall isolated EverOS memory back to the active speaker.">
   </a>
 </p>
 
