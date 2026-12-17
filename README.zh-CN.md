@@ -351,7 +351,7 @@ EVEROS_SEARCH_METHOD=auto
 
 **Remove** 和 **Clear** 只影响本地记录。使用真实对话前，请了解[存储、访客身份迁移与删除范围](docs/data-flow.md#storage-and-deletion)。
 
-[配置项](docs/guide.md#configuration) · [运行测试](docs/guide.md#tests) · [实现与验证范围](docs/data-flow.md#verification)
+[配置项](docs/guide.md#configuration) · [运行测试](docs/guide.md#tests) · [实现与验证范围](docs/data-flow.md#verification) · [贡献指南](CONTRIBUTING.md)
 
 <br>
 
