@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html">Live preview ↗</a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/"><strong>Live preview ↗</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#four-devices-one-voice">Device demos</a> &nbsp;·&nbsp;
   <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
@@ -163,7 +163,7 @@ git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**Explore first.** Open the [live handoff preview ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) or [device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) in your browser (or open [web/handoff.html](web/handoff.html) from disk after cloning). No installation, microphone or key is needed for the example. Select Jules, switch to **After extraction**, then select Priya. Expand **Knowledge base** and try **Cite in handoff**.
+**Explore first.** Open the [**live 3D voice memory room ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) directly in your browser to watch and test the full flow — speaker voiceprint match → per-user EverOS memory write → isolated search by ID → spoken reply. You can also try the [handoff preview ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) or [device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) (or open [web/handoff.html](web/handoff.html) from disk after cloning). No installation, microphone or key is needed.
 
 **Run the voice room.** Install **Git** and **64-bit Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
 

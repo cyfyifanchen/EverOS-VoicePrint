@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html">在线体验 ↗</a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/"><strong>在线体验 ↗</strong></a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
   <a href="#同一个人四种设备">设备演示</a> &nbsp;·&nbsp;
   <a href="#一次发布交接">项目交接</a> &nbsp;·&nbsp;
@@ -163,7 +163,7 @@ git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**只想看看效果？** 直接在浏览器打开[在线发布交接演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html)或[四设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（也可克隆后离线打开 [web/handoff.html](web/handoff.html)），无需安装依赖、连接麦克风或填写 API 密钥。选中 Jules，切换到 **After extraction**，再选 Priya。展开 **Knowledge base**，点击 **Cite in handoff**，就能把资料来源加入交接单。
+**只想看看效果？** 直接打开[**在线 3D 语音记忆房 ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/)，一点即用，实时体验「说话声纹识别 → 写入个人 EverOS 记忆 → 按 ID 检索 → 吐出回答」全流程；也可以直接在线预览[发布交接 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html)或[四设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（克隆后也可离线打开 [web/handoff.html](web/handoff.html)），无需安装依赖、连接麦克风或填写 API 密钥。
 
 **要用自己的声音？** 安装 **Git** 和带有 `venv`、pip 的 **64 位 Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
 
