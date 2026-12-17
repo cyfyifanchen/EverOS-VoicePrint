@@ -431,24 +431,25 @@ function buildParticles() {
       const a = i / 96 * 6.2832;
       push([c[0], 0.015, c[2]], [Math.cos(a), 0, Math.sin(a)], 8, s, i / 96, 0.022);
     }
-    // Floor hairline conduit to EverOS Core
-    for (let i = 0; i < 60; i++) {
-      const u = i / 59;
-      const tPos = 0.27 + u * 0.49;
-      const p = [c[0] * (1 - tPos), 0.016, c[2] * (1 - tPos)];
-      push(p, p, 4, s, u, 0.022);
+    // Precision 3-strand straight architectural floor optical conduit (Pedestal <-> Core Arc)
+    const dirX = -c[0] / SLOT_R, dirZ = -c[2] / SLOT_R;
+    const perpX = -dirZ, perpZ = dirX;
+    for (const lane of [-1, 0, 1]) {
+      const lat = lane * 0.032;
+      const weight = lane === 0 ? 1.0 : 0.42;
+      for (let i = 0; i < 72; i++) {
+        const u = i / 71;
+        const dist = 0.66 + u * 1.06;
+        const p = [c[0] + dirX * dist + perpX * lat, 0.016, c[2] + dirZ * dist + perpZ * lat];
+        push(p, [weight, 0, 0], 4, s, u, lane === 0 ? 0.021 : 0.013);
+      }
     }
-    // Lush braided liquid-metal particle stream (240 beads per speaker)
-    for (let i = 0; i < 240; i++) {
-      const u = i / 239;
-      const x = c[0] * (1 - u);
-      const z = c[2] * (1 - u);
-      const arch = Math.sin(u * Math.PI);
-      const y = (1 - u) * 1.18 + u * 0.48 + arch * 0.78;
-      const ribbon = (r() - 0.5) * (0.022 + arch * 0.044);
-      const perpX = -c[2] / SLOT_R, perpZ = c[0] / SLOT_R;
-      const jitterY = (r() - 0.5) * (0.018 + arch * 0.032);
-      push([x + perpX * ribbon, y + jitterY, z + perpZ * ribbon], [x, y, z], 6, s, u, 0.024 + r() * 0.018);
+    // 4 staggered planar acoustic wavefront crescents gliding cleanly on the floor (zero body arc!)
+    for (let w = 0; w < 4; w++) {
+      for (let i = 0; i < 56; i++) {
+        const angNorm = (i / 55) * 2 - 1;
+        push([c[0], 0.026, c[2]], [dirX, dirZ, angNorm], 6, s, w * 0.25, 0.022);
+      }
     }
     // 3-segment isolated memory halo around EverOS Core (3 precision concentric tiers)
     const arcCenter = SLOT_ANGLES[s];
@@ -617,30 +618,37 @@ void main(){
     p.xz *= 1. + .16 * uCore * (.32 + uLevel);
     size *= 1. + isHeart * .35 * uCore;
   } else if (kind < 4.5){
-    float head = uFlowDir > 0. ? (fract(uT * .72) * 1.4 - .2) : (1.2 - fract(uT * .72) * 1.4);
-    float pulse = 1. - smoothstep(0., .24, abs(seed - head));
-    col = uFlowDir > 0. ? gold : recallTint;
-    a = (.07 + max(act * .44, beam) * (.26 + .74 * pulse)) * (.25 + .75 * form) * mix(1., .32, iso);
-    size *= 1. + .38 * pulse * beam;
+    float s1 = fract(uT * .72);
+    float s2 = fract(uT * .72 + .5);
+    float h1 = uFlowDir > 0. ? (s1 * 1.36 - .18) : (1.18 - s1 * 1.36);
+    float h2 = uFlowDir > 0. ? (s2 * 1.36 - .18) : (1.18 - s2 * 1.36);
+    float t1 = uFlowDir > 0. ? (h1 - seed) : (seed - h1);
+    float t2 = uFlowDir > 0. ? (h2 - seed) : (seed - h2);
+    float p1 = smoothstep(-.05, .02, t1) * (1. - smoothstep(.02, .30, t1));
+    float p2 = smoothstep(-.05, .02, t2) * (1. - smoothstep(.02, .30, t2));
+    float pulse = max(p1, p2);
+    float laneW = aFrom.x;
+    col = mix(gold, recallTint, uFlowDir < 0. ? .65 + .35 * pulse : pulse * .45);
+    a = (.07 + max(act * .42, beam) * (.28 + .72 * pulse)) * laneW * (.25 + .75 * form) * mix(1., .30, iso);
+    size *= 1. + .42 * pulse * beam * laneW;
   } else if (kind < 5.5){
     a = form * (.22 + .42 * act) * mix(1., .42, iso) * (1. - smoothstep(.05, .58, distance(c.xz, p.xz)));
   } else if (kind < 6.5){
-    float s1 = fract(uT * .78);
-    float s2 = fract(uT * .78 + .333);
-    float s3 = fract(uT * .78 + .666);
-    float h1 = uFlowDir > 0. ? (s1 * 1.32 - .16) : (1.16 - s1 * 1.32);
-    float h2 = uFlowDir > 0. ? (s2 * 1.32 - .16) : (1.16 - s2 * 1.32);
-    float h3 = uFlowDir > 0. ? (s3 * 1.32 - .16) : (1.16 - s3 * 1.32);
-    float t1 = uFlowDir > 0. ? (h1 - seed) : (seed - h1);
-    float t2 = uFlowDir > 0. ? (h2 - seed) : (seed - h2);
-    float t3 = uFlowDir > 0. ? (h3 - seed) : (seed - h3);
-    float p1 = smoothstep(-.05, .02, t1) * (1. - smoothstep(.02, .29, t1));
-    float p2 = smoothstep(-.05, .02, t2) * (1. - smoothstep(.02, .29, t2));
-    float p3 = smoothstep(-.05, .02, t3) * (1. - smoothstep(.02, .29, t3));
-    float pGlow = max(p1, max(p2, p3));
-    col = mix(gold, recallTint, uFlowDir < 0. ? .65 + .35 * pGlow : pGlow * .55);
-    a = beam * (.14 + .86 * pGlow);
-    size *= .86 + .92 * pGlow;
+    float phase = fract(uT * .56 + seed);
+    float u = uFlowDir > 0. ? phase : (1. - phase);
+    float dist = mix(.68, 1.72, u);
+    float ang = aFrom.z;
+    float halfW = mix(.36, .22, u);
+    float bow = (1. - ang * ang) * .11 * uFlowDir;
+    vec2 fwd = aFrom.xy;
+    vec2 right = vec2(-fwd.y, fwd.x);
+    vec2 xz = aPos.xz + fwd * (dist + bow) + right * (ang * halfW);
+    p = vec3(xz.x, aPos.y, xz.y);
+    float edge = max(0., cos(ang * 1.48));
+    float env = smoothstep(0., .15, phase) * (1. - smoothstep(.76, 1., phase));
+    col = mix(gold, recallTint, uFlowDir < 0. ? .65 + .35 * edge : edge * .45);
+    a = beam * env * (.12 + .88 * edge * edge);
+    size *= .76 + .56 * edge;
   } else if (kind < 7.5){
     float shimmer = .84 + .16 * sin(uT * 4.5 + seed * 12.);
     vec3 arcCol = iso > .3 ? vec3(.52,.58,.68) : (uFlowDir < 0. && beam > .3 ? recallTint : gold);
