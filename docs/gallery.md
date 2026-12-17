@@ -1,4 +1,4 @@
-[EverOS Voiceprint](../README.md) &nbsp;·&nbsp; [Walkthrough](../README.md#the-coffee-test) &nbsp;·&nbsp; [Data flow](data-flow.md)
+[EverOS Voiceprint](../README.en.md) &nbsp;·&nbsp; [Walkthrough](../README.en.md#the-coffee-test) &nbsp;·&nbsp; [Data flow](data-flow.md)
 
 # The listening room
 
@@ -15,7 +15,7 @@ When a voice matches, one figure lights up, the subtitle names the speaker and t
 
 ## Four devices, one voice
 
-[Watch all four demos](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4) · [Open the walkthrough](../README.md#four-devices-one-voice)
+[Watch all four demos](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4) · [Open the walkthrough](../README.en.md#four-devices-one-voice)
 
 | Device | What the voice refers to | Watch | Still |
 | --- | --- | --- | --- |

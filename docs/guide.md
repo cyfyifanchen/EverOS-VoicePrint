@@ -1,4 +1,4 @@
-[EverOS Voiceprint](../README.md)
+[EverOS Voiceprint](../README.en.md)
 
 # Run and develop
 
@@ -20,7 +20,7 @@ For Linux, use a distribution with glibc 2.28 or newer. Check the [PyTorch](http
 
 ## Setup
 
-Follow the [quick start](../README.md#quick-start). The launchers reuse an existing `.venv`. On a fresh checkout, they use the executable specified by `PYTHON` or look for Python 3.11 first. If a previous environment uses an incompatible interpreter, stop the server and rename `.venv` before starting again. Keep `.env` and `data/` in place to preserve settings and local profiles. To choose the interpreter explicitly, create the environment before the first launch.
+Follow the [quick start](../README.en.md#quick-start). The launchers reuse an existing `.venv`. On a fresh checkout, they use the executable specified by `PYTHON` or look for Python 3.11 first. If a previous environment uses an incompatible interpreter, stop the server and rename `.venv` before starting again. Keep `.env` and `data/` in place to preserve settings and local profiles. To choose the interpreter explicitly, create the environment before the first launch.
 
 **Windows PowerShell**
 

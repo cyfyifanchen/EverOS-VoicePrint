@@ -22,4 +22,4 @@ Run `python scripts/check_commits.py` after committing. CI checks the available 
 - Explain what changed, how to reproduce it and which platforms you tested.
 - Use synthetic examples. Keep credentials, voiceprints, personal recordings and transcripts private.
 - Run `python scripts/check_tree.py` after staging. Attach review media to the issue or PR. Follow the [media guide](docs/guide.md#documentation-media) for published demos.
-- Update [English](README.md) and [Simplified Chinese](README.zh-CN.md) instructions together when the user experience changes.
+- Update [Simplified Chinese](README.md) and [English](README.en.md) instructions together when the user experience changes.

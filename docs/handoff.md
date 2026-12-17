@@ -1,4 +1,4 @@
-[EverOS Voiceprint](../README.md) &nbsp;·&nbsp; [Installation](../README.md#quick-start) &nbsp;·&nbsp; [Data flow](data-flow.md)
+[EverOS Voiceprint](../README.en.md) &nbsp;·&nbsp; [Installation](../README.en.md#quick-start) &nbsp;·&nbsp; [Data flow](data-flow.md)
 
 # Should we expand the Android rollout?
 
@@ -23,7 +23,7 @@ The timeline illustrates one possible result. A real extraction can combine turn
 ## Use your own meeting
 
 1. Choose [Cloud](data-flow.md#everos-cloud) or [Open Source](data-flow.md#everos-open-source). Use an isolated test project and set a fresh `ROOM_ID` for each meeting. Keep `SESSION_MODE=per_user`. Configure any [additional sources](#connect-shared-sources) before restarting.
-2. Get consent. [Enroll each speaker](../README.md#1-enroll-a-voice) with a stable ID. Select **Remember** and record a statement about the Android rollout. Check the name, transcript, numbers and write response before continuing.
+2. Get consent. [Enroll each speaker](../README.en.md#1-enroll-a-voice) with a stable ID. Select **Remember** and record a statement about the Android rollout. Check the name, transcript, numbers and write response before continuing.
 3. Select **Open handoff**. The new tab lists current-room statements. Use **Refresh turns** for new speech or after claiming a guest. Questions, other rooms and older entries with no session tag stay out of this list. **Accepted** means the message write was acknowledged. **Unconfirmed** also covers local-only turns.
 4. Pick a statement and enter a topic safe for all enabled sources, such as `Android rollout`. Select **Find context**. A search concerns that speaker and topic. The buffer can include other statements by that speaker in this session. Choosing a different speaker clears the results until the next search.
 5. In the voice room, **Extract memories** requests extraction for **all tracked sessions**. Allow time for indexing, then run **Find context** again. A cleared buffer alone does not prove an episode was created. Check the episode content and ID. Keyword search can miss related wording.

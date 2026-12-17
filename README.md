@@ -1,287 +1,304 @@
 <h1 align="center">EverOS Voiceprint</h1>
 
 <p align="center">
-  <strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
+  <strong>简体中文</strong> &nbsp;·&nbsp; <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
-  <strong>One microphone, many voices.</strong><br>
-  Recognize each speaker locally, retrieve their memories by EverOS ID and answer aloud.
+  <strong>一支麦克风，分清谁说了什么。</strong><br>
+  在本地识别说话人，按用户 ID 从 EverOS 找回记忆，再用语音回答。
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
-  <a href="#four-devices-one-voice">Device demos</a> &nbsp;·&nbsp;
-  <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
-  <a href="#the-coffee-test">Voice setup</a> &nbsp;·&nbsp;
-  <a href="#where-your-data-goes">Data flow</a> &nbsp;·&nbsp;
-  <a href="docs/gallery.md">Gallery</a>
+  <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
+  <a href="#同一个人四种设备">设备演示</a> &nbsp;·&nbsp;
+  <a href="#一次发布交接">项目交接</a> &nbsp;·&nbsp;
+  <a href="#两个人的咖啡偏好">声纹录入</a> &nbsp;·&nbsp;
+  <a href="#数据流向">数据流向</a> &nbsp;·&nbsp;
+  <a href="docs/gallery.md">演示集</a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.png">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.gif" width="960" alt="Maya, Jules and Priya take turns in EverOS Voiceprint. Each speaker lights up in gold as their name, ID and transcript appear.">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.gif" width="960" alt="Maya、Jules 和 Priya 轮流发言。说话人的粒子人像亮起，姓名、用户 ID 和字幕同步切换。">
   </picture>
 </p>
 
-## Four devices, one voice
+## 同一个人，四种设备
 
-A voiceprint helps identify **who** is speaking. A temperature setting, a photo, a slide or a gesture can tell a multimodal assistant what “this” or “here” means.
+多模态助手通过声纹识别**谁在说话**，再结合当时的温度设置、照片、屏幕内容或手势，理解这个人说的“这样”和“这里”指什么。
 
-[Watch all four demos · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
+[用 42 秒看完四个场景](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
-After cloning, open [web/devices.html](web/devices.html) offline or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
-
-<table>
-<tr>
-<td width="50%" valign="middle">
-
-### Smart cockpit
-
-*“I like it like this.”*
-
-Maya taps the climate controls until the cabin feels right. The cockpit pairs her words with the temperature on the display. When Jules takes the wheel, he can recall his own setting.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif" width="100%" alt="The smart cockpit recalls 19 °C for Maya and 23 °C for Jules on the same center display."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Smart glasses
-
-*“Remember where I parked.”*
-
-Choose the level and space shown on the parking sign. You can pair a photo with that label by hand and pull up both on the way back.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif" width="100%" alt="The smart glasses demo recalls the parking level and space saved for this speaker."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### On a PC
-
-*“Let’s pick this up tomorrow.”*
-
-Save the open presentation and the current slide together. The next morning, ask where you left off.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif" width="100%" alt="A presenter finds the slide they were reviewing the day before."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### A robotic arm
-
-*“My mug goes here.”*
-
-Point to the left, middle or right of the desk. Preview where the arm would place your mug the next time you ask.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif" width="100%" alt="A pointing gesture marks a spot on the desk for the speaker’s mug."></picture></a>
-</td>
-</tr>
-</table>
-
-The device inputs are simulated. Each speaker has one memory per device in this tab. Reload or reset to clear them. The demo never writes to EverOS or controls hardware.
-
-**Try your own words.** In the running app, use **Remember** in the voice room with a named speaker. Then select **Use a room transcript** in the device demo. The demo reads the local room and pairs the selected transcript with a device setting. The [voice room’s usual data flow](#where-your-data-goes) still applies to the original recording.
-
-<br>
-
-## A release review
-
-**Should the Android rollout go beyond 10%?** Jules reports a crash rate of **0.7%**. The team requires **less than 0.5% for 24 hours**. Maya pauses the rollout. Priya takes the next shift.
+克隆仓库后，打开 [web/devices.html](web/devices.html) 就能离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
 
 <table>
 <tr>
 <td width="50%" valign="middle">
 
-### Who said what?
+### 智能座舱
 
-As Maya, Jules and Priya take turns, the room lights up the speaker and pairs each transcript with their EverOS ID.
+*“这样就挺舒服。”*
 
-[Run a meeting](docs/handoff.md#use-your-own-meeting)
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif" width="100%" alt="The active speaker switches from Maya to Jules to Priya as three statements appear with separate IDs."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### What did Jules report?
-
-Switch from **In session** to **After extraction**. Open Jules’s episode to find the 0.7% crash rate he reported.
-
-[Trace the memory](docs/handoff.md#where-the-evidence-comes-from)
+Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话和当时的温度一起记下。换 Jules 开车，同一块屏幕就能调出他自己的偏好。
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif" width="100%" alt="Compare Jules’s session buffer with the extracted episode and its supporting fact."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif" width="100%" alt="智能座舱在同一块中控屏上为 Maya 找回 19 °C，为 Jules 找回 23 °C。"></picture></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### What should Priya test?
+### 智能眼镜
 
-An agent caught the last crash on a clean install. Cite the policy and export Priya’s next test and review time as Markdown.
+*“帮我记一下车停在哪儿。”*
 
-[Read the decision](examples/decision.md)
+选好车位牌上的楼层和车位号，还可以手动配上一张本地照片。回来找车时，照片和位置一起显示。
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif" width="100%" alt="Cite the Android policy in the handoff, review Priya’s next check and download the Markdown record."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif" width="100%" alt="智能眼镜演示中，说话人找回自己停车的楼层和车位号。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 电脑
+
+*“明天就从这儿接着看。”*
+
+把正在看的演示文稿和当前页码一起记下。第二天早上，问一句就知道昨天看到哪一页。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif" width="100%" alt="第二天找回前一天查看的演示文稿和页码。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 桌面机械臂
+
+*“我的杯子放这儿。”*
+
+指一指桌面的左侧、中间或右侧。下次再开口时，就能预览机械臂会把你的杯子放在哪里。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif" width="100%" alt="通过指向手势标出说话人习惯放杯子的位置。"></picture></a>
 </td>
 </tr>
 </table>
 
-The desktop preview and clips show the app with fictional data. The timeline illustrates one possible extraction.
+四个场景均为模拟演示。每个人在每种设备上各有一条记忆，只保留在当前标签页，刷新或重置即可清空。演示不会写入 EverOS，也不会控制真实设备。
 
-[Try the example](docs/handoff.md#try-the-example) · [Video](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [Full animation](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
+**用自己的话试一次。** 启动应用，在语音房里用 **Remember** 录一段话。确认说话人已有名字，再到设备演示里点 **Use a room transcript**，从本地语音房选一条转写，配上当时的设备信息。原始录音仍按[语音房的数据流向](#数据流向)处理。
 
 <br>
 
-## Quick start
+## 一次发布交接
 
-EverOS Voiceprint runs on **Windows, macOS and Linux**. The clone includes the interactive examples. [Screenshots and videos](docs/gallery.md) stay on GitHub Releases.
+**Android 新版本已经推给了 10% 的用户，要不要继续扩大灰度范围？** Jules 报告的崩溃率是 **0.7%**，团队规定崩溃率必须**连续 24 小时低于 0.5%**。Maya 决定暂停放量，由 Priya 接手排查。
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### 谁说了什么？
+
+Maya、Jules 和 Priya 轮流说话，房间里对应的人像依次亮起。每段转写都带有发言人的 EverOS 用户 ID。
+
+[用自己的会议试一试](docs/handoff.md#use-your-own-meeting)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif" width="100%" alt="三人轮流发言，灯光、用户 ID 和字幕随说话人切换。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 会后还能查到这个数字吗？
+
+选中 Jules，从 **In session** 切到 **After extraction**。展开刚提取的情景记忆，就能查到他报告的崩溃率是 0.7%。
+
+[查看各类记忆的来源](docs/handoff.md#where-the-evidence-comes-from)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif" width="100%" alt="对比 Jules 的待处理发言、提取后的事件摘要和崩溃率。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Priya 接手后先查什么？
+
+Agent 上次发现，只有全新安装才会触发崩溃。引用知识库里的发布规则，把检查项、负责人和复查时间写进交接单，再导出 Markdown。
+
+[查看交接单](examples/decision.md)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif" width="100%" alt="引用 Android 发布规则，确认 Priya 的复查任务并导出交接单。"></picture></a>
+</td>
+</tr>
+</table>
+
+首图和动图使用实际界面与虚构数据。示例展示了一种可能的记忆提取结果。
+
+[体验交互示例](docs/handoff.md#try-the-example) · [观看视频](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [查看完整动图](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
+
+<br>
+
+## 快速开始
+
+EverOS Voiceprint 支持 **Windows、macOS 和 Linux**。克隆仓库即可获取交互示例。[截图、动图和视频](docs/gallery.md) 单独托管在 GitHub Releases。
 
 ```bash
 git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**Explore first.** After cloning, open [web/handoff.html](web/handoff.html) directly from disk. No installation, microphone or key is needed for the example. Select Jules, switch to **After extraction**, then select Priya. Expand **Knowledge base** and try **Cite in handoff**.
+**只想看看效果？** 直接在本地用浏览器打开 [web/handoff.html](web/handoff.html)，无需安装依赖、连接麦克风或填写 API 密钥。选中 Jules，切换到 **After extraction**，再选 Priya。展开 **Knowledge base**，点击 **Cite in handoff**，就能把资料来源加入交接单。
 
-**Run the voice room.** Install **Git** and **64-bit Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
+**要用自己的声音？** 安装 **Git** 和带有 `venv`、pip 的 **64 位 Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
 
-| Operating system | Terminal | Start Voiceprint |
+**用普通话试一试。** 首次运行前，如果还没有 `.env`，请将 `.env.example` 复制为 `.env`。在 `.env` 里设置 `ASR_MODEL=paraformer-zh`，保留 `ASR=on`，这样可以跳过默认的英文转写模型。已经启动过的用户修改后重启服务即可，原有声纹会保留。
+
+| 操作系统 | 终端 | 启动命令 |
 | --- | --- | --- |
 | Windows x64 | PowerShell | `.\run.bat` |
-| macOS on Apple silicon | Terminal | `./run.sh` |
+| macOS（Apple 芯片） | 终端 | `./run.sh` |
 | Linux x86-64 | Bash | `./run.sh` |
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765) and wait for **Voiceprint** and **Transcription** to finish loading. Use `Ctrl+C` to stop the service.
+启动后打开 [127.0.0.1:8765](http://127.0.0.1:8765)，等 **Voiceprint** 和 **Transcription** 加载完成。在终端按 `Ctrl+C` 可以停止服务。
 
-**First launch** creates `.venv` and a missing `.env`, installs CPU dependencies, fetches 3D-Speaker and downloads roughly 2 GB of speech models. Later launches reuse the local environment and cached models.
+**首次启动**会创建 `.venv` 并补齐缺失的 `.env`，安装 CPU 版依赖，拉取 3D-Speaker，并下载约 2 GB 的语音模型。之后启动会复用本地环境和模型缓存。
 
-With **EverOS offline**, you can enroll voices, transcribe turns and draft a local handoff. To retrieve real history, [connect a backend](#where-your-data-goes). See [how to run a meeting](docs/handoff.md#use-your-own-meeting) or start with [two voices and a microphone](#the-coffee-test).
+在 **EverOS offline** 模式下，可以录入声纹、转写对话、起草本地交接单。要检索过往记忆，请先[连接 EverOS](#数据流向)，再试试[两个人的咖啡偏好](#两个人的咖啡偏好)。
 
-[Platform notes and checks](docs/guide.md#platforms) · [Choose a Python version](docs/guide.md#setup) · [Troubleshooting](docs/guide.md#troubleshooting)
+[平台与测试范围](docs/guide.md#platforms) · [选择 Python 版本](docs/guide.md#setup) · [常见问题](docs/guide.md#troubleshooting)
 
 <br>
 
-## The coffee test
+## 两个人的咖啡偏好
 
-Two people share a microphone and ask the same question. Start with [Cloud or Open Source](#where-your-data-goes) for recall. Get everyone’s permission to record. Speak one at a time, with a short pause between turns.
+两个人共用一支麦克风，问同一个问题，看看各自能找回什么。请先征得所有人的录音同意，并[连接云端或开源版](#数据流向)。每次只让一人说话，换人时稍停一秒。下表用普通话举例，动图演示英文操作。
 
-**[Watch EverOS save and recall two coffee orders · 27 s](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin says she likes hot lattes. Zhou prefers iced Americanos. At **0:08**, see [both transcripts](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/saved-to-everos.png) saved under separate speaker IDs. At **0:11**, listen as they ask the same question.
+**[看 EverOS 如何记住两个人的咖啡偏好 · 27 秒](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin 说喜欢喝热拿铁，Zhou 说喜欢冰美式。**第 8 秒**可以看到 EverOS 按说话人 ID 保存的[两句原话](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/saved-to-everos.png)。**第 11 秒**切到 Ask，听听两个人问同一个问题时，助手分别怎么回答。
 
-The Mandarin video uses synthetic voices and [recorded writes and searches](docs/data-flow.md#verification) from EverOS Open Source. A local test extractor kept each transcript verbatim. The GIFs below use simulated input and responses to show the same two orders in English.
+视频使用合成语音，写入和检索来自 [EverOS 开源版的实际运行记录](docs/data-flow.md#verification)。本地测试程序在提取时直接用原话作摘要。下方动图用模拟输入和响应演示相同的两种偏好。
 
 <table>
 <tr>
 <td width="50%" valign="middle">
 
-### 1. Enroll a voice
+### 1. 录入声纹
 
-Open **Enroll / Upload audio**. Enter Lin Yue and ID `001`. Select **Record 8 s** and speak naturally. The sample sentence is optional. Repeat for Zhou Yan with ID `002`.
+展开 **Enroll / Upload audio**，填入姓名 Lin Yue 和用户 ID `001`。点击 **Record 8 s**，用中文自然说一段话即可，英文示例可以跳过。再为 Zhou Yan 录入声纹，用户 ID 填 `002`。
 
-[How guest profiles work](docs/guide.md#guest-profiles)
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif" width="100%" alt="Enroll Lin Yue with ID 001 and confirm the new voiceprint."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 2. Remember two preferences
-
-Choose **Remember** and **Start listening**. Lin says “My favorite coffee is a hot latte.” Zhou says “My favorite coffee is an iced Americano.”
-
-[Check each write](docs/data-flow.md#follow-one-turn)
+[了解访客身份](docs/guide.md#guest-profiles)
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif" width="100%" alt="Lin and Zhou take turns. Their coffee preferences appear on separate cards."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif" width="100%" alt="为 Lin Yue 录入声纹，并确认用户 ID 为 001。"></picture></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### 3. Extract once, then ask twice
+### 2. 分别记下偏好
 
-Select **Extract memories**. Once indexing finishes, switch to **Ask** with **Voice on**. Both speakers ask “What is my favorite coffee?” Listen for two different answers.
+选择 **Remember**，点击 **Start listening**，允许浏览器使用麦克风。请 Lin 说“我喜欢喝热拿铁”，再请 Zhou 说“我喜欢冰美式咖啡”。
 
-[Compare the results](docs/data-flow.md#verification)
+[核对写入结果](docs/data-flow.md#follow-one-turn)
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif" width="100%" alt="The same question retrieves a hot latte for Lin and an iced Americano for Zhou."></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif" width="100%" alt="两人轮流说出咖啡偏好，各自的卡片显示对应发言。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 3. 提取一次，分别提问
+
+点击 **Extract memories**。索引更新后，切到 **Ask**，确认显示 **Voice on**。让两个人分别问“你还记得我最喜欢喝什么咖啡吗？”，听听两次回答有什么不同。
+
+[对比两次检索](docs/data-flow.md#verification)
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif" width="100%" alt="同一个问题，Lin 找回了热拿铁，Zhou 找回了冰美式。"></picture></a>
 </td>
 </tr>
 </table>
 
-Allow microphone access when prompted. The app checks for new memories five seconds after you select **Extract memories**. If indexing is still running, wait and select **Refresh**.
+点击 **Extract memories**，页面会在 5 秒后查询一次新记忆。如果索引还在更新，稍等片刻再点 **Refresh**。
 
-### Spoken replies
+### 语音回复
 
-**Ask** speaks the top matching memory using a local English or Mandarin voice. Simple preferences become short replies. Other results are read as excerpts. With a successful search but no match, you’ll hear “I don’t have that memory yet.” **Remember** stays silent.
+**Ask** 默认用本机的中文或英文语音，读出排在最前面的匹配结果。简单的偏好会整理成一句话，其他内容会读出摘要片段。检索成功但没有匹配时，会说“我还没有这条记忆”。**Remember** 保持安静。
 
-- Leave the mic on for another question. With echo cancellation active, you can interrupt by speaking. **Stop reply** or **Esc** stops playback and keeps listening. **Replay** repeats the answer. Click **Voice on** to mute automatic replies.
-- If playback is unavailable, read the answer on screen. Install a local voice for the answer’s language, reopen the browser and try again. In a shared room, use headphones or mute replies before asking about personal details.
-- No additional key is needed for readback. To generate a conversational answer from several memories, [connect an optional reply model](docs/guide.md#reply-model). The model receives the question, limited follow-up context and up to three matching summaries. **Voice off** mutes audio only.
-
-Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_id` should change from `001` to `002`. The `accumulated` response confirms receipt. Extraction may still be pending. In **Ask**, look for the corresponding `user_id` on each search. Questions do not become new preferences. Select **Stop listening** to release the microphone.
+- **连续提问**　保持麦克风开启。上一句问“你还记得我最喜欢喝什么咖啡吗？”，接着可以问“那要加糖吗？” 对这类简短追问，系统只在 90 秒内、连续两次识别为同一人时，才会把上一句问题带入检索。换人、停止监听或切回 **Remember** 都会断开上下文。
+- **打断与重播**　麦克风已启用回声消除时，可以直接开口打断。点 **Stop reply** 或按 **Esc** 也可以停止播报，麦克风会继续听。点 **Replay** 重听，点 **Voice on** 关闭自动朗读。公共场合建议用耳机。
+- **只看到文字**　确认已设置 `ASR_MODEL=paraformer-zh` 并重启服务。若页面提示缺少本机普通话语音，请在系统中安装相应语音包，重新打开浏览器再试。页面会保留文字答案和可展开的原始记忆。
 
 <details>
-<summary><strong>Audio files, guests and search tips</strong></summary>
+<summary><strong>可选 · 让语言模型结合多条记忆回答</strong></summary>
 
-- For enrollment, upload a WAV with at least 3 seconds of audio and 1.5 seconds of speech. For a conversation, use **Upload a WAV for one turn** with one speaker per file.
-- A sufficiently distinct voice can get a temporary profile in **Remember**. Use **Claim** to link it to a permanent ID.
-- Both statements contain “coffee” for keyword search. With Cloud hybrid search, try “What’s my usual order?”
-- The GIFs shorten recording and indexing time. [Try five speakers](docs/gallery.md#motion-studies) · [Local API](docs/guide.md#local-api)
+只配 EverOS 即可听到记忆摘要。需要综合多条记忆时，可以在 Voiceprint 的 `.env` 里单独配置兼容 Chat Completions 的服务，重启后生效。示例使用本机模型服务，请把模型名换成已加载的模型。
+
+```dotenv
+REPLY_BASE_URL=http://127.0.0.1:11434/v1
+REPLY_MODEL=your_model_name
+REPLY_API_KEY=
+```
+
+服务地址以 `/v1` 结尾。远程服务请使用 HTTPS，如需密钥，填写该服务自己的密钥。启用后，模型会收到当前问题、必要时的上一句问题，以及最多三条属于当前说话人的记忆摘要。关闭朗读只会静音。清空 `REPLY_MODEL` 并重启才会停用模型。模型超时或返回无效内容时，应用会改读记忆摘要。
+
+</details>
+
+每人说完后，展开 **EverOS request**。在 **Remember** 模式下，`messages[0].sender_id` 应该依次是 `001` 和 `002`。返回 `accumulated` 表示 EverOS 已收到消息，记忆可能还在提取中。切到 **Ask** 后，检查每次检索的 `user_id` 是否对应提问者。问题只用于检索，不会写成新的偏好。结束时点击 **Stop listening** 释放麦克风。
+
+<details>
+<summary><strong>使用录音文件、访客身份和检索技巧</strong></summary>
+
+- 上传 WAV 录入声纹时，音频至少 3 秒，其中有效语音至少 1.5 秒。用文件模拟对话时，点击 **Upload a WAV for one turn**，每次上传一个人的一段发言。
+- 在 **Remember** 模式下，如果新声音和已有声纹差异足够大，系统可以创建临时访客身份。确认身份后，通过 **Claim** 关联长期使用的用户 ID。
+- 动图里的两句英文是 “My favorite coffee is a hot latte.” 和 “My favorite coffee is an iced Americano.”。用英文模型时，可以让两个人分别问 “What is my favorite coffee?”。关键词检索时，陈述和问题都包含 “coffee” 会更容易匹配。使用云端混合检索时还可以试试 “What’s my usual order?”。
+- 动图缩短了录音和等待时间。[查看五人演示](docs/gallery.md#motion-studies) · [本地 API](docs/guide.md#local-api)
 
 </details>
 
 <br>
 
-## Where your data goes
+## 数据流向
 
-<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
+<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.png">
   <picture>
-    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-mobile.png">
-    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-mobile.gif">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.gif" width="100%" alt="Lin Yue’s voice is matched and transcribed locally. Remember sends the transcript with sender_id 001 to either EverOS Cloud or a self-hosted server. Ask uses user_id 001 and returns memory excerpts.">
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh-mobile.png">
+    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.png">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.gif" width="100%" alt="Voiceprint 在本地识别 Lin Yue 并转写语音。Remember 将文本和 sender_id 001 发往选定的 EverOS 云端或开源版。Ask 用 user_id 001 检索，返回记忆片段。">
   </picture>
 </a>
 
-Audio and voice embeddings stay on the computer running Voiceprint. The local registry also contains IDs and transcripts, including questions. **Choose one destination** for new memory requests.
+音频和声纹向量留在运行 Voiceprint 的电脑上。本地记录还包括用户 ID 和对话转写，提问也会保留。每次只使用一种方式处理新的记忆请求。
 
-| Mode | Where the text goes | How recall works |
+| 运行方式 | 文字存在哪里 | 如何检索 |
 | --- | --- | --- |
-| **Local preview** | Stays in `data/registry.json` | Inspect the request. There is no remote search. |
-| **[EverOS Cloud](docs/data-flow.md#everos-cloud)** | Voiceprint sends text and metadata to `api.evermind.ai` with your Cloud key. | Hybrid search combines keywords and embeddings. |
-| **[EverOS Open Source](docs/data-flow.md#everos-open-source)** | Voiceprint calls your server. EverOS writes local Markdown and may send text to your configured model provider. | Keyword search works with the basic setup. Enable embeddings for hybrid search. |
+| **本地预览** | 保存在 `data/registry.json`。 | 可以预览请求，不会发起远程检索。 |
+| **[EverOS Cloud](docs/data-flow.md#everos-cloud)** | Voiceprint 使用云端密钥，将文字和元数据发送到 `api.evermind.ai`。 | 默认使用混合检索，结合关键词和向量匹配。 |
+| **[EverOS 开源版](docs/data-flow.md#everos-open-source)** | Voiceprint 访问你部署的服务器。EverOS 在服务器上写入 Markdown，也可能把文本发送给你配置的模型服务商。 | 基础配置支持个人记忆的关键词检索。配置向量模型后可以启用混合检索。 |
 
 <details>
-<summary><strong>Connect EverOS Cloud</strong></summary>
+<summary><strong>连接 EverOS Cloud</strong></summary>
 
-Create a key in the [EverOS console](https://everos.evermind.ai). Stop Voiceprint and edit its generated `.env`. Use a dedicated test project. Replace the placeholder locally and keep the key out of Git.
+在 [EverOS 控制台](https://everos.evermind.ai) 创建密钥。建议单独建一个测试项目。停止 Voiceprint，在本地编辑自动生成的 `.env`，把占位符换成自己的密钥。请勿把密钥提交到 Git。
 
 ```dotenv
 EVEROS_BASE_URL=https://api.evermind.ai
@@ -291,14 +308,14 @@ EVEROS_PROJECT_ID=default
 EVEROS_SEARCH_METHOD=auto
 ```
 
-Restart Voiceprint and reload the page. [Check your first Cloud write](docs/data-flow.md#follow-one-turn).
+重新启动 Voiceprint 并刷新页面，然后[检查第一次云端写入](docs/data-flow.md#follow-one-turn)。
 
 </details>
 
 <details>
-<summary><strong>Connect EverOS Open Source</strong></summary>
+<summary><strong>连接 EverOS 开源版</strong></summary>
 
-Start the [open-source server](docs/data-flow.md#everos-open-source) in a separate **Python 3.12** environment. Keep it running. Check [its health endpoint](http://127.0.0.1:8000/health), then edit Voiceprint’s `.env` in the other terminal.
+在独立的 **Python 3.12** 环境里启动 [EverOS 开源服务](docs/data-flow.md#everos-open-source)，保持服务运行。检查[服务状态](http://127.0.0.1:8000/health)，再到另一个终端编辑 Voiceprint 的 `.env`。
 
 ```dotenv
 EVEROS_BASE_URL=http://127.0.0.1:8000
@@ -308,48 +325,48 @@ EVEROS_PROJECT_ID=default
 EVEROS_SEARCH_METHOD=auto
 ```
 
-Restart Voiceprint and reload the page. Put memory extraction credentials in the **EverOS server’s** configuration. Leave `EVEROS_API_KEY` empty for the default loopback server.
+重新启动 Voiceprint 并刷新页面。用于提取记忆的模型密钥填在 **EverOS 服务器**的配置中。使用默认的本机服务时，`EVEROS_API_KEY` 留空。
 
 </details>
 
-Check the destination at the top right and verify a response under **EverOS request**. Connecting does not automatically upload earlier local turns.
+在页面右上角确认当前连接的服务，再展开 **EverOS request** 查看实际响应。切换服务不会自动上传之前的本地对话。
 
-### From speech to a handoff
+### 从发言到交接单
 
-| When you… | What happens |
+| 操作 | 发生了什么 |
 | --- | --- |
-| **Remember** | A local voice match selects the speaker ID. EverOS can buffer the transcript as working memory in that session. |
-| **Extract memories** | EverOS can turn a conversation into an episode, pull out facts and update that person’s profile. Indexing can take longer. |
-| **Ask** | A fresh voice match selects the user ID. Voiceprint presents the answer and its sources, then reads it aloud if enabled. |
-| **Open handoff → Find context** | Search current working memory and that speaker’s history. Optionally look up shared knowledge and the agent’s past cases and skills using a topic you enter. |
-| **Review handoff** | Check the evidence, cite a document and save the fields you approve as Markdown. The handoff performs no remote writes. |
+| **Remember** | 本地声纹匹配确定说话人的 ID，EverOS 可以把转写文本暂存在本次会话的工作记忆中。 |
+| **Extract memories** | EverOS 可以从对话中提取情景记忆（Episodic Memory）和具体事实（Atomic Facts），并更新个人画像（Profile）。索引更新还需要一些时间。 |
+| **Ask** | 每轮重新识别声纹，按用户 ID 检索。页面展示回答和依据，再根据语音开关决定是否朗读。 |
+| **Open handoff → Find context** | 按说话人检索本次会话的工作记忆和个人历史。启用其他来源后，还会用你输入的主题查询团队知识库和 Agent 的过往案例与技能。 |
+| **Review handoff** | 核对依据，引用文档，把确认过的字段导出为 Markdown。交接页只读取远程资料。 |
 
-Ordinary speech never becomes a team policy or an agent run by itself. [See which records live where](docs/handoff.md#where-the-evidence-comes-from) · [Connect a library and an agent](docs/handoff.md#connect-shared-sources)
-
-<br>
-
-## Privacy and limits
-
-Keep this prototype on loopback. It has no sign-in or access control. A voice match can be wrong, particularly during overlapping speech. Use it to route turns, never to authenticate a person. Ambiguous matches skip writing, searching and voiceprint updates.
-
-**Remove** and **Clear** affect local records only. [Review storage, guest migration and deletion](docs/data-flow.md#storage-and-deletion) before using real conversations. For Mandarin transcription, set `ASR_MODEL=paraformer-zh` in `.env` and restart.
-
-[Configuration](docs/guide.md#configuration) · [Run the tests](docs/guide.md#tests) · [Implementation and verification](docs/data-flow.md#verification) · [Contributing](CONTRIBUTING.md)
+一段发言不会自动成为团队规则或 Agent 的执行经验。[查看各类记忆的存储位置](docs/handoff.md#storage-by-deployment) · [连接知识库与 Agent](docs/handoff.md#connect-shared-sources)
 
 <br>
 
-## Acknowledgements
+## 隐私与限制
 
-Thank you to the speech researchers at **Alibaba** and to the open-source contributors who made it possible to run both speech models locally.
+当前版本没有登录和访问控制，请仅在本机通过回环地址使用。多人同时说话时尤其容易误判。声纹匹配用于把发言关联到相应用户，不能用于身份认证。匹配结果不明确时，系统会跳过写入、检索和声纹更新。
 
-- [3D-Speaker](https://github.com/modelscope/3D-Speaker) provides the speaker toolkit. See [Yafeng Chen et al., *3D-Speaker-Toolkit*](https://arxiv.org/abs/2403.19971) and [Hui Wang et al., *CAM++*, Interspeech 2023](https://www.isca-archive.org/interspeech_2023/wang23ha_interspeech.html).
-- [FunASR](https://github.com/modelscope/FunASR) provides speech transcription. See [Zhifu Gao et al., *FunASR*](https://arxiv.org/abs/2305.11013). [ModelScope](https://github.com/modelscope/modelscope) distributes the [CAM++ speaker model](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) and [English Paraformer model](https://modelscope.cn/models/iic/speech_paraformer-large-vad-punc_asr_nat-en-16k-common-vocab10020).
-- [EverMind’s EverOS](https://github.com/EverMind-AI/EverOS) provides memory storage, extraction and retrieval. [PyTorch](https://github.com/pytorch/pytorch), [TorchAudio](https://github.com/pytorch/audio) and [FastAPI](https://github.com/fastapi/fastapi) power the local service.
+**Remove** 和 **Clear** 只影响本地记录。使用真实对话前，请了解[存储、访客身份迁移与删除范围](docs/data-flow.md#storage-and-deletion)。
 
-The monochrome particle room takes visual inspiration from the moving pin displays in *Man of Steel* (2013). The [WebGL scene](web/room.js) is original to this project.
+[配置项](docs/guide.md#configuration) · [运行测试](docs/guide.md#tests) · [实现与验证范围](docs/data-flow.md#verification) · [贡献指南](CONTRIBUTING.md)
 
 <br>
 
-## License
+## 致谢
 
-[MIT](LICENSE) © 2026 Elliot Chen. Third-party code, model weights and hosted services remain subject to their own terms. See [upstream sources and licenses](docs/guide.md#upstream-sources).
+感谢**阿里巴巴**的语音研究团队和开源社区的贡献，让声纹识别和语音转写都能在本地运行。
+
+- [3D-Speaker](https://github.com/modelscope/3D-Speaker) 提供说话人识别工具。相关论文包括 [Yafeng Chen 等，*3D-Speaker-Toolkit*](https://arxiv.org/abs/2403.19971) 和 [Hui Wang 等，*CAM++*，Interspeech 2023](https://www.isca-archive.org/interspeech_2023/wang23ha_interspeech.html)。
+- [FunASR](https://github.com/modelscope/FunASR) 提供语音转写，详见 [Zhifu Gao 等，*FunASR*](https://arxiv.org/abs/2305.11013)。[ModelScope](https://github.com/modelscope/modelscope) 提供 [CAM++ 声纹模型](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common)和[英文 Paraformer 模型](https://modelscope.cn/models/iic/speech_paraformer-large-vad-punc_asr_nat-en-16k-common-vocab10020)。
+- [EverMind 的 EverOS](https://github.com/EverMind-AI/EverOS) 负责记忆的存储、提取与检索。本地服务使用 [PyTorch](https://github.com/pytorch/pytorch)、[TorchAudio](https://github.com/pytorch/audio) 和 [FastAPI](https://github.com/fastapi/fastapi)。
+
+单色粒子房间的灵感来自电影《超人：钢铁之躯》（2013）中由金属针阵构成的动态影像。[WebGL 场景](web/room.js) 由本项目原创实现。
+
+<br>
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Elliot Chen。第三方代码、模型权重和托管服务适用各自的许可条款。详见[上游项目与许可证](docs/guide.md#upstream-sources)。

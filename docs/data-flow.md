@@ -1,10 +1,10 @@
-[EverOS Voiceprint](../README.md) &nbsp;·&nbsp; [Setup and settings](guide.md) &nbsp;·&nbsp; [Visual walkthrough](../README.md#the-coffee-test)
+[EverOS Voiceprint](../README.en.md) &nbsp;·&nbsp; [Setup and settings](guide.md) &nbsp;·&nbsp; [Visual walkthrough](../README.en.md#the-coffee-test)
 
 # Where one sentence goes
 
 During a [release review](handoff.md), Priya says **“I’ll own the fix and check the dashboard tomorrow at 09:00 UTC.”** A local voice match selects `003`. The app can send that statement to her EverOS session. Later, a search can retrieve her commitment, the release policy and an earlier agent case from separate sources.
 
-The short [coffee test](../README.md#the-coffee-test) below isolates the basic write and recall calls. For session buffers, episodes, facts, profiles, shared knowledge and Agent Memory, see [the source map](handoff.md#where-the-evidence-comes-from).
+The short [coffee test](../README.en.md#the-coffee-test) below isolates the basic write and recall calls. For session buffers, episodes, facts, profiles, shared knowledge and Agent Memory, see [the source map](handoff.md#where-the-evidence-comes-from).
 
 <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
   <picture>
@@ -19,7 +19,7 @@ The short [coffee test](../README.md#the-coffee-test) below isolates the basic w
 
 ## Local preview
 
-Start with the [Voiceprint launchers](../README.md#quick-start) and the unmodified [.env.example](../.env.example). The default Cloud URL with an empty key keeps memory requests on the device. The first installation still needs internet access for packages, 3D-Speaker and model downloads.
+Start with the [Voiceprint launchers](../README.en.md#quick-start) and the unmodified [.env.example](../.env.example). The default Cloud URL with an empty key keeps memory requests on the device. The first installation still needs internet access for packages, 3D-Speaker and model downloads.
 
 1. The [browser](../web/index.html) splits a conversation at pauses and sends each WAV to the local Voiceprint server at `127.0.0.1:8765`. File uploads follow the same local processing path.
 2. **Enroll** creates a local voiceprint for a user ID. During listening, `/api/identify` can light up a likely speaker before the turn ends. This preview never saves a memory.
@@ -44,8 +44,8 @@ EVEROS_SEARCH_METHOD=auto
 SESSION_MODE=per_user
 ```
 
-3. [Restart Voiceprint](../README.md#quick-start), reload the page and check the **EverOS Cloud** label. The label reflects configuration. Verify a successful write in **EverOS request** after speaking a new sentence.
-4. Follow [the coffee test](../README.md#the-coffee-test). Cloud’s default **hybrid** search combines keywords and embeddings, so try asking “What’s my usual order?” after extraction.
+3. [Restart Voiceprint](../README.en.md#quick-start), reload the page and check the **EverOS Cloud** label. The label reflects configuration. Verify a successful write in **EverOS request** after speaking a new sentence.
+4. Follow [the coffee test](../README.en.md#the-coffee-test). Cloud’s default **hybrid** search combines keywords and embeddings, so try asking “What’s my usual order?” after extraction.
 
 Cloud receives the transcript or query, identifiers and request metadata. Audio and speaker embeddings remain on your device. Review the [official Cloud quick start](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/quickstart.md) and [v2 API schema](https://github.com/EverMind-AI/everos-cloud-sdk-python/blob/v1/openapi.json) for service details.
 
@@ -94,7 +94,7 @@ EVEROS_SEARCH_METHOD=auto
 SESSION_MODE=per_user
 ```
 
-Run [the launcher for your platform](../README.md#quick-start) with **Python 3.11**, then reload [127.0.0.1:8765](http://127.0.0.1:8765). The label should say **Self-hosted**. Use the same word in both preferences and in the question, such as “coffee”. The app selects `keyword` for a custom server. Once embeddings are available, you can set `EVEROS_SEARCH_METHOD=hybrid` and restart.
+Run [the launcher for your platform](../README.en.md#quick-start) with **Python 3.11**, then reload [127.0.0.1:8765](http://127.0.0.1:8765). The label should say **Self-hosted**. Use the same word in both preferences and in the question, such as “coffee”. The app selects `keyword` for a custom server. Once embeddings are available, you can set `EVEROS_SEARCH_METHOD=hybrid` and restart.
 
 The server receives text and IDs. It can send text to the provider configured for extraction, embeddings or reranking. For an entirely local deployment, use local providers and verify their settings. Keep the default unauthenticated server on loopback. See the [server API and authentication notes](https://github.com/EverMind-AI/EverOS/blob/v1.8.0/docs/api.md#authentication).
 
