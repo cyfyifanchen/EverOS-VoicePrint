@@ -51,7 +51,7 @@ const I18N = {
     vaultReading: "检索中…",
     vaultRecalled: "已召回",
     vaultMiss: "未命中",
-    vaultIsolated: "已隔离",
+    vaultIsolated: "⊘ 已隔离",
     vaultStored: n => n + " 条记忆",
     phRemember: name => `替 ${name} 说一句偏好或信息…`,
     phAsk: name => `替 ${name} 问一个问题…`,
@@ -168,7 +168,7 @@ const I18N = {
     vaultReading: "Searching…",
     vaultRecalled: "Recalled",
     vaultMiss: "No match",
-    vaultIsolated: "Isolated",
+    vaultIsolated: "⊘ Isolated",
     vaultStored: n => n + (n === 1 ? " memory" : " memories"),
     phRemember: name => `Say something as ${name}…`,
     phAsk: name => `Ask a question as ${name}…`,
@@ -354,6 +354,8 @@ const G = {
   act: new Float32Array([0, 0, 0]),
   beam: new Float32Array([0, 0, 0]),
   segGlow: new Float32Array([0, 0, 0]),
+  iso: new Float32Array([0, 0, 0]),
+  targetIso: new Float32Array([0, 0, 0]),
   flowDir: 1.0,
   coreGlow: 0.0,
   level: 0.0,
@@ -391,12 +393,22 @@ function buildParticles() {
   };
 
   const rFloor = rnd(7);
-  for (let rad = 0.62; rad < 4.75; rad += 0.2) {
-    const n = Math.floor(6.2832 * rad / 0.082);
+  for (let rad = 0.62; rad < 4.75; rad += 0.19) {
+    const n = Math.floor(6.2832 * rad / 0.078);
+    const major = (Math.abs(rad - 1.19) < 0.09 || Math.abs(rad - 2.33) < 0.09 || Math.abs(rad - 3.47) < 0.09) ? 1 : 0;
     for (let i = 0; i < n; i++) {
-      const a = (i + rFloor() * 0.28) / n * 6.2832;
+      const a = (i + rFloor() * 0.22) / n * 6.2832;
       const p = [Math.cos(a) * rad, 0, Math.sin(a) * rad];
-      push(p, p, 1, 9, rFloor(), 0.016 + rFloor() * 0.012);
+      push(p, p, 1, 9, major ? 0.92 : rFloor() * 0.6, (major ? 0.02 : 0.015) + rFloor() * 0.01);
+    }
+  }
+  // Subtle architectural radial compass lines on the chamber floor
+  for (let k = 0; k < 12; k++) {
+    const ang = (k / 12) * 6.2832;
+    for (let j = 0; j < 26; j++) {
+      const rad = 0.72 + (j / 25) * 3.55;
+      const p = [Math.cos(ang) * rad, 0.002, Math.sin(ang) * rad];
+      push(p, p, 1, 9, 0.85, 0.013);
     }
   }
   const groundCount = pos.length / 3;
@@ -408,36 +420,47 @@ function buildParticles() {
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     const start = pos.length / 3;
 
-    for (let i = 0; i < 128; i++) {
-      const a = i / 128 * 6.2832;
+    // Pedestal precision ring
+    for (let i = 0; i < 144; i++) {
+      const a = i / 144 * 6.2832;
       const p = [c[0] + Math.cos(a) * 0.64, 0.012, c[2] + Math.sin(a) * 0.64];
-      push(p, p, 2, s, i / 128, 0.02);
+      push(p, p, 2, s, i / 144, 0.02);
     }
-    for (let i = 0; i < 52; i++) {
-      const u = i / 51;
+    // Live expanding acoustic echo ripple ring (kind 8)
+    for (let i = 0; i < 96; i++) {
+      const a = i / 96 * 6.2832;
+      push([c[0], 0.015, c[2]], [Math.cos(a), 0, Math.sin(a)], 8, s, i / 96, 0.022);
+    }
+    // Floor hairline conduit to EverOS Core
+    for (let i = 0; i < 60; i++) {
+      const u = i / 59;
       const tPos = 0.27 + u * 0.49;
       const p = [c[0] * (1 - tPos), 0.016, c[2] * (1 - tPos)];
       push(p, p, 4, s, u, 0.022);
     }
-    for (let i = 0; i < 84; i++) {
-      const u = i / 83;
+    // Lush braided liquid-metal particle stream (240 beads per speaker)
+    for (let i = 0; i < 240; i++) {
+      const u = i / 239;
       const x = c[0] * (1 - u);
       const z = c[2] * (1 - u);
-      const y = (1 - u) * 1.18 + u * 0.46 + Math.sin(u * Math.PI) * 0.72;
-      const spread = (r() - 0.5) * 0.036;
-      push([x + spread, y + (r() - 0.5) * 0.026, z + spread], [x, y, z], 6, s, u, 0.028 + r() * 0.012);
+      const arch = Math.sin(u * Math.PI);
+      const y = (1 - u) * 1.18 + u * 0.48 + arch * 0.78;
+      const ribbon = (r() - 0.5) * (0.022 + arch * 0.044);
+      const perpX = -c[2] / SLOT_R, perpZ = c[0] / SLOT_R;
+      const jitterY = (r() - 0.5) * (0.018 + arch * 0.032);
+      push([x + perpX * ribbon, y + jitterY, z + perpZ * ribbon], [x, y, z], 6, s, u, 0.024 + r() * 0.018);
     }
-    // 3-segment isolated memory halo around EverOS Core
+    // 3-segment isolated memory halo around EverOS Core (3 precision concentric tiers)
     const arcCenter = SLOT_ANGLES[s];
-    const arcSpan = 48 * DEG;
-    for (let row = 0; row < 2; row++) {
-      const rad = 0.52 + row * 0.07;
-      const yArc = 0.03 + row * 0.05;
-      for (let i = 0; i < 42; i++) {
-        const u = i / 41;
+    const arcSpan = 52 * DEG;
+    for (let row = 0; row < 3; row++) {
+      const rad = 0.49 + row * 0.062;
+      const yArc = 0.025 + row * 0.036;
+      for (let i = 0; i < 48; i++) {
+        const u = i / 47;
         const ang = arcCenter + (u - 0.5) * arcSpan;
         const p = [Math.cos(ang) * rad, yArc, Math.sin(ang) * rad];
-        push(p, p, 7, s, u, 0.023);
+        push(p, p, 7, s, u, row === 1 ? 0.024 : 0.018);
       }
     }
     for (let i = 0; i < 520; i++) {
@@ -500,10 +523,13 @@ function buildParticles() {
 
   const coreStart = pos.length / 3;
   const rCore = rnd(99);
-  for (let i = 0; i < 1260; i++) {
-    const a = rCore() * 6.2832, h = i < 1020 ? rCore() : 1, rr = 0.25 * (1 - h * 0.34);
+  for (let i = 0; i < 1460; i++) {
+    const inner = i >= 1220;
+    const a = rCore() * 6.2832;
+    const h = inner ? (0.18 + rCore() * 0.64) : (i < 1020 ? rCore() : 1);
+    const rr = (inner ? 0.11 : 0.25) * (1 - h * 0.34);
     const p = [Math.cos(a) * rr, 0.02 + h * 0.54, Math.sin(a) * rr];
-    push(p, p, 3, 9, rCore(), 0.011 + rCore() * 0.009);
+    push(p, p, 3, 9, inner ? 0.96 : rCore() * 0.75, inner ? (0.016 + rCore() * 0.01) : (0.011 + rCore() * 0.009));
   }
   layers.push({center: [0, 0, 0], slot: -1, start: coreStart, count: pos.length / 3 - coreStart});
 
@@ -523,19 +549,20 @@ attribute vec4 aMeta;
 uniform mat4 uVP;
 uniform float uT, uPx, uLevel, uCore, uCalm, uFlowDir;
 uniform vec3 uCenter[3], uEye;
-uniform float uForm[3], uAct[3], uBeam[3], uSeg[3];
+uniform float uForm[3], uAct[3], uBeam[3], uSeg[3], uIso[3];
 varying vec4 vCol;
 void main(){
   float kind = aMeta.x, seed = aMeta.z, size = aMeta.w;
   vec3 p = aPos, c = vec3(0.);
-  float a = .3, form = 1., act = 0., beam = 0., seg = 0.;
+  float a = .3, form = 1., act = 0., beam = 0., seg = 0., iso = 0.;
   for (int i = 0; i < 3; i++){
     if (abs(aMeta.y - float(i)) < .5){
-      form = uForm[i]; act = uAct[i]; beam = uBeam[i]; seg = uSeg[i]; c = uCenter[i];
+      form = uForm[i]; act = uAct[i]; beam = uBeam[i]; seg = uSeg[i]; iso = uIso[i]; c = uCenter[i];
     }
   }
-  vec3 silver = vec3(.78,.79,.79), gold = vec3(.95,.86,.71), recallTint = vec3(.99,.94,.84);
-  vec3 col = mix(silver, gold, act);
+  vec3 silver = vec3(.78,.80,.82), slate = vec3(.52,.56,.64);
+  vec3 gold = vec3(.96,.88,.73), recallTint = vec3(1.,.96,.88);
+  vec3 col = mix(mix(silver, slate, iso * .55), gold, act);
   if (kind < .5){
     if (form <= .01) {
       gl_Position = vec4(2., 2., 2., 1.);
@@ -550,60 +577,84 @@ void main(){
     vec2 offset = aFrom.xz - c.xz;
     p.xz += vec2(-offset.y, offset.x) * k * (1. - k) * .75;
     vec3 l = aPos - c;
-    float wave = sin(uT * 6.5 - l.y * 7. + seed) * act * uLevel;
-    p.xz += normalize(l.xz + vec2(.0001)) * wave * .028 * k;
-    p += .005 * uCalm * vec3(sin(uT + seed * 41.), sin(uT * 1.3 + seed * 73.), cos(uT * .9 + seed * 97.));
+    float wave = sin(uT * 6.5 - l.y * 7. + seed) * act * (.18 + uLevel);
+    p.xz += normalize(l.xz + vec2(.0001)) * wave * .026 * k;
+    p += .0045 * uCalm * vec3(sin(uT + seed * 41.), sin(uT * 1.3 + seed * 73.), cos(uT * .9 + seed * 97.));
     vec3 n = normalize(aNormal), view = normalize(uEye - aPos);
     float facing = dot(n, view);
-    float key = max(0., dot(n, vec3(-.65, .74, .18)));
-    float rim = 1. - smoothstep(.02, .48, abs(facing));
+    float key = max(0., dot(n, vec3(-.62, .76, .22)));
+    float rim = 1. - smoothstep(.02, .50, abs(facing));
     float glint = pow(max(0., sin(seed * 127. + uT * 1.2)), 10.);
-    float light = .49 + .4 * key + .34 * rim + .3 * glint;
-    col *= min(1.06, light) * mix(.85, 1.05, act);
-    a = mix(.64, .97, act) * mix(.38, 1., smoothstep(-.55,.1,facing)) * (.2 + .8 * k) * smoothstep(0., .16, form);
-    size *= 1. + .09 * act;
+    float light = .48 + .42 * key + (.34 + .26 * act) * rim + .32 * glint;
+    col *= min(1.16, light) * mix(.84, 1.09, act);
+    a = mix(.62, .98, act) * mix(1., .52, iso) * mix(.38, 1., smoothstep(-.55,.1,facing)) * (.2 + .8 * k) * smoothstep(0., .16, form);
+    size *= 1. + .11 * act;
   } else if (kind < 1.5){
-    float y = 0.;
+    float y = 0., pool = 0.;
+    float energy = .22 + uLevel * .95;
     for (int i = 0; i < 3; i++){
       float d = distance(aPos.xz, uCenter[i].xz);
-      y += uAct[i] * uLevel * .095 * sin(d * 8. - uT * 6.2) * exp(-d * .68);
+      y += uAct[i] * energy * .078 * sin(d * 8.6 - uT * 5.6) * exp(-d * .72);
+      pool += uAct[i] * exp(-d * d * 1.15);
     }
     float d0 = length(aPos.xz);
-    y += uCore * uLevel * .078 * sin(d0 * 8. - uT * 6.5 * uFlowDir) * exp(-d0 * .56);
+    y += uCore * energy * .068 * sin(d0 * 8.5 - uT * 6.2 * uFlowDir) * exp(-d0 * .62);
+    pool += uCore * .65 * exp(-d0 * d0 * 1.7);
     p.y += y;
-    a = (.25 + abs(y) * 8.) * (1. - smoothstep(2.7, 4.75, d0));
-    col = mix(vec3(.50,.51,.53), gold, min(1., abs(y) * 13.));
+    float base = seed > .8 ? .30 : .20;
+    a = (base + abs(y) * 7.5 + pool * .38) * (1. - smoothstep(2.85, 4.75, d0));
+    col = mix(vec3(.48,.50,.54), gold, clamp(abs(y) * 11. + pool * .75, 0., 1.));
   } else if (kind < 2.5){
-    a = .12 + .26 * form + act * .56;
+    float isoPulse = .72 + .28 * sin(uT * 2.2 + seed * 18.);
+    col = mix(col, vec3(.62,.69,.80), iso * .78);
+    a = .14 + .26 * form + act * .64 + iso * .22 * isoPulse;
+    size *= 1. + .22 * act;
   } else if (kind < 3.5){
-    col = mix(silver, gold, uCore);
-    a = .24 + .24 * seed + .22 * aPos.y + .36 * uCore;
+    float isHeart = step(.9, seed);
+    col = mix(silver, isHeart > .5 ? recallTint : gold, clamp(uCore + isHeart * .45, 0., 1.));
+    a = .22 + .24 * seed + .22 * aPos.y + .42 * uCore + isHeart * .24 * (.4 + uCore);
     p.y += .022 * sin(uT * 3.2 + seed * 30.) * (.25 + uCore);
-    p.xz *= 1. + .16 * uCore * (.35 + uLevel);
+    p.xz *= 1. + .16 * uCore * (.32 + uLevel);
+    size *= 1. + isHeart * .35 * uCore;
   } else if (kind < 4.5){
     float head = uFlowDir > 0. ? (fract(uT * .72) * 1.4 - .2) : (1.2 - fract(uT * .72) * 1.4);
     float pulse = 1. - smoothstep(0., .24, abs(seed - head));
     col = uFlowDir > 0. ? gold : recallTint;
-    a = (.07 + max(act * .42, beam) * (.24 + .72 * pulse)) * (.25 + .75 * form);
-    size *= 1. + .35 * pulse * beam;
+    a = (.07 + max(act * .44, beam) * (.26 + .74 * pulse)) * (.25 + .75 * form) * mix(1., .32, iso);
+    size *= 1. + .38 * pulse * beam;
   } else if (kind < 5.5){
-    a = form * (.24 + .32 * act) * (1. - smoothstep(.05, .58, distance(c.xz, p.xz)));
+    a = form * (.22 + .42 * act) * mix(1., .42, iso) * (1. - smoothstep(.05, .58, distance(c.xz, p.xz)));
   } else if (kind < 6.5){
-    float head = uFlowDir > 0. ? (fract(uT * .88) * 1.35 - .17) : (1.17 - fract(uT * .88) * 1.35);
-    float trail = uFlowDir > 0. ? (head - seed) : (seed - head);
-    float packet = smoothstep(-.06, .02, trail) * (1. - smoothstep(.02, .34, trail));
-    float head2 = uFlowDir > 0. ? (fract(uT * .88 + .5) * 1.35 - .17) : (1.17 - fract(uT * .88 + .5) * 1.35);
-    float trail2 = uFlowDir > 0. ? (head2 - seed) : (seed - head2);
-    float packet2 = smoothstep(-.06, .02, trail2) * (1. - smoothstep(.02, .34, trail2));
-    float pGlow = max(packet, packet2);
-    col = uFlowDir > 0. ? gold : recallTint;
-    a = beam * (.08 + .92 * pGlow);
-    size *= .88 + .78 * pGlow;
+    float s1 = fract(uT * .78);
+    float s2 = fract(uT * .78 + .333);
+    float s3 = fract(uT * .78 + .666);
+    float h1 = uFlowDir > 0. ? (s1 * 1.32 - .16) : (1.16 - s1 * 1.32);
+    float h2 = uFlowDir > 0. ? (s2 * 1.32 - .16) : (1.16 - s2 * 1.32);
+    float h3 = uFlowDir > 0. ? (s3 * 1.32 - .16) : (1.16 - s3 * 1.32);
+    float t1 = uFlowDir > 0. ? (h1 - seed) : (seed - h1);
+    float t2 = uFlowDir > 0. ? (h2 - seed) : (seed - h2);
+    float t3 = uFlowDir > 0. ? (h3 - seed) : (seed - h3);
+    float p1 = smoothstep(-.05, .02, t1) * (1. - smoothstep(.02, .29, t1));
+    float p2 = smoothstep(-.05, .02, t2) * (1. - smoothstep(.02, .29, t2));
+    float p3 = smoothstep(-.05, .02, t3) * (1. - smoothstep(.02, .29, t3));
+    float pGlow = max(p1, max(p2, p3));
+    col = mix(gold, recallTint, uFlowDir < 0. ? .65 + .35 * pGlow : pGlow * .55);
+    a = beam * (.14 + .86 * pGlow);
+    size *= .86 + .92 * pGlow;
+  } else if (kind < 7.5){
+    float shimmer = .84 + .16 * sin(uT * 4.5 + seed * 12.);
+    vec3 arcCol = iso > .3 ? vec3(.52,.58,.68) : (uFlowDir < 0. && beam > .3 ? recallTint : gold);
+    col = mix(vec3(.48,.50,.54), arcCol, clamp(seg + beam * .88 + iso * .45, 0., 1.));
+    a = (.15 + seg * .44 + beam * .58 * shimmer) * mix(1., .46, iso);
+    size *= 1. + .48 * beam;
   } else {
-    float shimmer = .82 + .18 * sin(uT * 4.5 + seed * 12.);
-    col = mix(vec3(.52,.53,.55), uFlowDir < 0. && beam > .3 ? recallTint : gold, clamp(seg + beam * .85, 0., 1.));
-    a = .16 + seg * .42 + beam * .56 * shimmer;
-    size *= 1. + .46 * beam;
+    float waveP = fract(uT * .48);
+    float rad = .64 + waveP * .62;
+    p = vec3(aPos.x + aFrom.x * rad, aPos.y, aPos.z + aFrom.z * rad);
+    float fade = smoothstep(0., .12, waveP) * (1. - smoothstep(.25, 1., waveP));
+    col = uFlowDir < 0. ? recallTint : gold;
+    a = act * fade * (.32 + .48 * (.3 + uLevel)) * form;
+    size *= 1. + .28 * (1. - waveP);
   }
   gl_Position = uVP * vec4(p, 1.);
   gl_PointSize = max(1., size * uPx / gl_Position.w);
@@ -692,14 +743,14 @@ function initGL() {
   gl.disable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  gl.clearColor(0.032, 0.036, 0.044, 1);
+  gl.clearColor(0.024, 0.027, 0.035, 1);
 
   Object.assign(G, {
     ok: true, gl, layers: P.layers, groundCount: P.groundCount,
     u: {
       vp: U("uVP"), eye: U("uEye"), t: U("uT"), px: U("uPx"),
       level: U("uLevel"), core: U("uCore"), calm: U("uCalm"),
-      flowDir: U("uFlowDir"), form: U("uForm"), act: U("uAct"), beam: U("uBeam"), seg: U("uSeg")
+      flowDir: U("uFlowDir"), form: U("uForm"), act: U("uAct"), beam: U("uBeam"), seg: U("uSeg"), iso: U("uIso")
     }
   });
 
@@ -792,6 +843,7 @@ function placeLabels(vp, w, h) {
 function syncFigureTargets() {
   const vault = activeVault();
   const sps = currentSpeakers();
+  const isLookup = activeVaultState.kind === "read" || activeVaultState.kind === "recalled" || activeVaultState.kind === "miss";
   for (let i = 0; i < 3; i++) {
     if (G.enrollingSlot === i) {
       G.targetForm[i] = Math.min(1, 0.22 + G.enrollProgress * 0.78);
@@ -799,11 +851,31 @@ function syncFigureTargets() {
       G.targetForm[i] = sps[i].enrolled ? 1 : 0;
     }
     const hasMem = (vault[sps[i].id] || []).length > 0;
-    G.segGlow[i] = hasMem ? 0.65 : 0.0;
+    G.segGlow[i] = hasMem ? 0.68 : 0.0;
+    G.targetIso[i] = (isLookup && activeVaultState.id && activeVaultState.id !== sps[i].id) ? 1.0 : 0.0;
   }
 }
 
 let lastT = 0;
+function animateActiveStrip(now) {
+  if (reduce) return;
+  const strips = document.querySelectorAll("#vaults .strip");
+  const active = G.activeSlot;
+  const energy = Math.max(G.level, G.liveMicRms);
+  strips.forEach((strip, slot) => {
+    const isLiveSlot = slot === active && (energy > 0.06 || G.enrollingSlot === slot);
+    const bars = strip.children;
+    for (let j = 0; j < bars.length; j++) {
+      if (isLiveSlot) {
+        const wave = 0.62 + 0.68 * Math.abs(Math.sin(now * 0.0085 + j * 0.55 + slot * 1.9));
+        bars[j].style.transform = `scaleY(${(0.45 + wave * Math.min(1.25, 0.45 + energy)).toFixed(2)})`;
+      } else if (bars[j].style.transform) {
+        bars[j].style.transform = "";
+      }
+    }
+  });
+}
+
 function frame(now) {
   if (!G.ok) return;
   requestAnimationFrame(frame);
@@ -818,6 +890,7 @@ function frame(now) {
     G.act[i] = ease(G.act[i], on ? 1 : 0, on ? 7 : 2.8);
     const bOn = i === G.beamSlot ? G.beamPower : 0;
     G.beam[i] = ease(G.beam[i], bOn, bOn ? 7.5 : 3.2);
+    G.iso[i] = ease(G.iso[i], G.targetIso[i], 5.5);
   }
   G.coreGlow = ease(G.coreGlow, G.targetCore, 5.5);
   const synthLevel = G.targetLevel > 0 ? G.targetLevel * (0.65 + 0.35 * Math.sin(now * 0.014)) : 0;
@@ -851,6 +924,7 @@ function frame(now) {
   gl.uniform1fv(G.u.act, G.act);
   gl.uniform1fv(G.u.beam, G.beam);
   gl.uniform1fv(G.u.seg, G.segGlow);
+  gl.uniform1fv(G.u.iso, G.iso);
 
   gl.drawArrays(gl.POINTS, 0, G.groundCount);
   for (const layer of G.layers) layer.depth = layer.center[0] * eye[0] + layer.center[2] * eye[2];
@@ -858,6 +932,7 @@ function frame(now) {
   for (const layer of G.layers) gl.drawArrays(gl.POINTS, layer.start, layer.count);
 
   placeLabels(vp, w, h);
+  animateActiveStrip(now);
 }
 
 /* ---------- Isolated Per-Speaker Memory Retrieval ---------- */
@@ -913,6 +988,7 @@ function searchVault(userId, query) {
 
 /* ---------- Cross-Device Carry to web/devices.html ---------- */
 function carryToDevices(slot) {
+  flushPendingCommit();
   const sp = currentSpeakers()[slot];
   const mems = activeVault()[sp.id] || [];
   const latest = mems[mems.length - 1];
@@ -1184,6 +1260,18 @@ function setFlowStep(step) {
   });
 }
 
+function setSpeechLine(text) {
+  const el = $("#speechLine");
+  if (!el) return;
+  if (el.textContent === text) return;
+  el.textContent = text;
+  if (!reduce && text) {
+    el.classList.remove("fade-in");
+    void el.offsetWidth;
+    el.classList.add("fade-in");
+  }
+}
+
 function setCoreStatus(text) {
   const el = $("#coreStatus");
   if (el) el.textContent = text;
@@ -1219,6 +1307,7 @@ function renderVaults() {
     card.className = "vault" +
       (isSelected ? " selected" : "") +
       (isActive ? " active" : "") +
+      (isIsolated ? " isolated" : "") +
       (sp.isYou ? " you-card" : "") +
       (isWriting ? " writing" : "") +
       (isReading || isRecalled ? " reading" : "");
@@ -1278,7 +1367,7 @@ function renderVaults() {
     const vals = sp.isReal ? (liveProfiles[i]?.strip || DEMO_STRIPS[i]) : (sp.enrolled ? DEMO_STRIPS[i] : Array(24).fill(0.14));
     vals.forEach(v => {
       const bar = document.createElement("i");
-      bar.style.height = Math.max(2, Math.round(v * 9)) + "px";
+      bar.style.height = Math.max(2, Math.round(v * 13)) + "px";
       strip.append(bar);
     });
 
@@ -1460,6 +1549,7 @@ function enterLiveRoom() {
   stopCapture();
   stopAuto();
   stopSpeech();
+  pendingCommit = null;
   ++turnToken;
   liveMode = true;
   soundEnabled = true;
@@ -1494,6 +1584,7 @@ function enterLiveRoom() {
 function exitLiveRoom() {
   stopCapture();
   stopSpeech();
+  pendingCommit = null;
   ++turnToken;
   liveMode = false;
   $("#traceLine").textContent = t().traceDemoHint;
@@ -1506,11 +1597,27 @@ function exitLiveRoom() {
 
 /* ---------- Core End-to-End Animated Flow ---------- */
 const wait = ms => new Promise(resolve => setTimeout(resolve, reduce ? Math.min(ms, 80) : ms));
+let pendingCommit = null;
+function flushPendingCommit() {
+  if (!pendingCommit) return;
+  const fn = pendingCommit;
+  pendingCommit = null;
+  fn();
+}
 
 async function runTurn(turnMode, slot, text, explicitTag = null, customRows = null) {
+  flushPendingCommit();
   const token = ++turnToken;
   const sp = currentSpeakers()[slot];
   const vault = activeVault();
+  const ts = Date.now();
+  const tag = explicitTag || compactTag(text);
+  const commitWrite = (markFresh) => {
+    const existing = vault[sp.id].find(m => m.text === text);
+    if (!existing) vault[sp.id].push({text, tag, ts, fresh: markFresh});
+    else { existing.fresh = markFresh; existing.ts = ts; }
+  };
+  if (turnMode === "remember") pendingCommit = () => commitWrite(false);
   selectedSlot = slot;
   mode = turnMode;
   $("#modeRemember").setAttribute("aria-pressed", String(mode === "remember"));
@@ -1534,11 +1641,11 @@ async function runTurn(turnMode, slot, text, explicitTag = null, customRows = nu
   setCoreStatus(t().coreReady);
   sfxLock();
 
-  $("#badgeWho").textContent = `LOCK → ${sp.id}`;
+  $("#badgeWho").textContent = `LOCK · ${sp.id}`;
   $("#badgeMeta").textContent = "";
   renderLockBars(scoreRows);
   $("#badge").className = "utterance-badge show hit";
-  $("#speechLine").textContent = `“${text}”`;
+  setSpeechLine(`“${text}”`);
   renderVaults();
 
   await wait(640);
@@ -1556,7 +1663,6 @@ async function runTurn(turnMode, slot, text, explicitTag = null, customRows = nu
     sfxStore();
     renderVaults();
 
-    const ts = Date.now();
     const req = {
       app_id: "voiceprint_live",
       project_id: liveMode ? "mic_session" : "room_demo",
@@ -1570,10 +1676,8 @@ async function runTurn(turnMode, slot, text, explicitTag = null, customRows = nu
     await wait(780);
     if (token !== turnToken) return;
 
-    const tag = explicitTag || compactTag(text);
-    const existing = vault[sp.id].find(m => m.text === text);
-    if (!existing) vault[sp.id].push({text, tag, ts, fresh: true});
-    else { existing.fresh = true; existing.ts = ts; }
+    pendingCommit = null;
+    commitWrite(true);
 
     activeVaultState = {id: sp.id, kind: null, matchedText: null};
     G.beamPower = 0.22;
