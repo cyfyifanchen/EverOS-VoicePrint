@@ -361,6 +361,12 @@ const G = {
   level: 0.0,
   yaw: 0,
   pitch: HOME_PITCH,
+  ptrYaw: 0,
+  ptrPitch: 0,
+  targetPtrYaw: 0,
+  targetPtrPitch: 0,
+  focusPos: [0, 0.9, -0.8],
+  lightPos: [0, 0.2, -0.5],
   drift: 0,
   drag: null,
   ok: false,
@@ -413,14 +419,16 @@ function buildParticles() {
       push(p, p, 1, 9, 0.86, 0.013);
     }
   }
-  // Subtle 3D volumetric atmospheric dust motes suspended in space (kind 9 — true parallax depth, zero texture)
+  // Stratum 3: Deep background & flanking 3D volumetric point-cloud field (kind 9 — catches volumetric shafts & DoF)
   const rAir = rnd(314);
-  for (let i = 0; i < 240; i++) {
-    const ang = rAir() * 6.2832;
-    const rad = 1.4 + Math.sqrt(rAir()) * 6.2;
-    const yAir = 0.25 + rAir() * 3.8;
-    const p = [Math.cos(ang) * rad, yAir, Math.sin(ang) * rad];
-    push(p, [rAir() * 6.2832, 0.3 + rAir() * 0.7, rAir()], 9, 9, rAir(), 0.010 + rAir() * 0.009);
+  for (let i = 0; i < 1380; i++) {
+    const isDeep = i < 920;
+    const xAir = isDeep ? (rAir() - 0.5) * 20.0 : Math.cos(rAir() * 6.2832) * (2.6 + Math.sqrt(rAir()) * 7.6);
+    const zAir = isDeep ? (-1.9 - Math.pow(rAir(), 0.85) * 10.6) : Math.sin(rAir() * 6.2832) * (2.6 + Math.sqrt(rAir()) * 7.6);
+    // Gentle organic vertical cloud waves in deep space so back-depth reads as real 3D volume
+    const waveY = Math.sin(xAir * 0.35 + zAir * 0.28) * 0.45;
+    const yAir = Math.max(0.06, 0.12 + Math.pow(rAir(), 1.15) * 5.6 + waveY);
+    push([xAir, yAir, zAir], [rAir() * 6.2832, 0.22 + rAir() * 0.78, rAir()], 9, 9, rAir(), 0.013 + rAir() * 0.016);
   }
   const groundCount = pos.length / 3;
 
@@ -530,20 +538,54 @@ function buildParticles() {
         [0.815,0.085,0.10,0.089,-0.008]
       ], m);
     }
+    // Subtle magnetic micro-sand breathing off the sculptural silhouette (kind 11)
+    for (let i = 0; i < 220; i++) {
+      const ang = r() * 6.2832;
+      const hFrac = 0.25 + r() * 1.45;
+      const radOut = (hFrac > 1.38 ? 0.16 : 0.30) + r() * 0.16;
+      const ox = Math.cos(ang) * radOut * FIG;
+      const oz = Math.sin(ang) * radOut * FIG;
+      push(
+        [c[0] + ox, hFrac * FIG, c[2] + oz],
+        [r() * 6.2832, 0.4 + r() * 0.8, r()],
+        11, s, r(), 0.008 + r() * 0.009
+      );
+    }
     layers.push({center: c, slot: s, start, count: pos.length / 3 - start});
   }
 
   const coreStart = pos.length / 3;
   const rCore = rnd(99);
-  for (let i = 0; i < 1460; i++) {
-    const inner = i >= 1220;
+  for (let i = 0; i < 1380; i++) {
+    const inner = i >= 1180;
     const a = rCore() * 6.2832;
-    const h = inner ? (0.18 + rCore() * 0.64) : (i < 1020 ? rCore() : 1);
-    const rr = (inner ? 0.11 : 0.25) * (1 - h * 0.34);
+    const h = inner ? (0.14 + rCore() * 0.70) : (i < 1000 ? rCore() : 1);
+    const rr = (inner ? 0.135 : 0.25) * (1 - h * 0.34);
     const p = [Math.cos(a) * rr, 0.02 + h * 0.54, Math.sin(a) * rr];
-    push(p, p, 3, 9, inner ? 0.96 : rCore() * 0.75, inner ? (0.016 + rCore() * 0.01) : (0.011 + rCore() * 0.009));
+    push(p, p, 3, 9, inner ? 0.96 : rCore() * 0.75, inner ? (0.012 + rCore() * 0.007) : (0.010 + rCore() * 0.008));
   }
   layers.push({center: [0, 0, 0], slot: -1, start: coreStart, count: pos.length / 3 - coreStart});
+
+  // Stratum 1: Near-camera foreground peripheral bokeh layer (kind 10 — sparse, silky Gaussian optical sandwich)
+  const fgStart = pos.length / 3;
+  const rFg = rnd(808);
+  for (let i = 0; i < 68; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const nearLens = i < 20; // Just ~20 dreamy, ultra-translucent near-lens glows + 48 delicate mid-near motes
+    const tRay = nearLens ? (0.19 + rFg() * 0.22) : (0.34 + rFg() * 0.34);
+    const baseY = 7.1 * (1 - tRay) + 0.7 * tRay;
+    const baseZ = 4.5 * (1 - tRay) - 1.0 * tRay;
+    const spreadX = (nearLens ? (1.45 + rFg() * 2.55) : (1.55 + rFg() * 3.45)) * (0.48 + tRay * 0.92) * side;
+    const spreadY = (rFg() - 0.44) * (nearLens ? 1.85 : 2.55);
+    const spreadZ = (rFg() - 0.5) * 1.45;
+    const scalePow = Math.pow(rFg(), 1.65);
+    push(
+      [spreadX, Math.max(0.45, baseY + spreadY), baseZ + spreadZ],
+      [rFg() * 6.2832, 0.26 + rFg() * 0.58, scalePow],
+      10, 9, rFg(), nearLens ? (0.018 + scalePow * 0.020) : (0.012 + scalePow * 0.013)
+    );
+  }
+  const fgCount = pos.length / 3 - fgStart;
 
   return {
     pos: new Float32Array(pos),
@@ -551,18 +593,104 @@ function buildParticles() {
     meta: new Float32Array(meta),
     normals: new Float32Array(normals),
     groundCount,
-    layers
+    layers,
+    fgStart,
+    fgCount
   };
 }
 
+/* Pass 1 Shader: Pure-Math 3D Raymarched Volumetric Light Shafts (zero texture, camera-locked) */
+const VOL_VS = `
+attribute vec2 aQuad;
+varying vec2 vUV;
+void main(){
+  vUV = aQuad * .5 + .5;
+  gl_Position = vec4(aQuad, 0., 1.);
+}`;
+
+const VOL_FS = `precision mediump float;
+varying vec2 vUV;
+uniform vec3 uEye, uRight, uUp, uFwd, uLightTarget;
+uniform float uTanHalf, uAspect, uShiftY, uT, uCore, uMobile;
+float hash21(vec2 p){
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+void main(){
+  vec2 ndc = vUV * 2. - 1.;
+  vec3 rd = normalize(uFwd + uRight * (ndc.x * uAspect * uTanHalf) + uUp * ((ndc.y + uShiftY) * uTanHalf));
+
+  // Primary fluted diagonal volumetric light curtain descending onto active speaker
+  vec3 topA = vec3(uLightTarget.x - 2.65, 5.8, uLightTarget.z - 2.35);
+  vec3 botA = vec3(uLightTarget.x + .15, -.35, uLightTarget.z + .15);
+  vec3 axisA = botA - topA;
+  float lenA2 = dot(axisA, axisA);
+  vec3 dirA = normalize(axisA);
+  vec3 sideA = normalize(cross(dirA, vec3(0., 0., 1.)));
+  vec3 depthA = cross(dirA, sideA);
+
+  // Secondary quiet cool-silver atmospheric beam grazing EverOS Core & rear depth
+  vec3 topB = vec3(2.35, 6.0, -3.15);
+  vec3 botB = vec3(-.15, -.25, -.35);
+  vec3 axisB = botB - topB;
+  float lenB2 = dot(axisB, axisB);
+  vec3 dirB = normalize(axisB);
+  vec3 sideB = normalize(cross(dirB, vec3(0., 0., 1.)));
+
+  float jitter = (hash21(gl_FragCoord.xy) - .5) * .76;
+  float warmAcc = 0., coolAcc = 0.;
+  int steps = uMobile > .5 ? 10 : 18;
+  float stepLen = uMobile > .5 ? 1.25 : .74;
+
+  for (int i = 0; i < 18; i++){
+    if (i >= steps) break;
+    float t = 2.1 + (float(i) + jitter) * stepLen;
+    vec3 p = uEye + rd * t;
+    float vEnv = smoothstep(-.2, 1.05, p.y) * smoothstep(6.2, 1.9, p.y);
+    if (vEnv > .001){
+      float hA = clamp(dot(p - topA, axisA) / lenA2, 0., 1.);
+      vec3 perpA = p - (topA + axisA * hA);
+      float dA = length(perpA);
+      float rA = mix(.38, 2.25, hA);
+      float coneA = pow(smoothstep(rA, 0., dA), 1.5);
+      // Coherent fluted crepuscular rays running strictly parallel along the 3D shaft axis
+      float uS = dot(perpA, sideA);
+      float uD = dot(perpA, depthA);
+      float flute1 = .45 + .55 * pow(.5 + .5 * sin(uS * 3.4 + uD * 1.4 + uT * .28), 2.2);
+      float flute2 = .58 + .42 * pow(.5 + .5 * cos(uS * 5.8 - uD * 2.1 - uT * .19), 2.0);
+      warmAcc += coneA * flute1 * flute2 * vEnv;
+
+      float hB = clamp(dot(p - topB, axisB) / lenB2, 0., 1.);
+      vec3 perpB = p - (topB + axisB * hB);
+      float dB = length(perpB);
+      float rB = mix(.55, 3.25, hB);
+      float coneB = pow(smoothstep(rB, 0., dB), 1.4);
+      float fluteB = .52 + .48 * pow(.5 + .5 * sin(dot(perpB, sideB) * 2.4 - uT * .18), 1.8);
+      coolAcc += coneB * fluteB * vEnv;
+    }
+  }
+  float norm = uMobile > .5 ? .058 : .038;
+  vec3 warmCol = vec3(.96, .87, .71) * warmAcc * norm * (.92 + .52 * uCore);
+  vec3 coolCol = vec3(.50, .58, .72) * coolAcc * norm * .56;
+  vec3 col = coolCol + warmCol;
+  // Feather seamlessly into pure obsidian at top edge and bottom UI dialogue zone
+  float screenFade = smoothstep(.10, .40, vUV.y) * smoothstep(1.02, .80, vUV.y);
+  col *= screenFade;
+  float lum = max(col.r, max(col.g, col.b));
+  gl_FragColor = vec4(col, min(.92, lum * 2.0));
+}`;
+
+/* Pass 2 Shader: 3-Strata 3D Point Cloud with Energy-Conserving Optical DoF & Rack Focus */
 const VS = `
 attribute vec3 aPos, aFrom, aNormal;
 attribute vec4 aMeta;
 uniform mat4 uVP;
-uniform float uT, uPx, uLevel, uCore, uCalm, uFlowDir;
-uniform vec3 uCenter[3], uEye;
+uniform float uT, uPx, uLevel, uCore, uCalm, uFlowDir, uFocusDist;
+uniform vec3 uCenter[3], uEye, uLightTarget;
 uniform float uForm[3], uAct[3], uBeam[3], uSeg[3], uIso[3];
 varying vec4 vCol;
+varying float vBlur;
 void main(){
   float kind = aMeta.x, seed = aMeta.z, size = aMeta.w;
   vec3 p = aPos, c = vec3(0.);
@@ -573,13 +701,16 @@ void main(){
     }
   }
   vec3 silver = vec3(.78,.80,.82), slate = vec3(.52,.56,.64);
-  vec3 gold = vec3(.96,.88,.73), recallTint = vec3(1.,.96,.88);
+  vec3 gold = vec3(.96,.88,.73), recallTint = vec3(.98,.92,.80);
   vec3 col = mix(mix(silver, slate, iso * .55), gold, act);
+  float dofGain = 0.;
+
   if (kind < .5){
     if (form <= .01) {
       gl_Position = vec4(2., 2., 2., 1.);
       gl_PointSize = 1.;
       vCol = vec4(0.);
+      vBlur = 0.;
       return;
     }
     float h = clamp(aPos.y / 2.15, 0., 1.);
@@ -601,6 +732,8 @@ void main(){
     col *= min(1.16, light) * mix(.84, 1.09, act);
     a = mix(.62, .98, act) * mix(1., .52, iso) * mix(.38, 1., smoothstep(-.55,.1,facing)) * (.2 + .8 * k) * smoothstep(0., .16, form);
     size *= 1. + .11 * act;
+    // Active speaker stays 100% tack-sharp; out-of-focus speakers soften visibly with cinema shallow-DoF
+    dofGain = (1. - act) * .22;
   } else if (kind < 1.5){
     float y = 0., pool = 0.;
     float energy = .22 + uLevel * .95;
@@ -613,21 +746,24 @@ void main(){
     y += uCore * energy * .068 * sin(d0 * 8.5 - uT * 6.2 * uFlowDir) * exp(-d0 * .62);
     pool += uCore * .65 * exp(-d0 * d0 * 1.7);
     p.y += y;
-    float base = seed > .8 ? .27 : .16;
+    float base = seed > .8 ? .26 : .15;
     a = (base + abs(y) * 8.0 + pool * .42) * (1. - smoothstep(2.6, 7.2, d0));
     col = mix(vec3(.50,.53,.59), gold, clamp(abs(y) * 11. + pool * .78, 0., 1.));
+    dofGain = .075;
   } else if (kind < 2.5){
     float isoPulse = .72 + .28 * sin(uT * 2.2 + seed * 18.);
     col = mix(col, vec3(.62,.69,.80), iso * .78);
     a = .14 + .26 * form + act * .64 + iso * .22 * isoPulse;
     size *= 1. + .22 * act;
+    dofGain = (1. - act) * .06;
   } else if (kind < 3.5){
     float isHeart = step(.9, seed);
-    col = mix(silver, isHeart > .5 ? recallTint : gold, clamp(uCore + isHeart * .45, 0., 1.));
-    a = .22 + .24 * seed + .22 * aPos.y + .42 * uCore + isHeart * .24 * (.4 + uCore);
-    p.y += .022 * sin(uT * 3.2 + seed * 30.) * (.25 + uCore);
-    p.xz *= 1. + .16 * uCore * (.32 + uLevel);
-    size *= 1. + isHeart * .35 * uCore;
+    col = mix(silver, isHeart > .5 ? recallTint : gold, clamp(uCore * .85 + isHeart * .32, 0., 1.));
+    // Restrained metallic grain opacity — no pure-white clipped hotspot
+    a = .19 + .18 * seed + .18 * aPos.y + .28 * uCore + isHeart * .14 * (.35 + uCore);
+    p.y += .020 * sin(uT * 3.2 + seed * 30.) * (.25 + uCore);
+    p.xz *= 1. + .14 * uCore * (.30 + uLevel);
+    size *= 1. + isHeart * .18 * uCore;
   } else if (kind < 4.5){
     float s1 = fract(uT * .72);
     float s2 = fract(uT * .72 + .5);
@@ -674,24 +810,73 @@ void main(){
     col = uFlowDir < 0. ? recallTint : gold;
     a = act * fade * (.32 + .48 * (.3 + uLevel)) * form;
     size *= 1. + .28 * (1. - waveP);
+  } else if (kind < 9.5) {
+    // Stratum 3: Deep background volumetric point cloud catching diagonal light shafts & rear DoF
+    float drift = uT * .14 * aFrom.y + aFrom.x;
+    p += uCalm * vec3(cos(drift) * .22, sin(drift * .65 + seed * 9.) * .16, sin(drift) * .20);
+    float dBeam = length(p.xz - (uLightTarget.xz - vec2(1.1, 1.2)));
+    float inCone = smoothstep(4.2, .5, dBeam);
+    float dRoom = length(p.xz);
+    float twinkle = .70 + .30 * sin(uT * .95 + seed * 42.);
+    col = mix(vec3(.50,.56,.66), gold, clamp(inCone * (.58 + .32 * uCore) + .14 * aFrom.z, 0., 1.));
+    a = (.09 + .15 * aFrom.z + inCone * (.24 + .18 * uCore)) * twinkle * (1. - smoothstep(5.2, 12.2, dRoom));
+    dofGain = .24;
+  } else if (kind < 10.5) {
+    // Stratum 1: Near-camera peripheral bokeh orbs (dreamy, silky Gaussian lens glow — zero hard circles)
+    float drift = uT * .17 * aFrom.y + aFrom.x;
+    p += uCalm * vec3(cos(drift) * .28, sin(drift * .72 + seed * 11.) * .20, sin(drift) * .22);
+    float dBeam = length(p.xz - uLightTarget.xz);
+    float inCone = smoothstep(5.4, 1.0, dBeam);
+    float twinkle = .76 + .24 * sin(uT * .82 + seed * 37.);
+    col = mix(vec3(.56,.61,.70), gold, clamp(inCone * .72 + .24 * aFrom.z, 0., 1.));
+    a = (.22 + .24 * aFrom.z + inCone * .22) * twinkle;
+    dofGain = .52;
   } else {
-    float drift = uT * .16 * aFrom.y + aFrom.x;
-    p += uCalm * vec3(cos(drift) * .14, sin(drift * .7 + seed * 9.) * .09, sin(drift) * .14);
-    float dAir = length(p.xz);
-    float twinkle = .68 + .32 * sin(uT * 1.1 + seed * 42.);
-    col = mix(vec3(.56,.60,.68), gold, .24 * uCore + .18 * aFrom.z);
-    a = (.07 + .13 * aFrom.z) * twinkle * (1. - smoothstep(4.2, 7.6, dAir)) * smoothstep(.2, 1.4, p.y);
+    // Magnetic micro-sand breathing softly outside each sculptural figure's silhouette
+    float drift = uT * .55 * aFrom.y + aFrom.x;
+    p += uCalm * vec3(cos(drift) * .045, sin(drift * .8 + seed * 13.) * .06, sin(drift) * .045);
+    col = mix(silver, gold, act);
+    a = form * (.08 + .26 * act) * mix(1., .32, iso) * (.65 + .35 * sin(uT * 2.1 + seed * 31.));
+    dofGain = (1. - act) * .20;
   }
+
   gl_Position = uVP * vec4(p, 1.);
-  gl_PointSize = max(1., size * uPx / gl_Position.w);
-  vCol = vec4(col, a);
+  float camDist = length(uEye - p);
+  float distOff = abs(camDist - uFocusDist);
+  float coc = 0.;
+  if (kind > 9.5 && kind < 10.5) {
+    // Foreground cinema lens bokeh expands smoothly as orbs approach the camera
+    coc = clamp(max(0., (uFocusDist - camDist) - .55) * dofGain, .30, 1.);
+  } else if (kind < .5 || kind > 10.5) {
+    // Inactive rear/side figures soften gently once outside focal depth (~0.4m)
+    coc = clamp(max(0., distOff - .40) * dofGain, 0., .44);
+  } else if (dofGain > .001) {
+    coc = clamp(max(0., distOff - .85) * dofGain, 0., .82);
+  }
+
+  float basePx = max(1., size * uPx / max(.4, gl_Position.w));
+  float bokehAdd = coc * (uPx * (kind > 9.5 && kind < 10.5 ? .044 : .026));
+  float finalPx = clamp(basePx + bokehAdd, 1., uPx * .068);
+  // Physical energy conservation with cinema glow floor so large foreground bokeh feels velvety & luminous
+  float energy = mix(1., pow(basePx / max(1., finalPx), .88), smoothstep(.06, .35, coc));
+
+  gl_PointSize = finalPx;
+  vCol = vec4(col, a * energy);
+  vBlur = clamp(coc * 1.25, 0., 1.);
 }`;
 
 const FS = `precision mediump float;
 varying vec4 vCol;
+varying float vBlur;
 void main(){
   vec2 d = gl_PointCoord - .5;
-  float alpha = vCol.a * (1. - smoothstep(.035, .25, dot(d, d)));
+  float r2 = dot(d, d);
+  if (r2 > .25) discard;
+  float sharp = 1. - smoothstep(.03, .24, r2);
+  // Pure silky multi-Gaussian cinema bokeh falloff (no hard circular bubble rim)
+  float bokeh = exp(-r2 * 11.5) * .62 + pow(1. - r2 * 4., 2.2) * .38;
+  float shape = mix(sharp, bokeh, vBlur);
+  float alpha = vCol.a * shape;
   gl_FragColor = vec4(vCol.rgb * alpha, alpha);
 }`;
 
@@ -743,26 +928,39 @@ function initGL() {
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-  gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
-  gl.useProgram(pr);
-
-  const P = buildParticles();
-  const bind = (name, data, size) => {
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(pr, name);
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  const makeProg = (vs, fs) => {
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
   };
-  bind("aPos", P.pos, 3);
-  bind("aFrom", P.from, 3);
-  bind("aMeta", P.meta, 4);
-  bind("aNormal", P.normals, 3);
+
+  // Pass 1: Volumetric 3D raymarched light cone quad
+  const volPr = makeProg(VOL_VS, VOL_FS);
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const volQuadLoc = gl.getAttribLocation(volPr, "aQuad");
+  const VU = n => gl.getUniformLocation(volPr, n);
+
+  // Pass 2: 3-Strata optical DoF point-cloud program
+  const pr = makeProg(VS, FS);
+  gl.useProgram(pr);
+  const P = buildParticles();
+  const makeBuf = (name, data, size) => {
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return {buf, size, loc: gl.getAttribLocation(pr, name)};
+  };
+  const partAttribs = [
+    makeBuf("aPos", P.pos, 3),
+    makeBuf("aFrom", P.from, 3),
+    makeBuf("aMeta", P.meta, 4),
+    makeBuf("aNormal", P.normals, 3)
+  ];
 
   const U = n => gl.getUniformLocation(pr, n);
   gl.uniform3fv(U("uCenter"), new Float32Array(CENTERS.flat()));
@@ -772,12 +970,32 @@ function initGL() {
   gl.clearColor(0, 0, 0, 0);
 
   Object.assign(G, {
-    ok: true, gl, layers: P.layers, groundCount: P.groundCount,
+    ok: true, gl, pr, volPr, quadBuf, volQuadLoc, partAttribs,
+    layers: P.layers, groundCount: P.groundCount, fgStart: P.fgStart, fgCount: P.fgCount,
+    vu: {
+      eye: VU("uEye"), right: VU("uRight"), up: VU("uUp"), fwd: VU("uFwd"),
+      lightTarget: VU("uLightTarget"), tanHalf: VU("uTanHalf"),
+      aspect: VU("uAspect"), shiftY: VU("uShiftY"), t: VU("uT"), core: VU("uCore"), mobile: VU("uMobile")
+    },
     u: {
       vp: U("uVP"), eye: U("uEye"), t: U("uT"), px: U("uPx"),
       level: U("uLevel"), core: U("uCore"), calm: U("uCalm"),
-      flowDir: U("uFlowDir"), form: U("uForm"), act: U("uAct"), beam: U("uBeam"), seg: U("uSeg"), iso: U("uIso")
+      flowDir: U("uFlowDir"), focusDist: U("uFocusDist"), lightTarget: U("uLightTarget"),
+      form: U("uForm"), act: U("uAct"), beam: U("uBeam"), seg: U("uSeg"), iso: U("uIso")
     }
+  });
+
+  // Mouse-reactive 3-layer spring parallax (feels like moving inside the cinema lens)
+  window.addEventListener("pointermove", e => {
+    if (G.drag || e.pointerType === "touch") return;
+    const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    G.targetPtrYaw = -nx * 5.2 * DEG;
+    G.targetPtrPitch = ny * 2.2 * DEG;
+  });
+  window.addEventListener("pointerleave", () => {
+    G.targetPtrYaw = 0;
+    G.targetPtrPitch = 0;
   });
 
   cv.addEventListener("pointerdown", e => {
@@ -792,19 +1010,32 @@ function initGL() {
     G.pitch = Math.max(16 * DEG, Math.min(76 * DEG, G.drag.pitch + (e.clientY - G.drag.y) * 0.004));
   });
   cv.addEventListener("lostpointercapture", () => { G.drag = null; cv.classList.remove("drag"); });
-  cv.addEventListener("dblclick", () => { G.yaw = 0; G.pitch = HOME_PITCH; G.drift = 0; });
+  cv.addEventListener("dblclick", () => { G.yaw = 0; G.pitch = HOME_PITCH; G.drift = 0; G.targetPtrYaw = 0; G.targetPtrPitch = 0; });
 }
 
 function roomCamera(w, h, yaw, pitch) {
   const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
   const mobile = window.innerWidth <= 720;
-  const projection = persp(FOV, w / Math.max(h, 1), 0.1, 60);
-  projection[9] = mobile ? -0.04 : -0.265;
   const aspect = w / Math.max(h, 1);
+  const projection = persp(FOV, aspect, 0.1, 60);
+  const shiftY = mobile ? -0.04 : -0.265;
+  projection[9] = shiftY;
   const dist = mobile ? Math.max(6.9, 7.3 / Math.max(0.85, aspect)) : Math.max(8.5, 9.7 / Math.min(1.55, aspect));
   const aim = [0, 0.68, -1.06];
   const eye = [aim[0] + sy * cp * dist, aim[1] + sp * dist, aim[2] + cy * cp * dist];
-  return {eye, vp: mul(projection, lookAt(eye, aim)), px: projection[5] * h * 0.5};
+  // Compute exact orthonormal camera basis for volumetric raymarch lock
+  let z = [eye[0] - aim[0], eye[1] - aim[1], eye[2] - aim[2]];
+  let l = Math.hypot(...z); z = z.map(v => v / l);
+  let right = [z[2], 0, -z[0]];
+  l = Math.hypot(...right); right = right.map(v => v / l);
+  const up = [z[1] * right[2] - z[2] * right[1], z[2] * right[0] - z[0] * right[2], z[0] * right[1] - z[1] * right[0]];
+  const fwd = [-z[0], -z[1], -z[2]];
+  return {
+    eye, right, up, fwd, aspect, shiftY, mobile,
+    tanHalf: Math.tan(FOV / 2),
+    vp: mul(projection, lookAt(eye, aim)),
+    px: projection[5] * h * 0.5
+  };
 }
 
 let labelNodes = [];
@@ -934,18 +1165,66 @@ function frame(now) {
   gl.clear(gl.COLOR_BUFFER_BIT);
 
   if (!reduce && !G.drag) G.drift += dt;
-  const yaw = G.yaw + Math.sin(G.drift / 12) * 0.045;
-  const {eye, vp, px} = roomCamera(w, h, yaw, G.pitch);
+  G.ptrYaw = ease(G.ptrYaw, reduce ? 0 : G.targetPtrYaw, 3.4);
+  G.ptrPitch = ease(G.ptrPitch, reduce ? 0 : G.targetPtrPitch, 3.4);
+  const yaw = G.yaw + G.ptrYaw + Math.sin(G.drift / 12) * 0.042;
+  const pitch = Math.max(16 * DEG, Math.min(76 * DEG, G.pitch + G.ptrPitch));
+  const cam = roomCamera(w, h, yaw, pitch);
+  const {eye, vp, px} = cam;
   G.vp = vp;
 
+  // Cinematic Rack Focus + 3D Volumetric Light Cone tracking active speaker / Core
+  const hasAct = G.activeSlot >= 0 && G.activeSlot < 3;
+  const spC = hasAct ? CENTERS[G.activeSlot] : [0, 0, -0.75];
+  const corePull = G.beamPower > 0.35 ? 0.34 : 0.0;
+  const tgtFocus = [spC[0] * (1 - corePull), 0.96 * (1 - corePull) + 0.42 * corePull, spC[2] * (1 - corePull)];
+  const tgtLight = [spC[0] * (1 - corePull * 0.6), 0.15, spC[2] * (1 - corePull * 0.6)];
+  for (let k = 0; k < 3; k++) {
+    G.focusPos[k] = ease(G.focusPos[k], tgtFocus[k], 3.2);
+    G.lightPos[k] = ease(G.lightPos[k], tgtLight[k], 2.4);
+  }
+  const focusDist = Math.hypot(eye[0] - G.focusPos[0], eye[1] - G.focusPos[1], eye[2] - G.focusPos[2]);
+  const tSec = reduce ? 0 : now / 1000;
+
+  // Pass 1: Pure-math 3D volumetric light shafts
+  gl.useProgram(G.volPr);
+  for (const attr of G.partAttribs) {
+    if (attr.loc >= 0 && attr.loc !== G.volQuadLoc) gl.disableVertexAttribArray(attr.loc);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.quadBuf);
+  gl.enableVertexAttribArray(G.volQuadLoc);
+  gl.vertexAttribPointer(G.volQuadLoc, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform3fv(G.vu.eye, eye);
+  gl.uniform3fv(G.vu.right, cam.right);
+  gl.uniform3fv(G.vu.up, cam.up);
+  gl.uniform3fv(G.vu.fwd, cam.fwd);
+  gl.uniform3fv(G.vu.lightTarget, G.lightPos);
+  gl.uniform1f(G.vu.tanHalf, cam.tanHalf);
+  gl.uniform1f(G.vu.aspect, cam.aspect);
+  gl.uniform1f(G.vu.shiftY, cam.shiftY);
+  gl.uniform1f(G.vu.t, tSec);
+  gl.uniform1f(G.vu.core, G.coreGlow);
+  gl.uniform1f(G.vu.mobile, cam.mobile ? 1.0 : 0.0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  // Pass 2: 3-Strata optical DoF point clouds (background -> sorted hero triad -> foreground peripheral bokeh)
+  gl.useProgram(G.pr);
+  for (const attr of G.partAttribs) {
+    if (attr.loc < 0) continue;
+    gl.bindBuffer(gl.ARRAY_BUFFER, attr.buf);
+    gl.enableVertexAttribArray(attr.loc);
+    gl.vertexAttribPointer(attr.loc, attr.size, gl.FLOAT, false, 0, 0);
+  }
   gl.uniformMatrix4fv(G.u.vp, false, vp);
   gl.uniform3fv(G.u.eye, eye);
-  gl.uniform1f(G.u.t, reduce ? 0 : now / 1000);
+  gl.uniform1f(G.u.t, tSec);
   gl.uniform1f(G.u.px, px * dpr);
   gl.uniform1f(G.u.level, G.level);
   gl.uniform1f(G.u.core, G.coreGlow);
   gl.uniform1f(G.u.calm, reduce ? 0 : 1);
   gl.uniform1f(G.u.flowDir, G.flowDir);
+  gl.uniform1f(G.u.focusDist, focusDist);
+  gl.uniform3fv(G.u.lightTarget, G.lightPos);
   gl.uniform1fv(G.u.form, G.form);
   gl.uniform1fv(G.u.act, G.act);
   gl.uniform1fv(G.u.beam, G.beam);
@@ -956,19 +1235,10 @@ function frame(now) {
   for (const layer of G.layers) layer.depth = layer.center[0] * eye[0] + layer.center[2] * eye[2];
   G.layers.sort((a, b) => a.depth - b.depth);
   for (const layer of G.layers) gl.drawArrays(gl.POINTS, layer.start, layer.count);
+  gl.drawArrays(gl.POINTS, G.fgStart, G.fgCount);
 
   placeLabels(vp, w, h);
   animateActiveStrip(now);
-  const bg = $("#backdrop");
-  if (bg && !reduce) {
-    // Smooth atmospheric light volume leans softly toward active speaker & responds to camera orbit
-    const speakerLean = G.activeSlot === 0 ? -90 : G.activeSlot === 2 ? 90 : 0;
-    G.lightX = ease(G.lightX || 0, speakerLean, 2.4);
-    const pxOff = Math.max(-140, Math.min(140, G.lightX - yaw * 64));
-    const pyOff = Math.max(-36, Math.min(36, -(G.pitch - HOME_PITCH) * 48));
-    bg.style.transform = `translate3d(${pxOff.toFixed(1)}px,${pyOff.toFixed(1)}px,0)`;
-    bg.style.opacity = (0.64 + G.coreGlow * 0.28).toFixed(3);
-  }
 }
 
 /* ---------- Isolated Per-Speaker Memory Retrieval ---------- */

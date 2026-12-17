@@ -59,36 +59,19 @@ button:disabled{opacity:.38;cursor:default}
   inset:0;
   z-index:0;
   overflow:hidden;
-  background:
-    radial-gradient(ellipse 68% 46% at 50% 24%, rgba(30,34,44,.52) 0%, rgba(16,18,24,.30) 44%, transparent 78%),
-    radial-gradient(ellipse 76% 42% at 50% 48%, rgba(28,26,23,.34) 0%, rgba(13,14,18,.18) 52%, transparent 82%),
-    radial-gradient(ellipse 110% 90% at 50% 42%, #0c0e13 0%, #060709 64%, #030406 100%);
-}
-/* Pure atmospheric Gaussian light volume — zero texture, shifts subtly with camera & active speaker */
-.backdrop{
-  position:absolute;
-  inset:-12%;
-  z-index:0;
-  pointer-events:none;
-  background:
-    radial-gradient(ellipse 46% 32% at 50% 36%, rgba(230,209,171,.11) 0%, rgba(180,176,170,.035) 45%, transparent 76%),
-    radial-gradient(ellipse 62% 38% at 50% 22%, rgba(92,104,126,.085) 0%, transparent 70%);
-  opacity:.72;
-  transform:translate3d(0,0,0);
-  will-change:transform,opacity;
-  transition:opacity .45s ease;
+  background:radial-gradient(ellipse 105% 88% at 50% 42%, #090b10 0%, #050608 62%, #020304 100%);
 }
 .stage::after{
   content:"";
   position:absolute;
   inset:0;
-  z-index:1;
+  z-index:2;
   pointer-events:none;
   background:
-    radial-gradient(ellipse 78% 64% at 50% 40%, transparent 44%, rgba(3,4,6,.68) 100%),
-    linear-gradient(to bottom, rgba(4,5,7,.64) 0%, transparent 15%, transparent 62%, rgba(5,6,8,.88) 88%, #050608 100%);
+    radial-gradient(ellipse 84% 70% at 50% 40%, transparent 52%, rgba(2,3,5,.62) 100%),
+    linear-gradient(to bottom, rgba(3,4,6,.56) 0%, transparent 13%, transparent 68%, rgba(4,5,7,.82) 92%, #040507 100%);
 }
-#gl{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#gl{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #gl.drag{cursor:grabbing}
 .labels{position:absolute;inset:0;z-index:3;pointer-events:none}
 .lab{
@@ -717,7 +700,6 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 @media (max-width:720px){
   .app{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column}
   .stage{position:relative;height:44vh;min-height:300px;max-height:410px;flex:none;order:2}
-  .backdrop{opacity:.66}
   .stage::after{
     background:
       radial-gradient(ellipse 75% 68% at 50% 48%, transparent 38%, rgba(6,7,9,.72) 100%),
@@ -756,7 +738,6 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 <body>
 <div class="app">
   <div class="stage">
-    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
     <canvas id="gl" aria-hidden="true" title="Drag to rotate · Double-click to reset"></canvas>
     <div class="labels" id="labels"></div>
     <div class="empty3d" id="empty3d" hidden>WebGL preview unavailable</div>
@@ -897,7 +878,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   </div>
 </dialog>
 
-<script src="web/voice-engine.js?v=7"></script>
-<script src="web/playground.js?v=7"></script>
+<script src="web/voice-engine.js?v=10"></script>
+<script src="web/playground.js?v=10"></script>
 </body>
 </html>
