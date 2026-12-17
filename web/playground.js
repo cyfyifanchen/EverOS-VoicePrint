@@ -345,7 +345,7 @@ const SLOT_ANGLES = [212, 270, 328].map(d => d * DEG);
 const SLOT_R = 2.34;
 const FIG = 1.24;
 const CENTERS = SLOT_ANGLES.map(a => [Math.cos(a) * SLOT_R, 0, Math.sin(a) * SLOT_R]);
-const HOME_PITCH = 49 * DEG;
+const HOME_PITCH = 27 * DEG;
 const FOV = 50 * DEG;
 
 const G = {
@@ -573,8 +573,8 @@ function buildParticles() {
     const side = i % 2 === 0 ? -1 : 1;
     const nearLens = i < 20; // Just ~20 dreamy, ultra-translucent near-lens glows + 48 delicate mid-near motes
     const tRay = nearLens ? (0.19 + rFg() * 0.22) : (0.34 + rFg() * 0.34);
-    const baseY = 7.1 * (1 - tRay) + 0.7 * tRay;
-    const baseZ = 4.5 * (1 - tRay) - 1.0 * tRay;
+    const baseY = 4.76 * (1 - tRay) + 0.85 * tRay;
+    const baseZ = 6.75 * (1 - tRay) - 0.85 * tRay;
     const spreadX = (nearLens ? (1.45 + rFg() * 2.55) : (1.55 + rFg() * 3.45)) * (0.48 + tRay * 0.92) * side;
     const spreadY = (rFg() - 0.44) * (nearLens ? 1.85 : 2.55);
     const spreadZ = (rFg() - 0.5) * 1.45;
@@ -732,8 +732,8 @@ void main(){
     col *= min(1.16, light) * mix(.84, 1.09, act);
     a = mix(.62, .98, act) * mix(1., .52, iso) * mix(.38, 1., smoothstep(-.55,.1,facing)) * (.2 + .8 * k) * smoothstep(0., .16, form);
     size *= 1. + .11 * act;
-    // Active speaker stays 100% tack-sharp; out-of-focus speakers soften visibly with cinema shallow-DoF
-    dofGain = (1. - act) * .22;
+    // Active speaker stays 100% tack-sharp; out-of-focus speakers soften subtly without puffing white
+    dofGain = (1. - act) * .085;
   } else if (kind < 1.5){
     float y = 0., pool = 0.;
     float energy = .22 + uLevel * .95;
@@ -848,17 +848,18 @@ void main(){
     // Foreground cinema lens bokeh expands smoothly as orbs approach the camera
     coc = clamp(max(0., (uFocusDist - camDist) - .55) * dofGain, .30, 1.);
   } else if (kind < .5 || kind > 10.5) {
-    // Inactive rear/side figures soften gently once outside focal depth (~0.4m)
-    coc = clamp(max(0., distOff - .40) * dofGain, 0., .44);
+    // Inactive rear/side figures get a delicate shallow-DoF edge without blooming bright
+    coc = clamp(max(0., distOff - .65) * dofGain, 0., .22);
   } else if (dofGain > .001) {
     coc = clamp(max(0., distOff - .85) * dofGain, 0., .82);
   }
 
   float basePx = max(1., size * uPx / max(.4, gl_Position.w));
-  float bokehAdd = coc * (uPx * (kind > 9.5 && kind < 10.5 ? .044 : .026));
+  float bokehAdd = coc * (uPx * (kind > 9.5 && kind < 10.5 ? .044 : (kind < .5 || kind > 10.5 ? .012 : .026)));
   float finalPx = clamp(basePx + bokehAdd, 1., uPx * .068);
-  // Physical energy conservation with cinema glow floor so large foreground bokeh feels velvety & luminous
-  float energy = mix(1., pow(basePx / max(1., finalPx), .88), smoothstep(.06, .35, coc));
+  // Strict area-conserving energy on dense figures prevents out-of-focus speakers from turning cotton-white
+  float energyPow = (kind < .5 || kind > 10.5) ? 1.65 : .88;
+  float energy = mix(1., pow(basePx / max(1., finalPx), energyPow), smoothstep(.04, .32, coc));
 
   gl_PointSize = finalPx;
   vCol = vec4(col, a * energy);
@@ -1018,10 +1019,10 @@ function roomCamera(w, h, yaw, pitch) {
   const mobile = window.innerWidth <= 720;
   const aspect = w / Math.max(h, 1);
   const projection = persp(FOV, aspect, 0.1, 60);
-  const shiftY = mobile ? -0.04 : -0.265;
+  const shiftY = mobile ? -0.02 : -0.23;
   projection[9] = shiftY;
-  const dist = mobile ? Math.max(6.9, 7.3 / Math.max(0.85, aspect)) : Math.max(8.5, 9.7 / Math.min(1.55, aspect));
-  const aim = [0, 0.68, -1.06];
+  const dist = mobile ? Math.max(7.2, 7.6 / Math.max(0.85, aspect)) : Math.max(8.5, 9.6 / Math.min(1.55, aspect));
+  const aim = [0, 0.90, -0.82];
   const eye = [aim[0] + sy * cp * dist, aim[1] + sp * dist, aim[2] + cy * cp * dist];
   // Compute exact orthonormal camera basis for volumetric raymarch lock
   let z = [eye[0] - aim[0], eye[1] - aim[1], eye[2] - aim[2]];

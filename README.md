@@ -20,10 +20,9 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.png">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint.gif" width="960" alt="Maya、Jules 和 Priya 轮流发言。说话人的粒子人像亮起，姓名、用户 ID 和字幕同步切换。">
-  </picture>
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint-room-zh.png" width="960" alt="EverOS Voiceprint 3D 声纹记忆房间：林月、周言与小满站在光学景深粒子空间中，说话人以香槟金点亮，平面声波波阵面沿地面导轨回流召回专属 EverOS 记忆，其余说话人严格隔离。">
+  </a>
 </p>
 
 ## 同一个人，四种设备
