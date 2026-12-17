@@ -393,23 +393,34 @@ function buildParticles() {
   };
 
   const rFloor = rnd(7);
-  for (let rad = 0.62; rad < 4.75; rad += 0.19) {
-    const n = Math.floor(6.2832 * rad / 0.078);
-    const major = (Math.abs(rad - 1.19) < 0.09 || Math.abs(rad - 2.33) < 0.09 || Math.abs(rad - 3.47) < 0.09) ? 1 : 0;
+  // Vast receding architectural perspective floor field (extends smoothly into deep atmospheric space)
+  for (let rad = 0.62; rad < 7.25; rad += 0.21) {
+    const spacing = rad < 4.4 ? 0.082 : 0.125;
+    const n = Math.floor(6.2832 * rad / spacing);
+    const major = (Math.abs(rad - 1.25) < 0.10 || Math.abs(rad - 2.34) < 0.10 || Math.abs(rad - 3.58) < 0.10 || Math.abs(rad - 5.05) < 0.10) ? 1 : 0;
     for (let i = 0; i < n; i++) {
       const a = (i + rFloor() * 0.22) / n * 6.2832;
       const p = [Math.cos(a) * rad, 0, Math.sin(a) * rad];
-      push(p, p, 1, 9, major ? 0.92 : rFloor() * 0.6, (major ? 0.02 : 0.015) + rFloor() * 0.01);
+      push(p, p, 1, 9, major ? 0.92 : rFloor() * 0.6, (major ? 0.020 : 0.015) + rFloor() * 0.009);
     }
   }
-  // Subtle architectural radial compass lines on the chamber floor
+  // Whisper-subtle architectural radial compass lines receding into depth
   for (let k = 0; k < 12; k++) {
     const ang = (k / 12) * 6.2832;
-    for (let j = 0; j < 26; j++) {
-      const rad = 0.72 + (j / 25) * 3.55;
+    for (let j = 0; j < 36; j++) {
+      const rad = 0.72 + (j / 35) * 5.8;
       const p = [Math.cos(ang) * rad, 0.002, Math.sin(ang) * rad];
-      push(p, p, 1, 9, 0.85, 0.013);
+      push(p, p, 1, 9, 0.86, 0.013);
     }
+  }
+  // Subtle 3D volumetric atmospheric dust motes suspended in space (kind 9 — true parallax depth, zero texture)
+  const rAir = rnd(314);
+  for (let i = 0; i < 240; i++) {
+    const ang = rAir() * 6.2832;
+    const rad = 1.4 + Math.sqrt(rAir()) * 6.2;
+    const yAir = 0.25 + rAir() * 3.8;
+    const p = [Math.cos(ang) * rad, yAir, Math.sin(ang) * rad];
+    push(p, [rAir() * 6.2832, 0.3 + rAir() * 0.7, rAir()], 9, 9, rAir(), 0.010 + rAir() * 0.009);
   }
   const groundCount = pos.length / 3;
 
@@ -602,9 +613,9 @@ void main(){
     y += uCore * energy * .068 * sin(d0 * 8.5 - uT * 6.2 * uFlowDir) * exp(-d0 * .62);
     pool += uCore * .65 * exp(-d0 * d0 * 1.7);
     p.y += y;
-    float base = seed > .8 ? .15 : .08;
-    a = (base + abs(y) * 8.2 + pool * .42) * (1. - smoothstep(2.85, 4.75, d0));
-    col = mix(vec3(.48,.50,.54), gold, clamp(abs(y) * 11. + pool * .75, 0., 1.));
+    float base = seed > .8 ? .27 : .16;
+    a = (base + abs(y) * 8.0 + pool * .42) * (1. - smoothstep(2.6, 7.2, d0));
+    col = mix(vec3(.50,.53,.59), gold, clamp(abs(y) * 11. + pool * .78, 0., 1.));
   } else if (kind < 2.5){
     float isoPulse = .72 + .28 * sin(uT * 2.2 + seed * 18.);
     col = mix(col, vec3(.62,.69,.80), iso * .78);
@@ -655,7 +666,7 @@ void main(){
     col = mix(vec3(.48,.50,.54), arcCol, clamp(seg + beam * .88 + iso * .45, 0., 1.));
     a = (.15 + seg * .44 + beam * .58 * shimmer) * mix(1., .46, iso);
     size *= 1. + .48 * beam;
-  } else {
+  } else if (kind < 8.5) {
     float waveP = fract(uT * .48);
     float rad = .64 + waveP * .62;
     p = vec3(aPos.x + aFrom.x * rad, aPos.y, aPos.z + aFrom.z * rad);
@@ -663,6 +674,13 @@ void main(){
     col = uFlowDir < 0. ? recallTint : gold;
     a = act * fade * (.32 + .48 * (.3 + uLevel)) * form;
     size *= 1. + .28 * (1. - waveP);
+  } else {
+    float drift = uT * .16 * aFrom.y + aFrom.x;
+    p += uCalm * vec3(cos(drift) * .14, sin(drift * .7 + seed * 9.) * .09, sin(drift) * .14);
+    float dAir = length(p.xz);
+    float twinkle = .68 + .32 * sin(uT * 1.1 + seed * 42.);
+    col = mix(vec3(.56,.60,.68), gold, .24 * uCore + .18 * aFrom.z);
+    a = (.07 + .13 * aFrom.z) * twinkle * (1. - smoothstep(4.2, 7.6, dAir)) * smoothstep(.2, 1.4, p.y);
   }
   gl_Position = uVP * vec4(p, 1.);
   gl_PointSize = max(1., size * uPx / gl_Position.w);
@@ -943,10 +961,13 @@ function frame(now) {
   animateActiveStrip(now);
   const bg = $("#backdrop");
   if (bg && !reduce) {
-    const pxOff = Math.max(-44, Math.min(44, -yaw * 46));
-    const pyOff = Math.max(-28, Math.min(28, -(G.pitch - HOME_PITCH) * 44));
-    bg.style.transform = `translate3d(${pxOff.toFixed(1)}px,${pyOff.toFixed(1)}px,0) scale(1.04)`;
-    bg.style.opacity = (0.68 + G.coreGlow * 0.14).toFixed(3);
+    // Smooth atmospheric light volume leans softly toward active speaker & responds to camera orbit
+    const speakerLean = G.activeSlot === 0 ? -90 : G.activeSlot === 2 ? 90 : 0;
+    G.lightX = ease(G.lightX || 0, speakerLean, 2.4);
+    const pxOff = Math.max(-140, Math.min(140, G.lightX - yaw * 64));
+    const pyOff = Math.max(-36, Math.min(36, -(G.pitch - HOME_PITCH) * 48));
+    bg.style.transform = `translate3d(${pxOff.toFixed(1)}px,${pyOff.toFixed(1)}px,0)`;
+    bg.style.opacity = (0.64 + G.coreGlow * 0.28).toFixed(3);
   }
 }
 

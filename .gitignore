@@ -19,7 +19,6 @@ data/
 /docs/media/
 *.png
 *.jpg
-!web/acoustic-rotunda.jpg
 *.jpeg
 *.gif
 *.webp
