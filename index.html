@@ -54,19 +54,31 @@ button:disabled{opacity:.38;cursor:default}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .app > *{min-width:0}
-.stage{position:fixed;inset:0;z-index:0}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-#gl.drag{cursor:grabbing}
+.stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#060709}
+.backdrop{
+  position:absolute;
+  inset:-6%;
+  z-index:0;
+  background:url("web/obsidian-horizon.jpg?v=5") center 34%/cover no-repeat;
+  opacity:.74;
+  filter:brightness(.88) contrast(1.06) saturate(.94);
+  transform:translate3d(0,0,0) scale(1.04);
+  will-change:transform,opacity;
+  pointer-events:none;
+}
 .stage::after{
   content:"";
   position:absolute;
   inset:0;
+  z-index:1;
   pointer-events:none;
   background:
-    radial-gradient(ellipse 64% 56% at 50% 40%, transparent 42%, rgba(5,6,8,.76) 100%),
-    linear-gradient(to bottom, rgba(6,7,9,.78) 0%, transparent 15%, transparent 62%, rgba(6,7,9,.96) 96%);
+    radial-gradient(ellipse 72% 58% at 50% 34%, transparent 32%, rgba(6,7,9,.72) 100%),
+    linear-gradient(to bottom, rgba(6,7,9,.72) 0%, transparent 14%, transparent 56%, rgba(6,7,9,.94) 84%, #060709 100%);
 }
-.labels{position:absolute;inset:0;z-index:1;pointer-events:none}
+#gl{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#gl.drag{cursor:grabbing}
+.labels{position:absolute;inset:0;z-index:3;pointer-events:none}
 .lab{
   position:absolute;
   left:0;
@@ -693,6 +705,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 @media (max-width:720px){
   .app{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column}
   .stage{position:relative;height:44vh;min-height:300px;max-height:410px;flex:none;order:2}
+  .backdrop{background-position:center 20%;opacity:.64}
   .stage::after{
     background:
       radial-gradient(ellipse 75% 68% at 50% 48%, transparent 38%, rgba(6,7,9,.72) 100%),
@@ -731,6 +744,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 <body>
 <div class="app">
   <div class="stage">
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
     <canvas id="gl" aria-hidden="true" title="Drag to rotate · Double-click to reset"></canvas>
     <div class="labels" id="labels"></div>
     <div class="empty3d" id="empty3d" hidden>WebGL preview unavailable</div>
@@ -871,7 +885,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   </div>
 </dialog>
 
-<script src="web/voice-engine.js?v=4"></script>
-<script src="web/playground.js?v=4"></script>
+<script src="web/voice-engine.js?v=5"></script>
+<script src="web/playground.js?v=5"></script>
 </body>
 </html>

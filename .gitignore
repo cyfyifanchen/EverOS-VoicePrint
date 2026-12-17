@@ -19,6 +19,7 @@ data/
 /docs/media/
 *.png
 *.jpg
+!web/obsidian-horizon.jpg
 *.jpeg
 *.gif
 *.webp
