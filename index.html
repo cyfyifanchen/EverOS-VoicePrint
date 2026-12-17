@@ -59,9 +59,9 @@ button:disabled{opacity:.38;cursor:default}
   position:absolute;
   inset:-6%;
   z-index:0;
-  background:url("web/obsidian-horizon.jpg?v=5") center 34%/cover no-repeat;
-  opacity:.74;
-  filter:brightness(.88) contrast(1.06) saturate(.94);
+  background:url("web/acoustic-rotunda.jpg?v=6") center 32%/cover no-repeat;
+  opacity:.72;
+  filter:brightness(.78) contrast(1.08) saturate(.92);
   transform:translate3d(0,0,0) scale(1.04);
   will-change:transform,opacity;
   pointer-events:none;
@@ -73,8 +73,8 @@ button:disabled{opacity:.38;cursor:default}
   z-index:1;
   pointer-events:none;
   background:
-    radial-gradient(ellipse 72% 58% at 50% 34%, transparent 32%, rgba(6,7,9,.72) 100%),
-    linear-gradient(to bottom, rgba(6,7,9,.72) 0%, transparent 14%, transparent 56%, rgba(6,7,9,.94) 84%, #060709 100%);
+    radial-gradient(ellipse 74% 60% at 50% 42%, transparent 34%, rgba(6,7,9,.78) 100%),
+    linear-gradient(to bottom, rgba(6,7,9,.82) 0%, rgba(6,7,9,.18) 16%, transparent 32%, transparent 56%, rgba(6,7,9,.94) 83%, #060709 100%);
 }
 #gl{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #gl.drag{cursor:grabbing}
@@ -705,7 +705,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 @media (max-width:720px){
   .app{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column}
   .stage{position:relative;height:44vh;min-height:300px;max-height:410px;flex:none;order:2}
-  .backdrop{background-position:center 20%;opacity:.64}
+  .backdrop{background-position:center 38%;opacity:.66}
   .stage::after{
     background:
       radial-gradient(ellipse 75% 68% at 50% 48%, transparent 38%, rgba(6,7,9,.72) 100%),
@@ -885,7 +885,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   </div>
 </dialog>
 
-<script src="web/voice-engine.js?v=5"></script>
-<script src="web/playground.js?v=5"></script>
+<script src="web/voice-engine.js?v=6"></script>
+<script src="web/playground.js?v=6"></script>
 </body>
 </html>

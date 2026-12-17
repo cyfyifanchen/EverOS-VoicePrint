@@ -602,8 +602,8 @@ void main(){
     y += uCore * energy * .068 * sin(d0 * 8.5 - uT * 6.2 * uFlowDir) * exp(-d0 * .62);
     pool += uCore * .65 * exp(-d0 * d0 * 1.7);
     p.y += y;
-    float base = seed > .8 ? .19 : .11;
-    a = (base + abs(y) * 7.8 + pool * .40) * (1. - smoothstep(2.85, 4.75, d0));
+    float base = seed > .8 ? .15 : .08;
+    a = (base + abs(y) * 8.2 + pool * .42) * (1. - smoothstep(2.85, 4.75, d0));
     col = mix(vec3(.48,.50,.54), gold, clamp(abs(y) * 11. + pool * .75, 0., 1.));
   } else if (kind < 2.5){
     float isoPulse = .72 + .28 * sin(uT * 2.2 + seed * 18.);
@@ -946,7 +946,7 @@ function frame(now) {
     const pxOff = Math.max(-44, Math.min(44, -yaw * 46));
     const pyOff = Math.max(-28, Math.min(28, -(G.pitch - HOME_PITCH) * 44));
     bg.style.transform = `translate3d(${pxOff.toFixed(1)}px,${pyOff.toFixed(1)}px,0) scale(1.04)`;
-    bg.style.opacity = (0.68 + G.coreGlow * 0.15).toFixed(3);
+    bg.style.opacity = (0.68 + G.coreGlow * 0.14).toFixed(3);
   }
 }
 

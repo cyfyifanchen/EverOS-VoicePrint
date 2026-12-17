@@ -19,7 +19,7 @@ data/
 /docs/media/
 *.png
 *.jpg
-!web/obsidian-horizon.jpg
+!web/acoustic-rotunda.jpg
 *.jpeg
 *.gif
 *.webp
