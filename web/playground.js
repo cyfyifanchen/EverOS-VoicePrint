@@ -1841,6 +1841,7 @@ $("#liveMicAction").onclick = () => {
 };
 
 $("#liveAskSelfBtn").onclick = () => {
+  flushPendingCommit();
   if (liveProfiles[2]?.embedding) {
     startMicCapture("turn", 2, "ask");
   } else {
@@ -1852,6 +1853,7 @@ $("#liveAskSelfBtn").onclick = () => {
 
 $("#liveIsolationBtn").onclick = () => {
   // Dramatic proof: Lin Yue (001) asks about what YOU just said -> strictly isolated!
+  flushPendingCommit();
   const youMems = liveVault["003"];
   const probe = youMems.length ? t().isolationProbe : t().sameQuestion;
   runTurn("ask", 0, probe);
