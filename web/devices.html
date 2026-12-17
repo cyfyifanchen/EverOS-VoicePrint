@@ -24,7 +24,7 @@ header,footer,.quiet,.link{font-size:13px;color:var(--ash)}
 header{padding:21px 0;border-bottom:1px solid var(--line)}
 h1{font-size:16px;font-weight:550;color:var(--ink)}
 h1 span{font-size:14px;font-weight:400;color:var(--ash);margin-left:14px}
-.link{color:var(--gold)}
+.link{color:var(--gold);text-decoration:none}
 .link:hover{text-decoration:underline}
 nav{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(12px,3.4vh,38px)}
 nav button{padding:16px 0;display:flex;gap:11px;align-items:baseline;justify-content:center;border-bottom:1px solid var(--line);
@@ -130,7 +130,7 @@ dialog p{margin:14px 0}
 <body>
 <header>
   <h1>EverOS Voiceprint<span>Device demos</span></h1>
-  <div class="row">Simulation<button id="reset" class="link">Reset</button></div>
+  <div class="row">Simulation<a id="handoffLink" class="link" href="handoff.html">Project handoff ↗</a><button id="reset" class="link">Reset</button></div>
 </header>
 <main>
   <nav aria-label="Choose a device">

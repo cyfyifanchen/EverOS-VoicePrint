@@ -262,9 +262,11 @@ $("#photo").onerror = () => {
 
 // The offline file never reads the room. On the local server a click fetches
 // one read-only snapshot, using the same speaker filters as Project handoff.
+const isLocal = ["127.0.0.1","localhost","[::1]"].includes(location.hostname) &&
+  ["http:","https:"].includes(location.protocol);
 const room = $("#room");
-$("#import").hidden = !["127.0.0.1","localhost","[::1]"].includes(location.hostname) ||
-  !["http:","https:"].includes(location.protocol);
+$("#handoffLink").href = isLocal ? "/handoff" : "handoff.html";
+$("#import").hidden = !isLocal;
 $("#close").onclick = () => room.close();
 $("#import").onclick = async () => {
   const list = $("#turns");

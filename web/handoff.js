@@ -1,7 +1,9 @@
 "use strict";
 
 const $ = selector => document.querySelector(selector);
-const example = location.protocol === "file:" || new URLSearchParams(location.search).get("example") === "1";
+const isLocal = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname) &&
+  ["http:", "https:"].includes(location.protocol);
+const example = !isLocal || new URLSearchParams(location.search).get("example") === "1";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const node = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -319,8 +321,9 @@ if (example) {
   $("#reload").hidden = true;
   $("#exampleLink").textContent = "Open current room";
   $("#exampleLink").href = "/handoff";
-  if (location.protocol === "file:") {
-    $("#exampleLink").hidden = true;
+  if (!isLocal) {
+    $("#exampleLink").href = "devices.html";
+    $("#exampleLink").textContent = "Device demos ↗";
     $("#back").href = "../examples/room.html";
     $("#back").textContent = "Camera preview ↗";
   }
