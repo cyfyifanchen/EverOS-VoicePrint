@@ -154,7 +154,7 @@ The [Tests workflow](../.github/workflows/test.yml) runs these checks on all thr
 
 ## Documentation media
 
-Attach review screenshots and recordings directly to the issue or pull request. The [documentation assets](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v1) live on GitHub Releases. Use a new filename or tag when replacing a demo so existing links keep working. Update both READMEs and the [gallery](gallery.md), including the still image for reduced motion.
+Attach review screenshots and recordings directly to the issue or pull request. The [documentation assets](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v2) live on GitHub Releases. Use a new filename or tag when replacing a demo so existing links keep working. Update both READMEs and the [gallery](gallery.md), including the still image for reduced motion.
 
 Run `python scripts/check_tree.py` from the repository root after staging changes. It flags files covered by [the ignore rules](../.gitignore) and individual files over 1 MiB. CI checks every commit in a pull request. If you accidentally commit a recording, remove it from the local commits before pushing.
 

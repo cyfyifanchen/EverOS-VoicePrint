@@ -6,12 +6,12 @@ During a [release review](handoff.md), Priya says **“I’ll own the fix and ch
 
 The short [coffee test](../README.en.md#the-coffee-test) below isolates the basic write and recall calls. For session buffers, episodes, facts, profiles, shared knowledge and Agent Memory, see [the source map](handoff.md#where-the-evidence-comes-from).
 
-<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
+<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow.webp">
   <picture>
-    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-mobile.png">
-    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-mobile.gif">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.png">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow.gif" width="100%" alt="Local voice matching and transcription link Lin Yue to ID 001. Remember sends the transcript and sender_id to one backend. Ask searches with the same user_id and returns excerpts.">
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow-mobile.webp">
+    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow.webp">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow.gif" width="100%" alt="Local voice matching and transcription link Lin Yue to ID 001. Remember sends the transcript and sender_id to one backend. Ask searches with the same user_id and returns excerpts.">
   </picture>
 </a>
 

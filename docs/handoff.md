@@ -16,7 +16,7 @@ Open [web/handoff.html](../web/handoff.html) **from a local clone** in Chrome or
 4. Open **Agent memory**. A previous case explains why testing upgrades alone can miss this crash. A skill describes a repeatable check.
 5. Expand **Knowledge base** and choose **Cite in handoff**. Review the editable example, then select **Download Markdown**. The reference names the policy. The record leaves personal history out.
 
-![Priya’s statement after extraction, with the earlier shared release policy and agent experience visible alongside it.](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff-after.png)
+![Priya’s statement after extraction, with the earlier shared release policy and agent experience visible alongside it.](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-after.webp)
 
 The timeline illustrates one possible result. A real extraction can combine turns, omit details or leave a profile unchanged. The app shows the records it receives. It never derives a release decision from a voice match.
 
@@ -29,7 +29,7 @@ The timeline illustrates one possible result. A real extraction can combine turn
 5. In the voice room, **Extract memories** requests extraction for **all tracked sessions**. Allow time for indexing, then run **Find context** again. A cleared buffer alone does not prove an episode was created. Check the episode content and ID. Keyword search can miss related wording.
 6. Use **Review handoff** or cite a knowledge topic. Write the decision, owner, review time in UTC and next step. In a live room, the topic can prefill the project name. You decide what the team should see. Download the file before closing or reloading the tab.
 
-![Editable example of a decision with an owner, review time, concrete check and release policy reference.](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff-review.png)
+![Editable example of a decision with an owner, review time, concrete check and release policy reference.](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-review.webp)
 
 The draft is local to the tab. **Download Markdown** saves just the form fields. The app does not send a message, publish to the library, run the agent or schedule a reminder. If your team approves the decision, import the reviewed file using your normal document workflow. Keep dated decisions separate from standing policy.
 

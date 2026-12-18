@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voiceprint-room-zh-v2.png" width="960" alt="EverOS Voiceprint 3D 声纹记忆房间：林月、周言与小满站在光学景深粒子空间中，说话人以香槟金点亮，平面声波波阵面沿地面导轨回流召回专属 EverOS 记忆，其余说话人严格隔离。">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v2.webp" width="960" alt="EverOS Voiceprint 3D 声纹记忆房间：林月、周言与小满站在光学景深粒子空间中，说话人以香槟金点亮，平面声波波阵面沿地面导轨回流召回专属 EverOS 记忆，其余说话人严格隔离。">
   </a>
 </p>
 
@@ -45,7 +45,7 @@ Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-cockpit.gif" width="100%" alt="智能座舱在同一块中控屏上为 Maya 找回 19 °C，为 Jules 找回 23 °C。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif" width="100%" alt="智能座舱在同一块中控屏上为 Maya 找回 19 °C，为 Jules 找回 23 °C。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -59,7 +59,7 @@ Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-glasses.gif" width="100%" alt="智能眼镜演示中，说话人找回自己停车的楼层和车位号。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif" width="100%" alt="智能眼镜演示中，说话人找回自己停车的楼层和车位号。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -73,7 +73,7 @@ Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-pc.gif" width="100%" alt="第二天找回前一天查看的演示文稿和页码。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif" width="100%" alt="第二天找回前一天查看的演示文稿和页码。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -87,7 +87,7 @@ Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/device-robot.gif" width="100%" alt="通过指向手势标出说话人习惯放杯子的位置。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif" width="100%" alt="通过指向手势标出说话人习惯放杯子的位置。"></picture></a>
 </td>
 </tr>
 </table>
@@ -114,7 +114,7 @@ Maya、Jules 和 Priya 轮流说话，房间里对应的人像依次亮起。每
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/meeting.gif" width="100%" alt="三人轮流发言，灯光、用户 ID 和字幕随说话人切换。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/meeting.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/meeting.gif" width="100%" alt="三人轮流发言，灯光、用户 ID 和字幕随说话人切换。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -128,7 +128,7 @@ Maya、Jules 和 Priya 轮流说话，房间里对应的人像依次亮起。每
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory.gif" width="100%" alt="对比 Jules 的待处理发言、提取后的事件摘要和崩溃率。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory.gif" width="100%" alt="对比 Jules 的待处理发言、提取后的事件摘要和崩溃率。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -142,14 +142,14 @@ Agent 上次发现，只有全新安装才会触发崩溃。引用知识库里�
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/decision.gif" width="100%" alt="引用 Android 发布规则，确认 Priya 的复查任务并导出交接单。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/decision.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/decision.gif" width="100%" alt="引用 Android 发布规则，确认 Priya 的复查任务并导出交接单。"></picture></a>
 </td>
 </tr>
 </table>
 
 首图和动图使用实际界面与虚构数据。示例展示了一种可能的记忆提取结果。
 
-[在线体验交接演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) · [体验说明](docs/handoff.md#try-the-example) · [观看视频](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [查看完整动图](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.gif)
+[在线体验交接演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) · [体验说明](docs/handoff.md#try-the-example) · [观看视频](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [查看完整动图](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff.gif)
 
 <br>
 
@@ -188,7 +188,7 @@ cd EverOS-VoicePrint
 
 两个人共用一支麦克风，问同一个问题，看看各自能找回什么。请先征得所有人的录音同意，并[连接云端或开源版](#数据流向)。每次只让一人说话，换人时稍停一秒。下表用普通话举例，动图演示英文操作。
 
-**[看 EverOS 如何记住两个人的咖啡偏好 · 27 秒](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin 说喜欢喝热拿铁，Zhou 说喜欢冰美式。**第 8 秒**可以看到 EverOS 按说话人 ID 保存的[两句原话](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/saved-to-everos.png)。**第 11 秒**切到 Ask，听听两个人问同一个问题时，助手分别怎么回答。
+**[看 EverOS 如何记住两个人的咖啡偏好 · 27 秒](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin 说喜欢喝热拿铁，Zhou 说喜欢冰美式。**第 8 秒**可以看到 EverOS 按说话人 ID 保存的[两句原话](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/saved-to-everos.webp)。**第 11 秒**切到 Ask，听听两个人问同一个问题时，助手分别怎么回答。
 
 视频使用合成语音，写入和检索来自 [EverOS 开源版的实际运行记录](docs/data-flow.md#verification)。本地测试程序在提取时直接用原话作摘要。下方动图用模拟输入和响应演示相同的两种偏好。
 
@@ -204,7 +204,7 @@ cd EverOS-VoicePrint
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/enroll.gif" width="100%" alt="为 Lin Yue 录入声纹，并确认用户 ID 为 001。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/enroll.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/enroll.gif" width="100%" alt="为 Lin Yue 录入声纹，并确认用户 ID 为 001。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -218,7 +218,7 @@ cd EverOS-VoicePrint
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/remember.gif" width="100%" alt="两人轮流说出咖啡偏好，各自的卡片显示对应发言。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/remember.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/remember.gif" width="100%" alt="两人轮流说出咖啡偏好，各自的卡片显示对应发言。"></picture></a>
 </td>
 </tr>
 <tr>
@@ -232,7 +232,7 @@ cd EverOS-VoicePrint
 
 </td>
 <td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.png"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/ask.gif" width="100%" alt="同一个问题，Lin 找回了热拿铁，Zhou 找回了冰美式。"></picture></a>
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/ask.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/ask.gif" width="100%" alt="同一个问题，Lin 找回了热拿铁，Zhou 找回了冰美式。"></picture></a>
 </td>
 </tr>
 </table>
@@ -278,12 +278,12 @@ REPLY_API_KEY=
 
 ## 数据流向
 
-<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.png">
+<a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow-zh.webp">
   <picture>
-    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh-mobile.png">
-    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh-mobile.gif">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.png">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/memory-flow-zh.gif" width="100%" alt="Voiceprint 在本地识别 Lin Yue 并转写语音。Remember 将文本和 sender_id 001 发往选定的 EverOS 云端或开源版。Ask 用 user_id 001 检索，返回记忆片段。">
+    <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow-zh-mobile.webp">
+    <source media="(max-width: 680px)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow-zh-mobile.gif">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow-zh.webp">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory-flow-zh.gif" width="100%" alt="Voiceprint 在本地识别 Lin Yue 并转写语音。Remember 将文本和 sender_id 001 发往选定的 EverOS 云端或开源版。Ask 用 user_id 001 检索，返回记忆片段。">
   </picture>
 </a>
 
