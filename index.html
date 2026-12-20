@@ -3,27 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EverOS Voiceprint · 共享座舱与发布交接</title>
+  <title>EverOS Voiceprint · 声纹识别与四种设备记忆</title>
   <meta name="description" content="用两位说话人的合成语音，核对声纹匹配和 EverOS 开源版的个人记忆检索。也可以用自己的麦克风试一试。">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="web/showcase.css">
   <script defer src="web/voice-engine.js"></script>
   <script defer src="web/device-art.js"></script>
+  <script defer src="web/room.js"></script>
+  <script defer src="web/scenes.js"></script>
   <script defer src="web/memory.js"></script>
   <script defer src="web/showcase.js"></script>
+  <script defer src="web/device-trial.js"></script>
   <script defer src="web/studio.js"></script>
 </head>
 <body>
 <header>
   <div class="wrap bar">
-    <a class="brand" href="#drive" aria-label="EverOS Voiceprint"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>EverOS <span>Voiceprint</span></a>
-    <nav>
-      <a href="#drive" data-en="Shared car">共享座舱</a>
-      <a href="#release" data-en="Release review">发布交接</a>
-      <a href="#studio" data-en="Try your voice">亲自试试</a>
+    <a class="brand" href="#release" aria-label="EverOS Voiceprint"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>EverOS <span>Voiceprint</span></a>
+    <nav aria-label="Showcases">
+      <a href="#release" data-en="Voiceprint">声纹识别</a>
+      <a href="#drive" data-en="Car">智能座舱</a>
+      <a href="#glasses" data-en="Glasses">智能眼镜</a>
+      <a href="#pc" data-en="PC">电脑</a>
+      <a href="#robot" data-en="Robot arm">机械臂</a>
     </nav>
     <div class="tools">
-      <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint" target="_blank" rel="noopener">GitHub ↗</a>
+      <a id="studioLink" href="#studio" data-en="Try your voice">亲自试试</a>
+      <a id="github" href="https://github.com/cyfyifanchen/EverOS-VoicePrint" target="_blank" rel="noopener">GitHub ↗</a>
       <button id="local" data-en="Run locally">本地运行</button>
       <button id="language">EN</button>
     </div>
@@ -39,8 +45,16 @@
     <div id="content" hidden>
       <div class="workspace">
         <section class="stage" aria-label="Voice samples">
-          <div class="topline"><span class="mono" id="scene"></span><span data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
-          <canvas id="art" tabindex="0"></canvas>
+          <div class="topline"><span class="mono" id="scene"></span><span id="sampleLabel" data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
+          <div id="modelArea">
+            <canvas id="art" tabindex="0"></canvas>
+            <div id="meeting" hidden>
+              <canvas id="gl" tabindex="0" aria-label="Maya · Jules"></canvas>
+              <div id="labels" aria-hidden="true"></div>
+              <div id="empty3d" hidden></div>
+            </div>
+          </div>
+          <div id="previewHint" role="status" hidden></div>
           <div class="player">
             <button type="button" id="play" class="play" aria-pressed="false"><span></span></button>
             <div class="track"><strong id="question"></strong><div class="wave" aria-hidden="true"></div></div>
@@ -51,7 +65,7 @@
             <button data-clip="2" data-en="Guest">未登记访客</button>
           </div>
         </section>
-        <section class="result">
+        <section class="result" id="recorded">
           <div aria-live="polite" aria-atomic="true">
             <div class="topline"><span class="caption" data-en="Voice match">声纹匹配</span><span id="match" class="mono"></span></div>
             <h2 id="owner"></h2>
@@ -66,9 +80,23 @@
             </div>
           </div>
           <div class="actions">
-            <button class="primary" id="swap"></button>
+            <button class="primary" id="tryDevice"></button>
+            <button id="swap"></button>
             <button id="compare" data-en="Compare both">并排对比</button>
           </div>
+        </section>
+        <section class="result" id="practice" hidden>
+          <div class="topline"><span id="practiceLabel"></span><button class="text-link" id="leaveTrial" data-en="Back to replay">返回回放</button></div>
+          <h2 id="task"></h2>
+          <form id="deviceForm">
+            <div id="fields"></div>
+            <div id="prior" aria-live="polite"></div>
+            <div class="actions">
+              <button class="primary" id="commitTrial"></button>
+              <button id="editTrial" type="button"></button>
+              <button id="resetTrial" type="button" data-en="Clear">清空</button>
+            </div>
+          </form>
         </section>
       </div>
       <p id="audioStatus" class="warning" role="status" hidden></p>

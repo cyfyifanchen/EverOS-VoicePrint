@@ -12,7 +12,7 @@
               "sender_id": "001",
               "sender_name": "Maya",
               "role": "user",
-              "timestamp": 1797747631190,
+              "timestamp": 1797751279395,
               "content": "记住我的驾驶设置，空调二十一度，打开座椅通风，导航避开高速。"
             }
           ],
@@ -22,7 +22,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "965d90e60ef3433da695bac6e1074c88",
+          "request_id": "79dc14580044490795dc85582e46a72c",
           "data": {
             "message_count": 1,
             "status": "accumulated"
@@ -40,7 +40,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "b5a5cddcf313436fb5bd5ac605b66b4c",
+          "request_id": "c7517e9954624a5bb9be3af735aaed71",
           "data": {
             "status": "extracted"
           }
@@ -61,7 +61,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "39af61b1e769439296bfb018718626b8",
+          "request_id": "7e5a491162614ff2b3eed3eb213e3f7f",
           "data": {
             "episodes": [
               {
@@ -70,7 +70,7 @@
                 "app_id": "voiceprint_showcase",
                 "project_id": "default",
                 "session_id": "drive__001",
-                "timestamp": "2026-12-20T06:20:31.190000Z",
+                "timestamp": "2026-12-20T07:21:19.395000Z",
                 "sender_ids": [
                   "001"
                 ],
@@ -78,7 +78,7 @@
                 "subject": "发言记录",
                 "episode": "记住我的驾驶设置，空调二十一度，打开座椅通风，导航避开高速。",
                 "type": "Conversation",
-                "score": 1.4434394836425781,
+                "score": 2.8915185928344727,
                 "atomic_facts": []
               }
             ],
@@ -102,7 +102,7 @@
               "sender_id": "002",
               "sender_name": "Jules",
               "role": "user",
-              "timestamp": 1797747631240,
+              "timestamp": 1797751279442,
               "content": "记住我的驾驶设置，空调二十三度，风量一档，导航优先走高速。"
             }
           ],
@@ -112,7 +112,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "d47d6c61c2ce41379aca7d38256a96e3",
+          "request_id": "21a4e8c05b1c4bdba053707684466a2b",
           "data": {
             "message_count": 1,
             "status": "accumulated"
@@ -130,7 +130,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "9af04b57821146a6a37b5076e9034a85",
+          "request_id": "ad9bfc0a5f6b4437bae4415ad86c02ba",
           "data": {
             "status": "extracted"
           }
@@ -151,7 +151,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "83bbf242a4ba478b8c6169889e8ff729",
+          "request_id": "b6eac85fac7d4138aef29d3ab73a4cf4",
           "data": {
             "episodes": [
               {
@@ -160,7 +160,7 @@
                 "app_id": "voiceprint_showcase",
                 "project_id": "default",
                 "session_id": "drive__002",
-                "timestamp": "2026-12-20T06:20:31.240000Z",
+                "timestamp": "2026-12-20T07:21:19.442000Z",
                 "sender_ids": [
                   "002"
                 ],
@@ -168,7 +168,7 @@
                 "subject": "发言记录",
                 "episode": "记住我的驾驶设置，空调二十三度，风量一档，导航优先走高速。",
                 "type": "Conversation",
-                "score": 1.4434394836425781,
+                "score": 2.8915185928344727,
                 "atomic_facts": []
               }
             ],
@@ -194,7 +194,7 @@
               "sender_id": "001",
               "sender_name": "Maya",
               "role": "user",
-              "timestamp": 1797747631269,
+              "timestamp": 1797751279475,
               "content": "我负责跟进安卓的崩溃率，连续二十四小时低于百分之零点五，再考虑扩大灰度。"
             }
           ],
@@ -204,7 +204,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "200f925d6edc4f3eb497c090cf139ab5",
+          "request_id": "62aa3f523b4d447aa8d76ffb227a25d4",
           "data": {
             "message_count": 1,
             "status": "accumulated"
@@ -222,7 +222,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "fd0e7a2d02c747d8a5be972dbd380707",
+          "request_id": "e1388aa65e9b48678f1a1afee6d1b88c",
           "data": {
             "status": "extracted"
           }
@@ -243,7 +243,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "9d3ec8c53e684361941418e1a4457235",
+          "request_id": "c3b33fe12c2d479886d3dff8f92f3504",
           "data": {
             "episodes": [
               {
@@ -252,7 +252,7 @@
                 "app_id": "voiceprint_showcase",
                 "project_id": "default",
                 "session_id": "release__001",
-                "timestamp": "2026-12-20T06:20:31.269000Z",
+                "timestamp": "2026-12-20T07:21:19.475000Z",
                 "sender_ids": [
                   "001"
                 ],
@@ -260,7 +260,7 @@
                 "subject": "发言记录",
                 "episode": "我负责跟进安卓的崩溃率，连续二十四小时低于百分之零点五，再考虑扩大灰度。",
                 "type": "Conversation",
-                "score": 1.2690640687942505,
+                "score": 2.226516008377075,
                 "atomic_facts": []
               }
             ],
@@ -284,7 +284,7 @@
               "sender_id": "002",
               "sender_name": "Jules",
               "role": "user",
-              "timestamp": 1797747631297,
+              "timestamp": 1797751279503,
               "content": "我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。"
             }
           ],
@@ -294,7 +294,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "c68d734ebddc43f59f1d3471ed0f12d6",
+          "request_id": "6ce567c3aabd45b0b2612deebae18881",
           "data": {
             "message_count": 1,
             "status": "accumulated"
@@ -312,7 +312,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "01c0e5d142574bbd8d6bbb4a9fdd203c",
+          "request_id": "5300f849c9d94194b7df252675cd8be5",
           "data": {
             "status": "extracted"
           }
@@ -333,7 +333,7 @@
         "status_code": 200,
         "ok": true,
         "response": {
-          "request_id": "750e6010d5184f08a1079d808df37b38",
+          "request_id": "6f13437d334e4923ba42875f91960a22",
           "data": {
             "episodes": [
               {
@@ -342,7 +342,7 @@
                 "app_id": "voiceprint_showcase",
                 "project_id": "default",
                 "session_id": "release__002",
-                "timestamp": "2026-12-20T06:20:31.297000Z",
+                "timestamp": "2026-12-20T07:21:19.503000Z",
                 "sender_ids": [
                   "002"
                 ],
@@ -350,7 +350,553 @@
                 "subject": "发言记录",
                 "episode": "我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。",
                 "type": "Conversation",
-                "score": 1.404833197593689,
+                "score": 2.4879465103149414,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    }
+  },
+  "glasses": {
+    "001": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "glasses__001",
+          "messages": [
+            {
+              "sender_id": "001",
+              "sender_name": "Maya",
+              "role": "user",
+              "timestamp": 1797751279532,
+              "content": "记住我的车位，地下二层，十八号，靠近东侧电梯。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "7b86822cb5914d43bcaf3521a1ace65a",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "glasses__001"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "43233daa3c0041978c956d2d1614fa57",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "001",
+          "query": "我的车停在哪个车位？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "14b112f054024a66950a76ff8e4452ff",
+          "data": {
+            "episodes": [
+              {
+                "id": "001_ep_20261220_00000003",
+                "user_id": "001",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "glasses__001",
+                "timestamp": "2026-12-20T07:21:19.532000Z",
+                "sender_ids": [
+                  "001"
+                ],
+                "summary": "记住我的车位，地下二层，十八号，靠近东侧电梯。",
+                "subject": "发言记录",
+                "episode": "记住我的车位，地下二层，十八号，靠近东侧电梯。",
+                "type": "Conversation",
+                "score": 1.5388339757919312,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    },
+    "002": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "glasses__002",
+          "messages": [
+            {
+              "sender_id": "002",
+              "sender_name": "Jules",
+              "role": "user",
+              "timestamp": 1797751279565,
+              "content": "记住我的车位，地下三层，二十六号，靠近西侧电梯。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "c8cb8a2407424613b23d3a7aaba0ced3",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "glasses__002"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "0d3a2a16a7c14508b73773683a142f09",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "002",
+          "query": "我的车停在哪个车位？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "558947ba5ef44e77a3bb4ab361ba42cd",
+          "data": {
+            "episodes": [
+              {
+                "id": "002_ep_20261220_00000003",
+                "user_id": "002",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "glasses__002",
+                "timestamp": "2026-12-20T07:21:19.565000Z",
+                "sender_ids": [
+                  "002"
+                ],
+                "summary": "记住我的车位，地下三层，二十六号，靠近西侧电梯。",
+                "subject": "发言记录",
+                "episode": "记住我的车位，地下三层，二十六号，靠近西侧电梯。",
+                "type": "Conversation",
+                "score": 1.5388339757919312,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    }
+  },
+  "pc": {
+    "001": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "pc__001",
+          "messages": [
+            {
+              "sender_id": "001",
+              "sender_name": "Maya",
+              "role": "user",
+              "timestamp": 1797751279591,
+              "content": "记住我的评审文稿，停在第六页，下次核对各个版本的崩溃率。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "3014eb84dd7f467db8a1a79b3820723e",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "pc__001"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "11f38fb61ded4f07bf7a7ecda5976063",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "001",
+          "query": "上次的评审文稿，我看到哪一页了？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "f0516e4a9cd944798b6ef97dc0385724",
+          "data": {
+            "episodes": [
+              {
+                "id": "001_ep_20261220_00000004",
+                "user_id": "001",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "pc__001",
+                "timestamp": "2026-12-20T07:21:19.591000Z",
+                "sender_ids": [
+                  "001"
+                ],
+                "summary": "记住我的评审文稿，停在第六页，下次核对各个版本的崩溃率。",
+                "subject": "发言记录",
+                "episode": "记住我的评审文稿，停在第六页，下次核对各个版本的崩溃率。",
+                "type": "Conversation",
+                "score": 3.1800291538238525,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    },
+    "002": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "pc__002",
+          "messages": [
+            {
+              "sender_id": "002",
+              "sender_name": "Jules",
+              "role": "user",
+              "timestamp": 1797751279621,
+              "content": "记住我的评审文稿，停在第八页，下次确认回滚负责人。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "a0c4bf13d23649ffb9a0b2ac26fe7219",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "pc__002"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "353320ae4e06454c8827c2a4cf07246b",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "002",
+          "query": "上次的评审文稿，我看到哪一页了？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "d8055dd3b8cb42f8adf1f5a1a7515033",
+          "data": {
+            "episodes": [
+              {
+                "id": "002_ep_20261220_00000004",
+                "user_id": "002",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "pc__002",
+                "timestamp": "2026-12-20T07:21:19.621000Z",
+                "sender_ids": [
+                  "002"
+                ],
+                "summary": "记住我的评审文稿，停在第八页，下次确认回滚负责人。",
+                "subject": "发言记录",
+                "episode": "记住我的评审文稿，停在第八页，下次确认回滚负责人。",
+                "type": "Conversation",
+                "score": 3.0776679515838623,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    }
+  },
+  "robot": {
+    "001": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "robot__001",
+          "messages": [
+            {
+              "sender_id": "001",
+              "sender_name": "Maya",
+              "role": "user",
+              "timestamp": 1797751279651,
+              "content": "我的样件放在左侧交接区，给右边的检测仪留出空间。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "6cd4227bdc07491eaec9613185cb5e59",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "robot__001"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "43c06911a1664906918fc7a2097d7b0f",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "001",
+          "query": "我的样件应该放在哪个交接区？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "1442a772e4d74ba9b936a394db3c4b55",
+          "data": {
+            "episodes": [
+              {
+                "id": "001_ep_20261220_00000005",
+                "user_id": "001",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "robot__001",
+                "timestamp": "2026-12-20T07:21:19.651000Z",
+                "sender_ids": [
+                  "001"
+                ],
+                "summary": "我的样件放在左侧交接区，给右边的检测仪留出空间。",
+                "subject": "发言记录",
+                "episode": "我的样件放在左侧交接区，给右边的检测仪留出空间。",
+                "type": "Conversation",
+                "score": 4.616501808166504,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    },
+    "002": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "robot__002",
+          "messages": [
+            {
+              "sender_id": "002",
+              "sender_name": "Jules",
+              "role": "user",
+              "timestamp": 1797751279682,
+              "content": "我的样件放在右侧交接区，方便直接装入测试夹具。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "bc2d6f08d69e4dbeb1d68b869247da38",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "robot__002"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "605704dfa4324a7593355c14d23c51f6",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "002",
+          "query": "我的样件应该放在哪个交接区？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "7baf241450db4a9e8ca8c85fccbd47fc",
+          "data": {
+            "episodes": [
+              {
+                "id": "002_ep_20261220_00000005",
+                "user_id": "002",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "robot__002",
+                "timestamp": "2026-12-20T07:21:19.682000Z",
+                "sender_ids": [
+                  "002"
+                ],
+                "summary": "我的样件放在右侧交接区，方便直接装入测试夹具。",
+                "subject": "发言记录",
+                "episode": "我的样件放在右侧交接区，方便直接装入测试夹具。",
+                "type": "Conversation",
+                "score": 4.770043849945068,
                 "atomic_facts": []
               }
             ],

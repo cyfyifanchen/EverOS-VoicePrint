@@ -22,11 +22,11 @@ function sample(track, index) {
 }
 
 const voices = [1, 2, 3].map(n => {
-  const clips = {drive: sample("drive", n), release: sample("release", n)};
-  if (n < 3) {
-    clips.reference = sample("enroll", n);
-    clips.driveNote = sample("drive-note", n);
-    clips.releaseNote = sample("release-note", n);
+  const clips = {};
+  if (n < 3) clips.reference = sample("enroll", n);
+  for (const scene of ["release", "drive", "glasses", "pc", "robot"]) {
+    clips[scene] = sample(scene, n);
+    if (n < 3) clips[scene + "Note"] = sample(scene + "-note", n);
   }
   return clips;
 });

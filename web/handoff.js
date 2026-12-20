@@ -324,9 +324,10 @@ if (example) {
   $("#exampleLink").textContent = "Open current room";
   $("#exampleLink").href = "/handoff";
   if (!isLocal) {
-    $("#exampleLink").href = "devices.html";
+    const base = new URLSearchParams(location.search).get("lang") === "en" ? "../?lang=en" : "../";
+    $("#exampleLink").href = base + "#drive";
     $("#exampleLink").textContent = "Device demos ↗";
-    $("#back").href = "../#release";
+    $("#back").href = base + "#release";
     $("#back").textContent = "Showcase ↗";
   }
   $("#draftLabel").textContent = "Example  /  Editable draft";

@@ -26,6 +26,21 @@ CASES = {
         "我负责跟进安卓的崩溃率，连续二十四小时低于百分之零点五，再考虑扩大灰度。",
         "我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。",
     ),
+    "glasses": (
+        "我的车停在哪个车位？",
+        "记住我的车位，地下二层，十八号，靠近东侧电梯。",
+        "记住我的车位，地下三层，二十六号，靠近西侧电梯。",
+    ),
+    "pc": (
+        "上次的评审文稿，我看到哪一页了？",
+        "记住我的评审文稿，停在第六页，下次核对各个版本的崩溃率。",
+        "记住我的评审文稿，停在第八页，下次确认回滚负责人。",
+    ),
+    "robot": (
+        "我的样件应该放在哪个交接区？",
+        "我的样件放在左侧交接区，给右边的检测仪留出空间。",
+        "我的样件放在右侧交接区，方便直接装入测试夹具。",
+    ),
 }
 PEOPLE = [("001", "Maya"), ("002", "Jules")]
 
@@ -68,7 +83,7 @@ def capture(client):
             row["flush"] = client.flush(sid)
             assert row["add"]["ok"] and row["flush"]["ok"], row
 
-    # Query only after *both* topics and speakers are present in the same project.
+    # Query only after all topics and both speakers are present in the same project.
     for case, (query, *lines) in CASES.items():
         for (uid, _), text in zip(PEOPLE, lines, strict=True):
             for _ in range(50):
@@ -145,4 +160,4 @@ if __name__ == "__main__":
         sys.exit(0)
     path = ROOT / "web" / "everos-traces.json"
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Validated four single-owner search results. Wrote {path}")
+    print(f"Validated {len(CASES)*len(PEOPLE)} single-owner search results. Wrote {path}")

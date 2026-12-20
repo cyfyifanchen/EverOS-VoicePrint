@@ -268,12 +268,12 @@ function placeLabels(vp, px, w, h){
 }
 let lastT = 0;
 function frame(now){
-  if (!G.ok) return;
-  requestAnimationFrame(frame);
+  if (!G.ok || G.paused) return;
+  G.animation = requestAnimationFrame(frame);
   if (!G.drag && !hearing && now - lastT < 32) return;
   const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
   const ease = (cur, tgt, rate) => reduce ? tgt : cur + (tgt - cur) * Math.min(1, dt * rate);
-  const recent = G.replying || (spokeAt > 0 && now - spokeAt < 3600);
+  const recent = G.showSelection || G.replying || (spokeAt > 0 && now - spokeAt < 3600);
   const activeId = hearing ? liveSpeaker : (recent ? lastLit : null);
   for (let i = 0; i < 5; i++){
     const id = slots[i];

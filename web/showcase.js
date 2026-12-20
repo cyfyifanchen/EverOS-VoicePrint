@@ -13,7 +13,7 @@ const element = (tag, text) => {
   node.textContent = text;
   return node;
 };
-// Human-edited translations for the four recorded summaries. Key by text, never by speaker.
+// Human-edited translations for the ten recorded summaries. Key by text, never by speaker.
 const translations = new Map([
   ["记住我的驾驶设置，空调二十一度，打开座椅通风，导航避开高速。",
     ["Ventilated seats · Avoid highways", "Remember my driving settings. Set the cabin to 21 °C, turn on seat ventilation and avoid highways."]],
@@ -24,10 +24,31 @@ const translations = new Map([
       "I’ll track the Android crash rate. We can consider expanding after a full day below 0.5%."]],
   ["我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。",
     ["Reproduce the crash", "Compare clean installs and upgrades on Android 14 by 9 a.m. tomorrow.",
-      "I’ll investigate the Android 14 crashes and compare clean installs with upgrades by 9 a.m. tomorrow."]]
+      "I’ll investigate the Android 14 crashes and compare clean installs with upgrades by 9 a.m. tomorrow."]],
+  ["记住我的车位，地下二层，十八号，靠近东侧电梯。",
+    ["Level B2 · East elevator", "Remember my parking space. B2, space 18, by the east elevator."]],
+  ["记住我的车位，地下三层，二十六号，靠近西侧电梯。",
+    ["Level B3 · West elevator", "Remember my parking space. B3, space 26, by the west elevator."]],
+  ["记住我的评审文稿，停在第六页，下次核对各个版本的崩溃率。",
+    ["Slide 6", "Check crash rates across OS versions.", "I stopped on slide 6. Next time I need to check crash rates by OS version."]],
+  ["记住我的评审文稿，停在第八页，下次确认回滚负责人。",
+    ["Slide 8", "Confirm who owns the rollback.", "I stopped on slide 8. Next time I need to confirm who owns the rollback."]],
+  ["我的样件放在左侧交接区，给右边的检测仪留出空间。",
+    ["Left tray", "Keep the instrument on the right clear.", "Place my part in the left tray to make room for the instrument on the right."]],
+  ["我的样件放在右侧交接区，方便直接装入测试夹具。",
+    ["Right tray", "Next to the test fixture.", "Place my part in the right tray so I can load it directly into the fixture."]]
 ]);
 let scene, clip = 0, step = "search", samples, traces, result, draw;
-let audio, playing, timeout;
+let audio, playing, timeout, warmup, queued;
+function prepareQuestion(track) {
+  if (navigator.connection?.saveData) return;
+  warmup = setTimeout(() => {
+    if (!audio && !document.hidden && !deviceTrial.active) {
+      queued = new Audio(media + track.file);
+      queued.preload = "auto";
+    }
+  }, 450);
+}
 function words(row) {
   const source = row.hit.summary;
   const zh = SpeakerMemory.describe(source);
@@ -38,8 +59,17 @@ function words(row) {
 
 function stopAudio() {
   clearTimeout(timeout);
+  clearTimeout(warmup);
+  if (queued) {
+    queued.removeAttribute("src");
+    queued.load();
+    queued = null;
+  }
+  draw?.playback(null);
+  G.replying = false;
+  $("#play").removeAttribute("aria-busy");
   if (audio) {
-    audio.onended = audio.onerror = audio.ontimeupdate = null;
+    audio.onended = audio.onerror = audio.ontimeupdate = audio.onplaying = audio.onwaiting = null;
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
@@ -50,18 +80,31 @@ function stopAudio() {
   $("#original").textContent = t("播放原话", "Play statement");
   $$(".wave i").forEach(i => i.classList.remove("played"));
 }
-function listen(kind, file) {
+function listen(kind, track) {
   const same = playing === kind;
+  const prepared = kind === "question" && queued && !queued.error ? queued : null;
+  if (prepared) queued = null;
   stopAudio();
   $("#audioStatus").hidden = true;
   if (same) return;
   playing = kind;
-  const a = audio = new Audio(media + file);
+  const a = audio = prepared || new Audio(media + track.file);
   const fail = () => {
     if (audio !== a) return;
     stopAudio();
     $("#audioStatus").textContent = t("录音加载失败，请重试。仍可查看原文和检索记录。", "Audio unavailable. Retry or read the transcript and trace below.");
     $("#audioStatus").hidden = false;
+  };
+  a.onwaiting = () => {
+    if (kind === "question") $("#play").setAttribute("aria-busy", "true");
+    else $("#original").textContent = t("正在加载…", "Loading…");
+  };
+  a.onplaying = () => {
+    if (audio !== a) return;
+    $("#play").removeAttribute("aria-busy");
+    if (kind === "note") $("#original").textContent = t("停止播放", "Stop playback");
+    if (scene === "release" && G.ok) G.replying = true;
+    else draw?.playback(a, track.wave);
   };
   a.onerror = fail;
   a.onended = stopAudio;
@@ -100,21 +143,19 @@ function inspect() {
 
 function renderCase() {
   stopAudio();
-  const car = scene === "drive";
+  const config = cases[scene];
   $("#audioStatus").hidden = true;
-  $("#headline").textContent = car ? t("同一辆车，两套驾驶偏好", "One car, two driver profiles") :
-    t("版本评审后，我该跟进什么？", "What’s my part in the rollout?");
-  $("#intro").textContent = car ?
-    t("切换驾驶员，听两个人问同一句话，看看各自的空调和导航设置。再试试未登记的声音。", "Switch drivers to recall their climate and route preferences. Then try an unregistered voice.") :
-    t("Android 版本暂停放量。两位同事问起下一步，各自找回上次承诺的任务。", "The Android rollout is on hold. Two teammates ask the same question and retrieve different commitments.");
+  $("#headline").textContent = t(...config.title);
+  $("#intro").textContent = t(...config.intro);
+  document.title = $("#headline").textContent + " · EverOS Voiceprint";
   if (!samples) return;
   const track = samples[clip][scene];
+  if (!deviceTrial.active) prepareQuestion(track);
   result = SpeakerMemory.replay(samples, traces, scene, clip);
   const {decision, hit, message} = result;
   const winner = decision.matched;
-  $("#scene").textContent = car ? "01   /   SHARED CAR" : "02   /   RELEASE REVIEW";
-  $("#question").textContent = t(traces[scene]["001"].search.request.query,
-    car ? "What are my driving settings?" : "What did I agree to follow up on?");
+  $("#scene").textContent = config.code;
+  $("#question").textContent = t(traces[scene]["001"].search.request.query, config.question);
   const max = Math.max(...track.wave, 1);
   $(".wave").replaceChildren(...track.wave.map(value => {
     const bar = element("i", "");
@@ -131,23 +172,24 @@ function renderCase() {
   const content = winner && words(result);
   $("#answer").textContent = content ? content.title : t("未读取个人记忆", "No personal memory read");
   $("#detail").textContent = content ? content.detail : t("这段声音与两位已登记的说话人都不够相似。", "Neither enrolled voice was similar enough.");
-  $("#when").textContent = car ? t("上次行程的原话", "Previous drive") : t("上次会议的原话", "Previous meeting");
+  $("#when").textContent = t(...config.when);
   $("#source").textContent = content ? "“" + content.quote + "”" : "";
   $("#evidence").hidden = !winner;
   $("#swap").textContent = t("换 ", "Try ") + (clip === 0 ? "Jules" : "Maya") + t(" 提问 →", " →");
   $("#compare").hidden = !winner;
   $("#resultLabel").title = t("原话经排版整理，展开检索依据可查看原始结果。", "Formatted from the recorded summary. See the raw search result below.");
-  const title = car ? t("模拟座舱", "Simulated cockpit") : t("发布复盘用的电脑示意图", "Illustrative release review laptop");
-  $("#art").setAttribute("aria-label", title + t("，可拖动或用方向键旋转", ". Drag or use arrow keys to rotate."));
-  $("#notice").textContent = t("浏览器用合成录音的特征匹配声纹。记忆来自 EverOS 开源版运行记录，此处不发起实时请求。", "Your browser matches synthetic voice features. Results replay a recorded EverOS Open Source run.");
-  const speaker = winner ? "speaker=" + winner.id : "";
-  $("#extend").href = car ? "web/devices.html?" + speaker + "#cockpit" : "web/handoff.html?example=1&" + speaker;
-  $("#extend").textContent = car ? t("体验四种设备模拟 ↗", "Explore device simulations ↗") : t("编辑并导出交接单 ↗", "Edit and export the handoff ↗");
+  $("#tryDevice").textContent = t(...config.action);
+  $("#tryDevice").hidden = !winner;
+  $("#swap").classList.toggle("primary", !winner);
+  $("#notice").textContent = t("浏览器用合成录音的特征匹配声纹。记忆来自 EverOS 开源版运行记录，设备动作仅为模拟。", "The browser matches synthetic voice features. EverOS results are recorded. Device actions are simulated.");
+  const next = Object.keys(cases)[(Object.keys(cases).indexOf(scene) + 1) % Object.keys(cases).length];
+  $("#extend").href = "#" + next;
+  $("#extend").textContent = t("下一个场景 · ", "Next · ") + $('nav a[href="#' + next + '"]').textContent + " →";
   inspect();
   $("#loading").hidden = true;
   $("#content").hidden = false;
-  if (!draw) draw = deviceArt($("#art"), null);
-  draw(car ? "cockpit" : "pc", winner ? winner.slot + 1 : 0, car && winner ? content.title : "");
+  if (deviceTrial.active) deviceTrial.render();
+  else paintScene(hit);
 }
 
 function dialog(title, ...nodes) {
@@ -180,16 +222,30 @@ $("#local").onclick = () => {
     element("pre", "git clone --depth 1 " + repo + ".git\ncd EverOS-VoicePrint\nuv run scripts/capture_showcase.py --serve"),
     element("p", t("打开下方地址试用实时写入和检索。浏览器负责声纹比对，服务器用原话作摘要，停止服务后删除临时数据。", "Use the link below for live writes and searches. Matching runs in the browser. The server uses verbatim summaries and removes temporary data on normal shutdown.")), address, element("p", ""), link);
 };
-$("#play").onclick = () => listen("question", samples[clip][scene].file);
-$("#original").onclick = () => listen("note", result.note.file);
+$("#tryDevice").onclick = () => {
+  stopAudio();
+  $("#audioStatus").hidden = true;
+  if (scene === "release") location.href = "web/handoff.html?example=1&speaker=" + result.hit.user_id + t("", "&lang=en");
+  else deviceTrial.enter();
+};
+$("#play").onclick = () => listen("question", samples[clip][scene]);
+$("#original").onclick = () => listen("note", result.note);
 $("#swap").onclick = () => { clip = clip === 0 ? 1 : 0; renderCase(); };
-$$("[data-clip]").forEach(b => b.onclick = () => { clip = Number(b.dataset.clip); renderCase(); });
 $$("[data-step]").forEach(b => b.onclick = () => { step = b.dataset.step; inspect(); });
 function route() {
   stopAudio();
   window.studio?.cancel();
   const tab = location.hash.slice(1);
-  scene = ["drive", "release", "studio"].includes(tab) ? tab : "drive";
+  const next = tab === "cockpit" ? "drive" : Object.hasOwn(cases, tab) || tab === "studio" ? tab : "release";
+  if (next !== scene) {
+    deviceTrial.exit();
+    pauseMeeting();
+    draw?.stop();
+    clip = new URLSearchParams(location.search).get("speaker") === "002" ? 1 : 0;
+    step = "search";
+    $("#inspect").open = false;
+  }
+  scene = next;
   document.documentElement.lang = t("zh-CN", "en");
   document.title = "EverOS Voiceprint · " + t("声纹与个人记忆", "Speaker memory");
   $$("[data-en]").forEach(n => {
@@ -197,7 +253,7 @@ function route() {
     n.textContent = t(n.dataset.zh, n.dataset.en);
   });
   $("#language").textContent = t("EN", "中文");
-  $$("nav a").forEach(a => {
+  $$("nav a, #studioLink").forEach(a => {
     if (a.hash === "#" + scene) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
@@ -208,11 +264,14 @@ function route() {
 }
 $("#language").onclick = () => {
   english = !english;
-  history.replaceState(null, "", (english ? "?lang=en" : location.pathname) + location.hash);
+  const url = new URL(location.href);
+  if (english) url.searchParams.set("lang", "en");
+  else url.searchParams.delete("lang");
+  history.replaceState(null, "", url);
   route();
 };
 window.addEventListener("pagehide", stopAudio);
-window.addEventListener("hashchange", () => { clip = 0; step = "search"; route(); });
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
 document.addEventListener("DOMContentLoaded", async () => {
   route();
   try {
@@ -222,7 +281,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return r.json();
     }));
     // Validate all recorded routes before showing a partial or inconsistent replay.
-    for (const key of ["drive", "release"]) {
+    for (const key of Object.keys(cases)) {
       const rows = samples.map((_, i) => SpeakerMemory.replay(samples, traces, key, i));
       if (!rows[0].hit || !rows[1].hit || rows[0].hit.user_id === rows[1].hit.user_id || rows[2].hit ||
           rows[0].trace.search.request.query !== rows[1].trace.search.request.query) throw Error("Invalid routes");

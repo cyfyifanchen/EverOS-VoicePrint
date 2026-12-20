@@ -193,11 +193,12 @@ function deviceArt(canvas, choose) {
     field((u,v)=>panel(3.58*u-1.79,2.28*v),125,82,.2);
     for (let i=0; i<3; ++i) rect(panel,-1.53,1.54-.48*i,.57,.34,i===value ? 1.8 : .8,i===value);
     anchors = [0,1,2].map(i => panel(-1.24,1.71-.48*i));
-    target = anchors[value];
+    target = anchors[value < 0 ? 1 : value];
     rect(panel,-.78,.4,2.28,1.47,.78);
     line(panel(-.6,1.65),panel(.37,1.65),1.38);
     line(panel(-.6,1.52),panel(.1,1.52),.76);
-    const heights = [[2,5,3,4,8,7,10],[10,9,8,6,4,5,3],[3,5,8,4,7,9,6]][value];
+    const heights = [[2,5,3,4,8,7,10],[10,9,8,6,4,5,3],[3,5,8,4,7,9,6]][value < 0 ? 1 : value];
+    if (value < 0) return;
     heights.forEach((h,i)=>{
       const x = -.55+i*.27;
       field((u,v)=>panel(x+u*.15,.59+v*h*.081),10,h*4,1,true);
@@ -246,14 +247,115 @@ function deviceArt(canvas, choose) {
     target = [x,.514,.84];
   }
 
+  // The public arm transfers a sample from the feed tray to a user-selected
+  // station. Both links retain their lengths while the pedestal rotates in yaw.
+  function workstation(t = 1) {
+    yaw = -.31; pitch = .40; center = 1.25; width = 6.2;
+    const active = value >= 0;
+    const ease = (a,b) => {
+      const f = Math.min(1,Math.max(0,(t-a)/(b-a)));
+      return f*f*(3-2*f);
+    };
+    const pick = ease(.10,.20), drop = ease(.78,.87);
+    const lift = .80 * (ease(.20,.37)-ease(.62,.78));
+    const travel = ease(.34,.66);
+    const dest = (active ? value-1 : 0)*1.57;
+    const x = dest*travel, z = .22+.55*travel;
+    const gap = .302-.101*(pick-drop);
+    const wrist = .97+lift+.39*(1-ease(0,.10)+ease(.87,1));
+    const base = [-.65,.59,-.77];
+    const run = hypot(x-base[0],z-base[2]);
+    const bearing = Math.atan2(z-base[2],x-base[0]);
+    const orient = (r,h,side=0) => [base[0]+r*cos(bearing)-side*sin(bearing),h,base[2]+r*sin(bearing)+side*cos(bearing)];
+    const height = wrist-base[1], reach = hypot(run,height);
+    const upper = 1.81, lower = 1.75;
+    const angle = Math.atan2(height,run)+Math.acos((upper**2+reach**2-lower**2)/(2*upper*reach));
+    const elbow = [upper*cos(angle),base[1]+upper*sin(angle)];
+    const deck = (x,y,z,w,d,warm=false) => {
+      const p = (u,v) => [x+(u-.5)*w,y,z+(v-.5)*d];
+      path([p(0,0),p(1,0),p(1,1),p(0,1),p(0,0)],1.12,warm);
+    };
+    const drum = (cx,y,cz,r,h,warm=false) => {
+      for (const dh of [0,h]) circle([cx,y+dh,cz],r,1.25,warm);
+      field((u,v)=>[cx+r*cos(u*tau),y+v*h,cz+r*sin(u*tau)],80,12,.76,warm);
+    };
+    deck(0,0,0,4.7,2.84);
+    deck(0,.07,0,4.7,2.84);
+    field((u,v)=>[(u-.5)*4.7,.07,(v-.5)*2.84],126,68,.32);
+    for (const side of [-1,0,1]) {
+      const selected = active && value===side+1;
+      for (const a of [.89,1.05]) deck(side*1.57,.085,.77,a,a*.86,selected);
+      if (selected) field((u,v)=>[dest+(u-.5)*.88,.09,.77+(v-.5)*.7],32,24,.48,true);
+    }
+    drum(base[0],.08,base[2],.48,.19);
+    drum(base[0],.27,base[2],.36,.32);
+    function hinge([r,h],radius) {
+      for (const s of [-1,1]) {
+        for (const k of [.61,1]) curve(a=>orient(r+cos(a*tau)*radius*k,h+sin(a*tau)*radius*k,s*.23),95,1.48,k<1);
+      }
+      field((a,b)=>orient(r+cos(a*tau)*radius,h+sin(a*tau)*radius,(b-.5)*.46),68,17,.84);
+    }
+    function link([r0,y0],[r1,y1],radius) {
+      const dr = r1-r0, dy = y1-y0, d=hypot(dr,dy);
+      const pos = (u,v,w) => orient(r0+u*dr+radius*v*dy/d,y0+u*dy-radius*v*dr/d,.17*w);
+      for (const side of [-1,1]) {
+        for (const edge of [-1,1]) line(pos(0,side,edge),pos(1,side,edge),1.6);
+        field((u,v)=>pos(u,side,2*v-1),70,12,.67);
+        field((u,v)=>pos(u,2*v-1,side),70,12,.63);
+        line(pos(.15,0,side),pos(.85,0,side),1.16,true);
+      }
+    }
+    link([0,base[1]],elbow,.2);
+    link(elbow,[run,wrist],.16);
+    hinge([0,base[1]],.3);
+    hinge(elbow,.25);
+    hinge([run,wrist],.19);
+    drum(x,wrist-.37,z,.136,.29);
+    for (const s of [-1,1]) {
+      for (const dz of [-.071,.071]) {
+        path([[x,wrist-.34,z+dz],[x+gap*s,wrist-.46,z+dz],[x+gap*s,wrist-.68,z+dz]],1.55,true);
+      }
+      field((u,v)=>[x+gap*s,wrist-.46-.22*u,z+(v-.5)*.14],18,13,1.16,true);
+    }
+    if (active) {
+      drum(x,.10+lift,z,.196,.32,true);
+      circle([x,.431+lift,z],.122,1.6,true);
+      for (let i=0;i<48;i++) {
+        const u=i/48;
+        dot([u*dest,.14+.43*sin(u*Math.PI),.22+.55*u],.85,true);
+      }
+    }
+    target = [x,.42+lift,z];
+  }
+
+  let room;
+  function speakers() {
+    room ??= buildParticles();
+    yaw = 0; pitch = .34; center = 1.12; width = 5.45;
+    target = [CENTERS[value][0], .96, CENTERS[value][2]+1.4];
+    for (const {slot, start, count} of room.layers) {
+      if (slot > 2) continue;
+      for (let i=start; i<start+count; ++i) {
+        const [x,y,z] = room.pos.subarray(i*3, i*3+3);
+        const light = room.meta[4*i] === 5 ? .12 : .37 + room.normals[3*i+1]*.17;
+        dot([x,y,z + 1.4], light * (value === slot ? 1.7 : .76), value === slot);
+      }
+    }
+  }
+
+  let playback, pulseFrame;
   function draw(t) {
     const w = canvas.width, h = canvas.height;
     if (!w || !h) return;
     const tall = name === "pc" || name === "robot";
-    const scale = Math.min(w/width, h/(tall ? 4.55 : 3.96));
+    const scale = Math.min(w/width, h/(name === "robot" && !choose ? 3.87 : tall ? 4.35 : name === "glasses" ? 3.18 : 3.96));
     const a = yaw + turn + .11*t, b = pitch + tilt + .04*t;
     const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     const mid = h*.49;
+    // Read the sample's measured amplitude envelope at the actual media time.
+    const progress = playback ? playback.audio.currentTime / playback.audio.duration : 0;
+    const power = playback ? playback.wave[Math.floor(progress * playback.wave.length)] || 0 : 0;
+    const sweep = width * (progress - .5);
     ctx.clearRect(0,0,w,h);
     const projection = (x,y,z) => {
       const depth = z*ca-x*sa;
@@ -262,12 +364,12 @@ function deviceArt(canvas, choose) {
     const [tx,ty] = projection(...target);
     const screenVisible = name === "cockpit" && ca > .18;
     projected = name === "cockpit" && !screenVisible ? [] : anchors.map(p => projection(...p));
-    const glow = ctx.createRadialGradient(tx,ty,0,tx,ty,scale*1.1);
-    glow.addColorStop(0,"#f6bd6c1f");
+    const glow = ctx.createRadialGradient(tx,ty,0,tx,ty,scale*1.4);
+    glow.addColorStop(0,value < 0 ? "#a0a8b511" : "#f6bd6c28");
     glow.addColorStop(1,"#f6bd6c00");
     ctx.fillStyle = glow;
     ctx.fillRect(0,0,w,h);
-    const px = Math.max(scale/93,.82);
+    const px = Math.max(scale/94,.9);
     const groundY = mid + (name === "glasses" ? .74 : center)*scale*cb;
     for (let j=1; j<16; ++j) {
       const r = scale*(.32+.16*j);
@@ -293,10 +395,13 @@ function deviceArt(canvas, choose) {
       }
       const p = points[i];
       const depth = p.z*ca-p.x*sa;
-      const size = p.size * px;
-      const scatter = scale * t * t * .65;
-      ctx.globalAlpha = Math.min(1,p.light * (.83 + .146*depth)) * (1-t*.78);
-      ctx.fillStyle = p.warm ? gold : silver;
+      const size = p.size * px * (p.warm && value >= 0 ? 1.12 : 1);
+      // A traveling wave settles each layer from left to right.
+      const scatter = scale * t * t * (1 + .23*p.x);
+      const intensity = t > 0 ? Math.max(0,1-Math.abs(p.x+6*t-3)/.52) : 0;
+      const pulse = power && Math.max(0,1-Math.abs(p.x*ca+p.z*sa-sweep)/.59)*power;
+      ctx.globalAlpha = Math.min(1,p.light * (.87 + .146*depth + .52*intensity + pulse)) * (1-t*.78);
+      ctx.fillStyle = value >= 0 && (p.warm || intensity>.68 || pulse>.26) ? gold : silver;
       ctx.fillRect(w/2+(p.x*ca+p.z*sa)*scale + scatter*(p.size-1.2),
         mid-((p.y-center)*cb-depth*sb)*scale + scatter*(p.light-.52),size,size);
     }
@@ -315,6 +420,17 @@ function deviceArt(canvas, choose) {
       }
       return;
     }
+    if (value < 0 || name === "room") return;
+    if (name === "pc" && !choose && ca > .2 && label) {
+      const [x,y] = projection(1.03,1.94,-1.4);
+      ctx.save();
+      ctx.transform(ca,-sa*sb,.21*sa,cb+.21*ca*sb,x,y);
+      ctx.fillStyle=gold;
+      ctx.font="650 "+scale*.28+"px ui-monospace,monospace";
+      ctx.fillText(label.padStart(2,"0"),-.22*scale,.09*scale);
+      ctx.restore();
+    }
+    if (name === "robot" && !choose) return;
     ctx.strokeStyle = gold;
     ctx.lineWidth = px;
     ctx.beginPath();
@@ -337,16 +453,18 @@ function deviceArt(canvas, choose) {
     }
   }
 
+  let duration, scatterAmount, motion = null;
   function animate(now) {
     start ??= now;
-    const t = reduced.matches ? 0 : Math.max(0,1-(now-start)/690);
+    const t = reduced.matches ? 0 : Math.max(0,1-(now-start)/duration);
     if (!last || now-last>30 || !t) {
-      draw(t*t);
+      draw(t*t*scatterAmount);
       last = now;
     }
     frame = t ? requestAnimationFrame(animate) : null;
   }
   function refresh() {
+    if (motion) return;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => { frame = null; draw(0); });
   }
@@ -354,7 +472,7 @@ function deviceArt(canvas, choose) {
     const ratio = Math.min(2,devicePixelRatio);
     canvas.width = Math.round(canvas.clientWidth*ratio);
     canvas.height = Math.round(canvas.clientHeight*ratio);
-    if (points && !frame) refresh();
+    if (name && !frame) refresh();
   }).observe(canvas);
   const clamp = (n, bound) => Math.max(-bound,Math.min(bound,n));
   canvas.onpointerdown = e => {
@@ -391,10 +509,11 @@ function deviceArt(canvas, choose) {
   };
   canvas.ondblclick = () => { turn = tilt = 0; refresh(); };
 
-  return (device, choice, readout) => {
+  function show(device, choice, readout) {
     if (name === device && value === choice && label === readout) return;
     const changed = name !== device;
     if (changed) turn = tilt = 0;
+    show.stop();
     name = device;
     value = choice;
     label = readout;
@@ -402,11 +521,62 @@ function deviceArt(canvas, choose) {
     screenStart = null;
     seed = 76;
     points = [];
-    ({cockpit, glasses, pc, robot})[name]();
-    if (changed && !reduced.matches) {
+    ({room: speakers, cockpit, glasses, pc, robot: choose ? robot : workstation})[name]();
+    if ((changed || !choose) && !reduced.matches) {
+      duration = changed ? 830 : 460;
+      scatterAmount = changed ? 1 : .35;
       start = last = null;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(animate);
     } else refresh();
   };
+  show.playback = (audio, wave) => {
+    cancelAnimationFrame(pulseFrame);
+    if (!audio || reduced.matches || !name) {
+      if (playback && name && !frame) refresh();
+      playback = null;
+      return;
+    }
+    const peak = Math.max(...wave,1);
+    playback = {audio, wave: wave.map(x => Math.sqrt(x/peak))};
+    let lastDraw = 0;
+    const sweep = now => {
+      if (now-lastDraw > 40 && !frame && !audio.paused) {
+        draw(0);
+        lastDraw = now;
+      }
+      pulseFrame = requestAnimationFrame(sweep);
+    };
+    pulseFrame = requestAnimationFrame(sweep);
+  };
+  show.stop = () => {
+    show.playback(null);
+    cancelAnimationFrame(frame);
+    frame = null;
+    motion = null;
+    name = null;
+  };
+  show.move = onComplete => {
+    if (name !== "robot" || value < 0 || choose) return;
+    cancelAnimationFrame(frame);
+    motion = {since:performance.now(), last:0};
+    function next(now) {
+      if (!motion) return;
+      const progress = reduced.matches ? 1 : Math.min(1, (now-motion.since)/3100);
+      if (now-motion.last >= 32 || progress === 1) {
+        points.length = 0;
+        seed = 76;
+        workstation(progress);
+        draw(0);
+        motion.last = now;
+      }
+      if (progress < 1) frame = requestAnimationFrame(next);
+      else {
+        motion = frame = null;
+        onComplete();
+      }
+    }
+    frame = requestAnimationFrame(next);
+  };
+  return show;
 }

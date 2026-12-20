@@ -1,13 +1,22 @@
 # How the Voiceprint showcase works
 
-[Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive) · [Release review](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release) · [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#studio)
+[Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release) · [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive) · [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#glasses) · [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#pc) · [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#robot) · [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#studio)
 
 ## Run the demo in a meeting
 
-1. Play the question and statement for Maya. Her last drive used 21 °C and avoided highways. Switch to Jules. He asked the same question but preferred 23 °C and highways.
-2. Expand **How the result was found**. Follow the sender into the write request, the session into extraction, and the user ID into keyword search. The result includes the original summary and episode ID.
+1. Start with **Voiceprint**. Play Maya’s question and her original statement. Switch to Jules and compare their responsibilities. The handoff opens a separate fictional meeting with sources and a Markdown export.
+2. Expand **How the result was found**. Follow the sender into the write request, the session into extraction and the user ID into keyword search. The result includes the original summary and episode ID.
 3. Select **Guest**. The voice falls below the match threshold. The UI clears the previous evidence and skips the memory lookup.
-4. Open **Release review**. Maya tracks crash rates. Jules compares Android 14 installation paths. Open the handoff example, cite the team policy and export a decision. The handoff uses a separate fictional meeting and editable draft.
+4. Open a device. Play the two questions, then try a change using the controls below. Drag the model to rotate it. Arrow keys rotate the focused model and Home restores its initial angle.
+
+| Scene | Recorded return values | Hands-on check |
+| --- | --- | --- |
+| Shared car | 21 °C and avoid highways vs. 23 °C and prefer highways | Set the temperature, airflow and route. Save, switch drivers and recall the settings. |
+| Smart glasses | B2 space 18 by the east elevator vs. B3 space 26 by the west elevator | Pick a floor, space and elevator. Optionally attach a parking photo. Return to the original speaker and check the photo. |
+| PC | Slide 6 and a crash-rate check vs. slide 8 and a rollback owner | Read the sample deck, bookmark slide 7 and reopen it. |
+| Robot arm | Left tray vs. right tray | Preview a pick and release, change the destination and run the transfer again. Reduced motion shows the final position. |
+
+The interactive controls use manual speaker selection. Edits and photos stay in page memory by speaker and device. **Clear** resets just that record. Reloading removes all edits. **Back to replay** restores the published result. These simulations send no commands to physical devices.
 
 The public GitHub Pages site serves static files. It runs voice comparison locally and selects the corresponding [recorded EverOS calls](../web/everos-traces.json). Both sample speakers, the guest and every transcript are synthetic. The records and acoustic features are public. Switching speakers demonstrates routing, not access control. Never put personal data, a shared key or a private recording in these fixtures.
 
@@ -15,11 +24,11 @@ The public GitHub Pages site serves static files. It runs voice comparison local
 
 | Stage | Implementation |
 | --- | --- |
-| Voice input | Kokoro multi-language v1.1 int8 with sherpa-onnx 2.0.4 synthesized the Mandarin scripts. Voice IDs 24 and 69 each have a separate enrollment, two statements and two questions. Voice 3 is an unenrolled control. English captions translate the Mandarin samples. |
+| Voice input | Kokoro multi-language v1.1 int8 with sherpa-onnx 2.0.4 synthesized the Mandarin scripts. Voice IDs 24 and 69 each have a separate enrollment, five statements and five questions. Voice 3 is an unenrolled control. English captions translate the Mandarin samples. |
 | Matching | The browser compares [precomputed features](../web/samples.json) from the MP3s using [the same matcher](../web/memory.js) as the microphone. The question and original statement must match the same reference. The top cosine similarity must reach 0.90 and lead by 0.045. These demonstration settings do not measure real-world accuracy. |
 | Write and extraction | The [capture script](../scripts/capture_showcase.py) submits the scripts as text. It uses EverOS Open Source 1.8.0 with an extraction adapter that copies the original text as the summary. No ASR, generative model, embedding provider or reranker takes part in the recording. |
-| Recall | EverOS stores both topics for both speakers in the same project before any question is submitted. Each search uses a user ID, a keyword query and a limit of one. The capture fails on a missing, wrong-topic or wrong-owner result. The page formats the summary and exposes the original request and response. |
-| Other examples | The [four devices](../web/devices.html) use simulated state. The [handoff](handoff.md) shows fictional sources and exports a real local Markdown file. Neither online example writes to EverOS or controls hardware. |
+| Recall | EverOS stores all five topics for both speakers in the same project before any question is submitted. Each search uses a user ID, a keyword query and a limit of one. The capture fails on a missing, wrong-topic or wrong-owner result. The page formats the summary and exposes the original request and response. |
+| Other examples | The [standalone device page](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html?manual=1) supports imported transcripts from the voice room. The [handoff](handoff.md) shows fictional sources and exports a real local Markdown file. Neither online example writes to EverOS or controls hardware. |
 
 ## Try custom inputs
 
@@ -49,4 +58,4 @@ node scripts/sample_features.cjs
 node --test tests/showcase.test.cjs tests/voice-engine.test.cjs
 ```
 
-The first command exercises EverOS through its in-process ASGI API and replaces the trace JSON. Request IDs, timestamps and scores may vary. The second uses FFmpeg to decode the twelve public [release clips](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v2) at 16 kHz and rebuild the features and waveform envelopes. You can pass a directory containing the original showcase MP3s. Feature values can vary slightly with the decoder. No personal audio is needed.
+The first command exercises EverOS through its in-process ASGI API and replaces the trace JSON. Request IDs, timestamps and scores may vary. The second uses FFmpeg to decode all 27 public [release clips](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v2) at 16 kHz and rebuild the features and waveform envelopes. You can pass a directory containing the original showcase MP3s. Feature values can vary slightly with the decoder. No personal audio is needed.

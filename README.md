@@ -22,15 +22,25 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/showcase-zh.jpg" width="960" alt="共享座舱演示。Maya 的声纹匹配到 001，找回 21 °C、座椅通风、导航偏好及对应的原话。">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh.jpg" width="960" alt="会议室中的三位说话人。Maya 匹配到 001，找回上次会议中承诺跟进的 Android 崩溃率。">
   </a>
 </p>
 
 ## 换个人问同一句话
 
-[**共享座舱**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#drive)　Maya 和 Jules 都问「还记得我的驾驶设置吗？」Maya 找回 21 °C、座椅通风和避开高速。换 Jules，结果变成 23 °C、风量一档和高速优先。试试**未登记访客**，两人的记录都不会显示。
+先播放 Maya 的提问，再切换到 Jules。两个人共用一套设备，每个人只调出自己留下的记录。选**未登记访客**，页面会清除上一个人的结果并跳过检索。
 
-[**版本评审**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#release)　同一对说话人问「上次会上，我负责跟进什么？」Maya 跟进崩溃率，Jules 对比两种安装方式。打开**查看检索依据**，核对写入时的 `sender_id`、提取状态、检索时的 `user_id` 和返回原文。
+| 进入场景 | 同一个问题 | Maya · 001 | Jules · 002 |
+| --- | --- | --- | --- |
+| [**声纹识别**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#release) | 上次会上，我负责跟进什么？ | 跟进 Android 崩溃率 | 对比全新安装和覆盖升级 |
+| [**智能座舱**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#drive) | 还记得我的驾驶设置吗？ | 21 °C，避开高速 | 23 °C，高速优先 |
+| [**智能眼镜**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#glasses) | 我的车停在哪个车位？ | B2 层 18 号，东侧电梯 | B3 层 26 号，西侧电梯 |
+| [**电脑**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#pc) | 上次的评审文稿，我看到哪一页了？ | 第 6 页，核对崩溃率 | 第 8 页，确认回滚负责人 |
+| [**机械臂**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#robot) | 我的样件应该放在哪个交接区？ | 左侧，给检测仪留空间 | 右侧，方便装入夹具 |
+
+打开**查看检索依据**，核对写入时的 `sender_id`、提取状态、检索时的 `user_id` 和返回原文。拖动粒子模型可旋转视角。
+
+还可以在设备里修改设置。试着调高温度、附上车位照片、把文稿翻到第 7 页，或让机械臂把样件送到中间。切换人物后再回来找回记录。手动模拟的数据按设备和人物保存在当前页面，刷新清空，不会改变回放或发送到 EverOS。
 
 | 体验入口 | 实际执行的操作 |
 | --- | --- |
@@ -111,7 +121,7 @@ cd EverOS-VoicePrint
 uv run scripts/capture_showcase.py --serve
 ```
 
-打开[本机试用页](http://127.0.0.1:8766/#studio)，为 A、B 各记一条偏好，再分别提问。仅「亲自试试」页实时读写本机 EverOS，两个示例场景仍使用公开的回放记录。按 Ctrl+C 正常退出后清除临时数据。需要离线转写和持久化记忆时，继续安装下方的完整语音房。
+打开[本机试用页](http://127.0.0.1:8766/#studio)，为 A、B 各记一条偏好，再分别提问。仅「亲自试试」页实时读写本机 EverOS，五个示例场景仍使用公开的回放记录。按 Ctrl+C 正常退出后清除临时数据。需要离线转写和持久化记忆时，继续安装下方的完整语音房。
 
 **要用自己的声音？** 安装 **Git** 和带有 `venv`、pip 的 **64 位 Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
 
@@ -227,11 +237,11 @@ REPLY_API_KEY=
 
 ## 同一个人，四种设备
 
-以下是延伸模拟。手动选择说话人，给一句话配上温度、照片、屏幕内容或手势，看看设备如何理解「这样」和「这里」。这些操作不会写入 EverOS 或控制硬件。
+以下是独立的离线模拟，保留了语音房的转写导入和桌面放杯子示例。手动选择说话人，给一句话配上温度、照片、屏幕内容或手势，看看设备如何理解「这样」和「这里」。这些操作不会写入 EverOS 或控制硬件。
 
-[用 42 秒看完四个场景](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
+[观看 42 秒离线版演示](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
-直接[在线体验设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（无需安装），或克隆仓库后打开 [web/devices.html](web/devices.html) 离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
+直接[打开独立模拟页 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html?manual=1)（无需安装），或克隆仓库后打开 [web/devices.html](web/devices.html) 离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
 
 <details>
 <summary>展开四个设备模拟</summary>

@@ -6,7 +6,25 @@ const samples = require("../web/samples.json");
 const traces = require("../web/everos-traces.json");
 const {replay, match, describe, lookup, owned} = require("../web/memory.js");
 
-for (const scene of ["drive", "release"]) {
+const scenes = {
+  release: ["跟进 Android 的崩溃率", "跟进 Android 14 的闪退"],
+  drive: ["21 °C", "23 °C"],
+  glasses: ["B2 · 18", "B3 · 26"],
+  pc: ["第 6 页", "第 8 页"],
+  robot: ["左侧交接区", "右侧交接区"]
+};
+
+test("five topics share one project with distinct episodes and audio", () => {
+  const hits = Object.keys(scenes).flatMap(key => [0,1].map(i => replay(samples, traces, key, i).hit));
+  assert.equal(new Set(hits.map(h => h.project_id)).size, 1);
+  assert.equal(new Set(hits.map(h => h.app_id)).size, 1);
+  assert.equal(new Set(hits.map(h => h.id)).size, 10);
+  const clips = samples.flatMap(s => Object.values(s));
+  assert.equal(new Set(clips.map(c => c.file)).size, 27);
+  assert.ok(clips.every(c => c.wave.length === 96 && c.seconds > 0 && c.embedding.length));
+});
+
+for (const scene of Object.keys(scenes)) {
   test(scene + " replays verified, scoped evidence for the same question", () => {
     const a = replay(samples, traces, scene, 0);
     const b = replay(samples, traces, scene, 1);
@@ -20,7 +38,7 @@ for (const scene of ["drive", "release"]) {
       assert.equal(row.trace.search.response.data.episodes.length, 1);
       assert.equal(row.trace.search.request.app_id, row.hit.app_id);
       assert.equal(row.trace.search.request.project_id, row.hit.project_id);
-      assert.match(describe(row.hit.summary).title, scene === "drive" ? /°C/ : /Android/);
+      assert.equal(describe(row.hit.summary).title, scenes[scene][row.decision.matched.slot]);
     }
     assert.equal(replay(samples, traces, scene, 2).trace, undefined);
   });

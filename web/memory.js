@@ -34,17 +34,34 @@
     return hit?.user_id === id && hit.sender_ids?.length === 1 && hit.sender_ids[0] === id;
   }
 
+  function number(text) {
+    const parts = text.split("十");
+    const digit = s => "零一二三四五六七八九".indexOf(s);
+    return parts.length === 2 ? (digit(parts[0]) || 1) * 10 + digit(parts[1]) : digit(parts[0]);
+  }
+
   // Format the hit itself. Unknown text stays verbatim.
   function describe(text) {
     const cabin = text.match(/^记住我的驾驶设置，空调([一二三四五六七八九十]+)度，(.+?)，(.+?)。$/);
     if (cabin) {
-      const number = cabin[1].split("十");
-      const digit = s => "零一二三四五六七八九".indexOf(s);
-      const degrees = number.length === 2 ? (digit(number[0]) || 1) * 10 + digit(number[1]) : digit(number[0]);
-      if (degrees > 0) return {title: degrees + " °C", detail: cabin[2] + " · " + cabin[3]};
+      const degrees = number(cabin[1]);
+      if (degrees > 0) return {title: degrees + " °C", detail: cabin[2] + " · " + cabin[3], degrees};
     }
+    const spot = text.match(/^记住我的车位，地下(.)层，(.+?)号，靠近(.)侧电梯。$/);
+    if (spot) {
+      const floor = number(spot[1]), bay = number(spot[2]);
+      return {title: "B" + floor + " · " + bay, detail: "地下" + spot[1] + "层 · " + spot[3] + "侧电梯",
+        floor, bay, east: spot[3] === "东"};
+    }
+    const slide = text.match(/^记住我的评审文稿，停在第(.)页，下次(.+)。$/);
+    if (slide) {
+      const page = number(slide[1]);
+      return {title: "第 " + page + " 页", page, detail: slide[2] + "。"};
+    }
+    const bench = text.match(/^我的样件放在([左右])侧交接区，(.+)。$/);
+    if (bench) return {title: bench[1] + "侧交接区", detail: bench[2] + "。", zone: bench[1] === "左" ? 0 : 2};
     const task = text.match(/^我负责跟进(.+?)，(.+)。$/);
-    if (task) return {title: "跟进" + task[1].replace("安卓十四", "Android 14 ").replace("安卓", "Android "), detail: task[2] + "。"};
+    if (task) return {title: "跟进 " + task[1].replace("安卓十四", "Android 14 ").replace("安卓", "Android "), detail: task[2] + "。"};
     return {title: text, detail: ""};
   }
 
@@ -54,6 +71,8 @@
     /导航|高速|路线|\b(highway|highways|route|directions)\b/i,
     /跟进|发布|灰度|崩溃|\b(release|rollout|crash|follow[ -]?up)\b/i,
     /咖啡|拿铁|美式|喝|饮料|\b(coffee|latte|americano|drink|tea)\b/i,
+    /文稿|幻灯片|第.页|哪一页|哪页|\b(slide|deck|presentation)\b/i,
+    /样件|交接区|机械臂|\b(part|handoff|tray)\b/i,
     /停车|车位|\b(park|parking|parked)\b/i,
   ];
   function terms(text) {

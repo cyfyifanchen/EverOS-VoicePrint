@@ -22,15 +22,25 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/showcase-en.jpg" width="960" alt="Shared car demo showing Maya’s voice match, 21 °C setting, source statement and EverOS retrieval path.">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en.jpg" width="960" alt="Maya matches user 001 and retrieves her commitment to track the Android crash rate.">
   </a>
 </p>
 
 ## Ask the same question as two people
 
-[**Shared car**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive)　Maya and Jules both ask for their driving settings. Maya gets 21 °C, ventilated seats and a route that avoids highways. Jules gets 23 °C, fan speed one and a preference for highways. Select **Guest** to check that neither record appears.
+Play Maya’s question and switch to Jules. The same device recalls a different record for each speaker. Select **Guest** to see the previous result clear and the search skipped.
 
-[**Release review**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release)　The same people ask what they agreed to follow up on. Maya monitors the crash rate. Jules compares two installation paths. Expand **How the result was found** to compare the original `sender_id`, extraction status, search `user_id` and the returned text.
+| Open a scene | Same question | Maya · 001 | Jules · 002 |
+| --- | --- | --- | --- |
+| [**Voiceprint**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release) | What did I agree to follow up on? | Track the crash rate | Compare clean installs and upgrades |
+| [**Shared car**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive) | What are my driving settings? | 21 °C, avoid highways | 23 °C, prefer highways |
+| [**Smart glasses**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#glasses) | Which space did I park in? | B2, space 18, east elevator | B3, space 26, west elevator |
+| [**PC**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#pc) | Which slide did I leave open? | Slide 6, check crash rates | Slide 8, confirm rollback owner |
+| [**Robot arm**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#robot) | Where should my part go? | Left, clear of the instrument | Right, next to the fixture |
+
+Open **How the result was found** to follow the original `sender_id` through extraction and compare the search `user_id` with the returned record. Drag any particle model to rotate it.
+
+Adjust the temperature, attach a parking photo, bookmark slide 7 or send a part to the center tray. Switch speakers and come back to recall the change. Manual simulations keep edits in this page per person and device until reload. Edits stay separate from the recordings and never go to EverOS.
 
 | Experience | What runs |
 | --- | --- |
@@ -111,7 +121,7 @@ cd EverOS-VoicePrint
 uv run scripts/capture_showcase.py --serve
 ```
 
-Open [the local trial](http://127.0.0.1:8766/?lang=en#studio). Save one preference for A and another for B. Ask the same question with both. Only this tab’s **Try your voice** view uses live EverOS. The two sample scenes still replay the published traces. Stop with Ctrl+C to remove the temporary store. Use the full voice room below for offline transcription and persistent storage.
+Open [the local trial](http://127.0.0.1:8766/?lang=en#studio). Save one preference for A and another for B. Ask the same question with both. Only this tab’s **Try your voice** view uses live EverOS. The five sample scenes still replay the published traces. Stop with Ctrl+C to remove the temporary store. Use the full voice room below for offline transcription and persistent storage.
 
 **Run the voice room.** Install **Git** and **64-bit Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
 
@@ -210,11 +220,11 @@ Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_i
 
 ## Four devices, one voice
 
-These simulations pair a manually selected speaker with a device setting, photo, slide or gesture. They do not call EverOS or control hardware.
+This standalone version retains transcript import from the local room and the mug placement example. It pairs a manually selected speaker with a device setting, photo, slide or gesture. They do not call EverOS or control hardware.
 
-[Watch all four demos · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
+[Watch the standalone simulations · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
-Try the [live device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) in your browser (no install needed), open [web/devices.html](web/devices.html) offline after cloning, or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
+Try the [standalone simulations ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html?manual=1) in your browser (no install needed), open [web/devices.html](web/devices.html) offline after cloning, or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
 
 <details>
 <summary>Explore all four simulations</summary>

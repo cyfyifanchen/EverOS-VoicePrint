@@ -35,12 +35,15 @@ h1{font-size:clamp(32px,3vw,46px);font-weight:650;letter-spacing:-.04em;line-hei
 .stage .topline,.dim{color:#b4b4b5}
 .mono{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
 #scene{color:var(--accent);letter-spacing:.12em}
-#art{width:100%;height:clamp(222px,31.5vh,350px);touch-action:pan-y;cursor:grab}
+#art{touch-action:pan-y;cursor:grab}
 #art:active{cursor:grabbing}
 .player{gap:16px;min-height:64px;margin:0 0 20px}
 .play{width:42px;height:42px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none;color:#141517}
 .play span{margin-left:3px;border:7px solid transparent;border-left:11px solid;border-right:0}
 .play[aria-pressed=true] span{margin:0;width:12px;height:14px;border:solid currentColor;border-width:0 4px}
+.play[aria-busy=true] span{border:2px solid #88592c;border-right-color:transparent;width:17px;height:17px;border-radius:50%;animation:wait .85s linear infinite}
+@keyframes wait{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.play[aria-busy=true] span{animation:none}}
 .track{flex:1;min-width:0}
 .track strong{font-size:17px;font-weight:500;letter-spacing:-.01em}
 .wave,#meter{display:flex;gap:2px;align-items:center;height:25px;margin-top:4px}
@@ -126,7 +129,6 @@ textarea{width:100%;resize:vertical;border-radius:9px;font:inherit;padding:12px;
   .heading{padding:24px 0 18px}
   h1{font-size:clamp(25px,5.9vw,34px)}
   .heading p{font-size:14px;margin-top:8px}
-  #art{height:clamp(158px,45vw,245px)}
   .player{margin-bottom:12px;min-height:48px}
   .result{padding:20px 22px 24px}
   .recall{padding:15px 0;margin:14px 0}
@@ -164,3 +166,117 @@ textarea{width:100%;resize:vertical;border-radius:9px;font:inherit;padding:12px;
   .primary{padding:10px 14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Five scenes share the same stage and two-column controls. */
+.bar{gap:clamp(24px,3.5vw,58px)}
+nav{gap:clamp(15px,2vw,32px)}
+#studioLink{color:var(--ink);font-weight:550}
+#studioLink[aria-current]{text-decoration:underline;text-underline-offset:6px}
+#modelArea{position:relative;height:clamp(244px,32vh,352px);margin:4px -12px 12px}
+#art,#meeting,#gl,#labels{display:block;width:100%;height:100%}
+#gl{touch-action:pan-y;cursor:grab;mix-blend-mode:lighten}
+#gl:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+#labels span{position:absolute;font:13px ui-monospace,monospace;letter-spacing:.02em;color:#aaa}
+#labels .lit{color:var(--accent)}
+#empty3d{position:absolute;top:45%;padding:12px 30px;text-align:center}
+#recorded .actions{column-gap:clamp(14px,1.55vw,24px);row-gap:10px}
+#recorded .actions button{min-height:44px}
+#recorded .actions .primary{padding-inline:17px}
+#recorded .actions button:not(.primary){font-size:14px}
+#compare{color:var(--muted)}
+#swap{font-weight:510}
+#practice{justify-content:flex-start}
+#task{margin:17px 0 24px;text-wrap:balance}
+#previewHint{color:#f5d4a2;font-size:16px;text-align:center;min-height:46px;align-content:center;margin-bottom:15px}
+.testing .voices{grid-template-columns:1fr 1fr}
+#deviceForm{display:flex;flex-direction:column;flex:1}
+#deviceForm .actions{margin-top:auto;padding-top:23px;gap:12px 21px}
+#fields>p,#prior{font-size:15px;line-height:1.7;color:#555b5d}
+#prior:not(:empty){margin:12px 0}
+#fields>label,#fields>span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+#fields .options{display:flex;gap:9px;margin-bottom:18px}
+.options button,#bay{border:1px solid var(--line);padding:9px 12px;border-radius:8px;font:inherit;font-size:15px;text-align:center;background:#fff;min-height:44px}
+.options button{flex:1}
+.options button[aria-pressed=true]{background:#f6eee1;border-color:#be975d;color:#51350c}
+.setpoint{display:flex;align-items:center;gap:24px;margin:6px 0 25px}
+.setpoint output{font-size:29px;letter-spacing:-1px;font-weight:560;min-width:88px}
+.setpoint input{min-width:90px;flex:1;accent-color:#9a6222;cursor:pointer}
+#bay{width:100%;text-align:left;margin-bottom:16px}
+.photo-row{display:flex;align-items:center;gap:15px;margin:8px 0}
+.photo-row img{width:54px;height:40px;object-fit:cover;border-radius:5px}
+#fields>img{display:block;width:100%;max-height:220px;object-fit:contain;background:var(--paper);border-radius:10px}
+.slide{padding:20px 22px;background:#f5f5f1;border-radius:10px;margin-bottom:18px;border-left:4px solid #dbb47d}
+.slide small{color:var(--muted);font:13px ui-monospace,monospace}
+.slide h3{margin:10px 0 6px;font-size:22px;letter-spacing:-.02em}
+.slide p{color:#47494b;font-size:15px}
+#resetTrial{color:var(--muted)}
+@media(max-width:1100px){
+ .tools,.bar{gap:16px}
+ nav{gap:18px}
+ .bar nav,.tools{font-size:13px}
+ #github{display:none}
+ #recorded .actions{column-gap:14px}
+ #recorded .actions button{font-size:14px}
+}
+@media(max-width:940px){
+ .brand{font-size:16px}
+ .wrap{width:94%}
+ .tools{gap:12px}
+ nav{gap:13px}
+ .bar{gap:15px}
+ #recorded .actions .primary{padding-inline:13px}
+ #practice,.stage,.result{padding:21px}
+ .options button{padding-inline:7px}
+}
+@media(max-width:800px){
+ .wrap{width:min(92%,620px)}
+ .bar{gap:0}
+ .bar nav{font-size:14px;justify-content:space-between;gap:10px;margin-top:4px}
+ #modelArea{height:clamp(168px,48vw,260px);margin:5px -8px 8px}
+ #labels span{font-size:11px}
+ #previewHint{min-height:30px;font-size:14px}
+ #task{margin:12px 0 16px;font-size:23px}
+ #recorded .actions{margin-top:18px}
+ .stage{padding:18px 20px}
+}
+@media(max-width:500px){
+ #studioLink{display:inline-block}
+ #local{font-size:13px}
+ #practice,.stage,.result{padding:16px}
+ #recorded .actions{justify-content:space-between;column-gap:7px}
+ #recorded .actions button:not(.primary){font-size:13px}
+ .bar nav{gap:4px;font-size:13px}
+ .bar .tools{gap:10px}
+ .brand{font-size:15px;gap:3px}
+ #modelArea{margin:0 -4px 6px}
+ #detail{font-size:15px}
+}
+@media(max-width:405px){
+ #local{display:none}
+ .brand{font-size:16px}
+ .bar nav{font-size:12.5px}
+ #recorded .actions .primary{padding:8px 10px}
+}
+@media(max-width:355px){
+ .bar nav{font-size:12px;gap:1px}
+ #recorded .actions button:not(.primary){font-size:12px}
+ .tools{font-size:12px}
+ .brand{font-size:14px}
+ .bar .tools{gap:6px}
+ #language{min-width:28px}
+}
+@media(max-width:800px) and (max-height:750px){
+ .testing #modelArea{height:clamp(130px,22vh,165px);margin:0 -5px}
+ .testing #previewHint{min-height:24px;margin:4px 0 10px}
+ .testing .stage,#practice{padding-block:12px}
+ #task{font-size:21px;margin:8px 0 12px}
+ #fields .options,#bay{margin-bottom:10px}
+ #deviceForm .actions{padding-top:8px}
+ .slide{padding:12px 16px;margin-bottom:10px}
+ .slide h3{font-size:19px;margin-top:5px}
+ .photo-row{margin:0}
+ #bay{margin-bottom:6px}
+ #fields>label,#fields>span{margin-bottom:4px}
+ .setpoint{margin:0 0 15px}
+}
