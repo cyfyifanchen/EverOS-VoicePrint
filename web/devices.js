@@ -37,7 +37,8 @@ const devices = Object.keys(scenes);
 // Namespace room IDs separately, even if a real speaker is also called Maya (001).
 const memories = new Map();
 let device = devices.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cockpit";
-let person = samples[0], roomTurn = null, step, choice, photo;
+const sampleId = new URLSearchParams(location.search).get("speaker");
+let person = samples.find(s => s.id === sampleId) || samples[0], roomTurn = null, step, choice, photo;
 const key = () => JSON.stringify([person.room ?? null,person.id]);
 const records = () => memories.get(key());
 const saved = () => records()?.[device];
@@ -171,7 +172,7 @@ function render() {
   $("#action span").textContent = capture ? "Remember" : recalled ? "Next device" : "Recall";
   $("#secondary").hidden = capture && !record;
   $("#secondary").textContent = capture ? "Cancel" : "Edit memory";
-  $("#note").textContent = (person === roomTurn ? "Room transcript and simulated device input." : "Sample voices and device inputs.") +
+  $("#note").textContent = (person === roomTurn ? "Room transcript and simulated device input." : "Manual speaker selection and simulated device input.") +
     " Memories clear on reload. Nothing is sent to EverOS.";
   preview();
   renderShelf();
@@ -263,11 +264,11 @@ $("#photo").onerror = () => {
 
 // The offline file never reads the room. On the local server a click fetches
 // one read-only snapshot, using the same speaker filters as Project handoff.
-const isLocal = ["127.0.0.1","localhost","[::1]"].includes(location.hostname) &&
+const isLocal = location.pathname === "/devices" && ["127.0.0.1","localhost","[::1]"].includes(location.hostname) &&
   ["http:","https:"].includes(location.protocol);
 const room = $("#room");
 $("#roomLink").href = isLocal ? "/" : "../";
-$("#roomLink").textContent = isLocal ? "Voice room ↗" : "3D room ↗";
+$("#roomLink").textContent = isLocal ? "Voice room ↗" : "Showcase ↗";
 $("#handoffLink").href = isLocal ? "/handoff" : "handoff.html";
 $("#import").hidden = !isLocal;
 $("#close").onclick = () => room.close();
@@ -304,12 +305,13 @@ $("#import").onclick = async () => {
   }
 };
 
-// Carry a speaker's latest line from the 3D Voice Room into this tab's 4-device demo.
+// Import an explicitly transferred note once. Reloading clears the transfer.
 try {
   const raw = sessionStorage.getItem("everos.roomCarry");
-  if (raw) {
+  sessionStorage.removeItem("everos.roomCarry");
+  if (raw && new URLSearchParams(location.search).get("carry") === "1") {
     const carried = JSON.parse(raw);
-    if (carried && typeof carried.name === "string" && typeof carried.id === "string" && typeof carried.text === "string" && carried.text.trim()) {
+    if (carried && Math.abs(Date.now() - carried.ts) < 60000 && typeof carried.name === "string" && typeof carried.id === "string" && typeof carried.text === "string" && carried.text.trim()) {
       roomTurn = {name: carried.name.trim(), id: carried.id.trim(), text: carried.text.trim(), room: "3d-room"};
       person = roomTurn;
     }

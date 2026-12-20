@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = selector => document.querySelector(selector);
-const isLocal = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname) &&
+const isLocal = location.pathname === "/handoff" && ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname) &&
   ["http:", "https:"].includes(location.protocol);
 const example = !isLocal || new URLSearchParams(location.search).get("example") === "1";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,8 +26,8 @@ const sample = [
   },
   {
     id: "002", name: "Jules", ts: Date.parse("2026-12-16T09:11:00Z"),
-    text: "The crash rate is 0.7%. Most failures are on Android 14.",
-    extracted: "Jules reported a 0.7% crash rate, concentrated on Android 14.",
+    text: "The crash rate is 0.7%. I’ll compare clean installs and upgrades on Android 14 by 09:00 UTC.",
+    extracted: "Jules reported a 0.7% crash rate and will compare installation paths on Android 14.",
     newFact: "The reported crash rate was 0.7%.",
     episode: "Jules traced the previous spike to a cold start on Android 14.",
     fact: "The regression only appeared after a clean install.",
@@ -35,7 +35,7 @@ const sample = [
   },
   {
     id: "003", name: "Priya", ts: Date.parse("2026-12-16T09:12:00Z"),
-    text: "I’ll own the fix and check the dashboard tomorrow at 09:00 UTC.",
+    text: "I’ll own the fix and review the results tomorrow at 09:00 UTC.",
     extracted: "Priya took ownership of the fix and scheduled a dashboard review for December 17.",
     newFact: "Priya will check the dashboard at 09:00 UTC.",
     episode: "Priya tested the rollback on a clean device before reopening the release.",
@@ -246,7 +246,9 @@ function display(room) {
     button.onclick = () => choose(index);
     $("#turns").append(button);
   }
-  choose(example ? 0 : turns.length - 1);
+  const speaker = new URLSearchParams(location.search).get("speaker");
+  const start = turns.findIndex(turn => turn.id === speaker);
+  choose(example ? Math.max(0, start) : turns.length - 1);
   if (!example) $("#turns").scrollTop = $("#turns").scrollHeight;
 }
 
@@ -324,12 +326,12 @@ if (example) {
   if (!isLocal) {
     $("#exampleLink").href = "devices.html";
     $("#exampleLink").textContent = "Device demos ↗";
-    $("#back").href = "../";
-    $("#back").textContent = "3D room ↗";
+    $("#back").href = "../#release";
+    $("#back").textContent = "Showcase ↗";
   }
   $("#draftLabel").textContent = "Example  /  Editable draft";
   const values = ["Android rollout", "Hold at 10%. The crash rate is 0.7%, above the 0.5% limit.", "Priya",
-    "2026-12-17T09:00", "Test clean installs on Android 14. Verify 24 hours below 0.5% before expanding.",
+    "2026-12-17T09:00", "Review Jules’s clean-install and upgrade tests on Android 14. Verify 24 hours below 0.5% before expanding.",
     ""];
   fields.forEach((id, i) => { $("#" + id).value = values[i]; });
   display({turns: sample});

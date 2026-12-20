@@ -1,0 +1,237 @@
+"use strict";
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const repo = "https://github.com/cyfyifanchen/EverOS-VoicePrint";
+const media = repo + "/releases/download/docs-media-v2/";
+const live = document.documentElement.dataset.backend === "everos";
+let english = new URLSearchParams(location.search).get("lang") === "en";
+const t = (zh, en) => english ? en : zh;
+const pressed = (btn, on) => btn.setAttribute("aria-pressed", String(on));
+const element = (tag, text) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+};
+// Human-edited translations for the four recorded summaries. Key by text, never by speaker.
+const translations = new Map([
+  ["记住我的驾驶设置，空调二十一度，打开座椅通风，导航避开高速。",
+    ["Ventilated seats · Avoid highways", "Remember my driving settings. Set the cabin to 21 °C, turn on seat ventilation and avoid highways."]],
+  ["记住我的驾驶设置，空调二十三度，风量一档，导航优先走高速。",
+    ["Fan speed 1 · Prefer highways", "Remember my driving settings. Set the cabin to 23 °C, use fan speed one and prefer highways."]],
+  ["我负责跟进安卓的崩溃率，连续二十四小时低于百分之零点五，再考虑扩大灰度。",
+    ["Check the crash rate", "Consider expanding only after 24 hours below 0.5%.",
+      "I’ll track the Android crash rate. We can consider expanding after a full day below 0.5%."]],
+  ["我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。",
+    ["Reproduce the crash", "Compare clean installs and upgrades on Android 14 by 9 a.m. tomorrow.",
+      "I’ll investigate the Android 14 crashes and compare clean installs with upgrades by 9 a.m. tomorrow."]]
+]);
+let scene, clip = 0, step = "search", samples, traces, result, draw;
+let audio, playing, timeout;
+function words(row) {
+  const source = row.hit.summary;
+  const zh = SpeakerMemory.describe(source);
+  const en = translations.get(source);
+  if (!english || !en) return {...zh, quote: source};
+  return {title: en.length === 2 ? zh.title : en[0], detail: en.at(-2), quote: en.at(-1)};
+}
+
+function stopAudio() {
+  clearTimeout(timeout);
+  if (audio) {
+    audio.onended = audio.onerror = audio.ontimeupdate = null;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+  }
+  playing = audio = null;
+  pressed($("#play"), false);
+  $("#play").setAttribute("aria-label", t("播放提问", "Play question"));
+  $("#original").textContent = t("播放原话", "Play statement");
+  $$(".wave i").forEach(i => i.classList.remove("played"));
+}
+function listen(kind, file) {
+  const same = playing === kind;
+  stopAudio();
+  $("#audioStatus").hidden = true;
+  if (same) return;
+  playing = kind;
+  const a = audio = new Audio(media + file);
+  const fail = () => {
+    if (audio !== a) return;
+    stopAudio();
+    $("#audioStatus").textContent = t("录音加载失败，请重试。仍可查看原文和检索记录。", "Audio unavailable. Retry or read the transcript and trace below.");
+    $("#audioStatus").hidden = false;
+  };
+  a.onerror = fail;
+  a.onended = stopAudio;
+  timeout = setTimeout(fail, 15000);
+  if (kind === "question") {
+    pressed($("#play"), true);
+    $("#play").setAttribute("aria-label", t("停止播放", "Stop playback"));
+    const bars = $$(".wave i");
+    a.ontimeupdate = () => bars.forEach((bar, i) => bar.classList.toggle("played", i / bars.length < a.currentTime / a.duration));
+  } else $("#original").textContent = t("停止播放", "Stop playback");
+  a.play().then(() => { if (audio === a) clearTimeout(timeout); }).catch(fail);
+}
+
+function inspect() {
+  const {decision, trace} = result;
+  const {threshold, margin} = SpeakerMemory;
+  $("#method").textContent = t(
+    "从合成录音提取 MFCC 和基频，浏览器用预先提取的特征现场计算余弦相似度。最高分需达到 " + threshold.toFixed(2) + "，且领先至少 " + margin + "。相似度不代表正确率。",
+    "The browser compares precomputed MFCC and pitch features from synthetic clips. Cosine similarity must reach " + threshold.toFixed(2) + " with a lead of at least " + margin + ". This is not an accuracy estimate.");
+  $("#scores").textContent = decision.rows.map(r => ["Maya", "Jules"][r.slot] + "   " + r.score.toFixed(3)).join("   /   ");
+  $("#requests").hidden = !trace;
+  $("#trace").textContent = "";
+  $("#provenance").textContent = t("原话来自合成语音脚本。EverOS 开源版 1.8.0 使用原话作摘要，完成写入、索引和关键词检索。下方是当次运行记录，非实时请求。", "The script supplied the Mandarin text. EverOS 1.8.0 stored and indexed each verbatim summary and ran keyword search. These are recorded requests. English text is a translation.");
+  if (!trace) {
+    $("#route").textContent = t("未匹配 · 已跳过检索", "No match · Search skipped");
+    $("#provenance").textContent = t("未达到匹配条件，不读取任何人的检索记录。", "No stored response was selected for this voice.");
+    return;
+  }
+  $("#route").textContent = "sender_id " + result.message.sender_id + "   →   " + trace.add.response.data.status + "   →   " + trace.flush.response.data.status + "   →   user_id " + result.hit.user_id;
+  $$("[data-step]").forEach(b => pressed(b, b.dataset.step === step));
+  const call = trace[step];
+  $("#trace").textContent = call.endpoint + "\n\n" + JSON.stringify(call.request, null, 2) +
+    "\n\nHTTP " + call.status_code + "\n" + JSON.stringify(call.response, null, 2);
+  $("#trace").scrollTop = 0;
+}
+
+function renderCase() {
+  stopAudio();
+  const car = scene === "drive";
+  $("#audioStatus").hidden = true;
+  $("#headline").textContent = car ? t("同一辆车，两套驾驶偏好", "One car, two driver profiles") :
+    t("版本评审后，我该跟进什么？", "What’s my part in the rollout?");
+  $("#intro").textContent = car ?
+    t("切换驾驶员，听两个人问同一句话，看看各自的空调和导航设置。再试试未登记的声音。", "Switch drivers to recall their climate and route preferences. Then try an unregistered voice.") :
+    t("Android 版本暂停放量。两位同事问起下一步，各自找回上次承诺的任务。", "The Android rollout is on hold. Two teammates ask the same question and retrieve different commitments.");
+  if (!samples) return;
+  const track = samples[clip][scene];
+  result = SpeakerMemory.replay(samples, traces, scene, clip);
+  const {decision, hit, message} = result;
+  const winner = decision.matched;
+  $("#scene").textContent = car ? "01   /   SHARED CAR" : "02   /   RELEASE REVIEW";
+  $("#question").textContent = t(traces[scene]["001"].search.request.query,
+    car ? "What are my driving settings?" : "What did I agree to follow up on?");
+  const max = Math.max(...track.wave, 1);
+  $(".wave").replaceChildren(...track.wave.map(value => {
+    const bar = element("i", "");
+    bar.style.height = (2 + Math.round(21 * Math.sqrt(value / max))) + "px";
+    return bar;
+  }));
+  $("#length").textContent = track.seconds.toFixed(1) + " s";
+  $$("[data-clip]").forEach(b => pressed(b, Number(b.dataset.clip) === clip));
+  $("#match").classList.toggle("miss", !winner);
+  $("#match").textContent = t("相似度 ", "Similarity ") + decision.rows[0].score.toFixed(3);
+  $("#owner").textContent = winner ? message.sender_name + "  ·  " + winner.id : t("未识别出说话人", "No matching speaker");
+  $("#resultLabel").textContent = winner ? t("EverOS 记忆回放", "EverOS memory replay") : t("检索已跳过", "Search skipped");
+  $("#filter").textContent = winner ? "user_id = " + hit.user_id : "";
+  const content = winner && words(result);
+  $("#answer").textContent = content ? content.title : t("未读取个人记忆", "No personal memory read");
+  $("#detail").textContent = content ? content.detail : t("这段声音与两位已登记的说话人都不够相似。", "Neither enrolled voice was similar enough.");
+  $("#when").textContent = car ? t("上次行程的原话", "Previous drive") : t("上次会议的原话", "Previous meeting");
+  $("#source").textContent = content ? "“" + content.quote + "”" : "";
+  $("#evidence").hidden = !winner;
+  $("#swap").textContent = t("换 ", "Try ") + (clip === 0 ? "Jules" : "Maya") + t(" 提问 →", " →");
+  $("#compare").hidden = !winner;
+  $("#resultLabel").title = t("原话经排版整理，展开检索依据可查看原始结果。", "Formatted from the recorded summary. See the raw search result below.");
+  const title = car ? t("模拟座舱", "Simulated cockpit") : t("发布复盘用的电脑示意图", "Illustrative release review laptop");
+  $("#art").setAttribute("aria-label", title + t("，可拖动或用方向键旋转", ". Drag or use arrow keys to rotate."));
+  $("#notice").textContent = t("浏览器用合成录音的特征匹配声纹。记忆来自 EverOS 开源版运行记录，此处不发起实时请求。", "Your browser matches synthetic voice features. Results replay a recorded EverOS Open Source run.");
+  const speaker = winner ? "speaker=" + winner.id : "";
+  $("#extend").href = car ? "web/devices.html?" + speaker + "#cockpit" : "web/handoff.html?example=1&" + speaker;
+  $("#extend").textContent = car ? t("体验四种设备模拟 ↗", "Explore device simulations ↗") : t("编辑并导出交接单 ↗", "Edit and export the handoff ↗");
+  inspect();
+  $("#loading").hidden = true;
+  $("#content").hidden = false;
+  if (!draw) draw = deviceArt($("#art"), null);
+  draw(car ? "cockpit" : "pc", winner ? winner.slot + 1 : 0, car && winner ? content.title : "");
+}
+
+function dialog(title, ...nodes) {
+  $("#dialogTitle").textContent = title;
+  $("#dialogBody").replaceChildren(...nodes);
+  $("#dialog").showModal();
+}
+$("#compare").onclick = () => {
+  stopAudio();
+  const both = element("div", "");
+  both.className = "comparison";
+  for (let i = 0; i < 2; ++i) {
+    const row = SpeakerMemory.replay(samples, traces, scene, i);
+    const col = element("div", row.message.sender_name + " · " + row.hit.user_id);
+    const out = words(row);
+    col.append(element("b", out.title), element("p", out.detail), element("small", "“" + out.quote + "”"));
+    both.append(col);
+  }
+  dialog($("#question").textContent, element("p", t("同一项目，按说话人的 user_id 分别检索。", "One project, two searches scoped by user_id.")), both);
+};
+$("#local").onclick = () => {
+  stopAudio();
+  window.studio?.cancel();
+  const link = element("a", t("完整声纹、离线转写与 EverOS 配置 ↗", "Full voiceprint, offline transcription and EverOS setup ↗"));
+  link.href = repo + t("#快速开始", "/blob/main/README.en.md#quick-start");
+  const address = element("a", "http://127.0.0.1:8766/#studio");
+  address.href = address.textContent;
+  dialog(t("在本机运行 EverOS", "Run EverOS locally"),
+    element("p", t("安装 Git 和 uv 后，在终端运行下方命令。首次运行会安装 EverOS 1.8.0。", "Install Git and uv, then run these commands to start EverOS 1.8.0.")),
+    element("pre", "git clone --depth 1 " + repo + ".git\ncd EverOS-VoicePrint\nuv run scripts/capture_showcase.py --serve"),
+    element("p", t("打开下方地址试用实时写入和检索。浏览器负责声纹比对，服务器用原话作摘要，停止服务后删除临时数据。", "Use the link below for live writes and searches. Matching runs in the browser. The server uses verbatim summaries and removes temporary data on normal shutdown.")), address, element("p", ""), link);
+};
+$("#play").onclick = () => listen("question", samples[clip][scene].file);
+$("#original").onclick = () => listen("note", result.note.file);
+$("#swap").onclick = () => { clip = clip === 0 ? 1 : 0; renderCase(); };
+$$("[data-clip]").forEach(b => b.onclick = () => { clip = Number(b.dataset.clip); renderCase(); });
+$$("[data-step]").forEach(b => b.onclick = () => { step = b.dataset.step; inspect(); });
+function route() {
+  stopAudio();
+  window.studio?.cancel();
+  const tab = location.hash.slice(1);
+  scene = ["drive", "release", "studio"].includes(tab) ? tab : "drive";
+  document.documentElement.lang = t("zh-CN", "en");
+  document.title = "EverOS Voiceprint · " + t("声纹与个人记忆", "Speaker memory");
+  $$("[data-en]").forEach(n => {
+    n.dataset.zh ??= n.textContent;
+    n.textContent = t(n.dataset.zh, n.dataset.en);
+  });
+  $("#language").textContent = t("EN", "中文");
+  $$("nav a").forEach(a => {
+    if (a.hash === "#" + scene) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  $("#cases").hidden = scene === "studio";
+  $("#sandbox").hidden = scene !== "studio";
+  if (scene === "studio") window.studio.render();
+  else renderCase();
+}
+$("#language").onclick = () => {
+  english = !english;
+  history.replaceState(null, "", (english ? "?lang=en" : location.pathname) + location.hash);
+  route();
+};
+window.addEventListener("pagehide", stopAudio);
+window.addEventListener("hashchange", () => { clip = 0; step = "search"; route(); });
+document.addEventListener("DOMContentLoaded", async () => {
+  route();
+  try {
+    [samples, traces] = await Promise.all(["samples", "everos-traces"].map(async name => {
+      const r = await fetch("web/" + name + ".json");
+      if (!r.ok) throw Error(name);
+      return r.json();
+    }));
+    // Validate all recorded routes before showing a partial or inconsistent replay.
+    for (const key of ["drive", "release"]) {
+      const rows = samples.map((_, i) => SpeakerMemory.replay(samples, traces, key, i));
+      if (!rows[0].hit || !rows[1].hit || rows[0].hit.user_id === rows[1].hit.user_id || rows[2].hit ||
+          rows[0].trace.search.request.query !== rows[1].trace.search.request.query) throw Error("Invalid routes");
+    }
+    if (scene !== "studio") renderCase();
+  } catch (error) {
+    console.error(error);
+    samples = null;
+    $("#content").hidden = true;
+    $("#loading").textContent = t("样本加载失败。请刷新重试，或选择「亲自试试」。", "Sample load failed. Reload or select Try your voice.");
+  }
+});

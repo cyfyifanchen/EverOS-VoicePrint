@@ -116,7 +116,7 @@ function deviceArt(canvas, choose) {
     bezel(display,.823,.533,1.47);
     bezel(display,.785,.492,.82);
     screenStart = points.length;
-    for (const x of [-.64,.64]) {
+    for (const x of choose ? [-.64,.64] : []) {
       curve(t=>display(x+.114*cos(t*tau),.114*sin(t*tau)),58,.85,true);
       line(display(x-.064,0),display(x+.064,0),1.85,true);
       if (x>0) line(display(x,-.064),display(x,.064),1.85,true);
@@ -370,7 +370,7 @@ function deviceArt(canvas, choose) {
     }
   };
   canvas.onpointerup = e => {
-    if (!drag || !e.isPrimary || hypot(e.clientX-drag.x,e.clientY-drag.y)>5) return;
+    if (!choose || !drag || !e.isPrimary || hypot(e.clientX-drag.x,e.clientY-drag.y)>5) return;
     const r = canvas.getBoundingClientRect();
     const distances = projected.map(([x,y]) =>
       hypot(x*r.width/canvas.width+r.x-e.clientX,y*r.height/canvas.height+r.y-e.clientY));

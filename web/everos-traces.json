@@ -1,0 +1,366 @@
+{
+  "drive": {
+    "001": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drive__001",
+          "messages": [
+            {
+              "sender_id": "001",
+              "sender_name": "Maya",
+              "role": "user",
+              "timestamp": 1797747631190,
+              "content": "记住我的驾驶设置，空调二十一度，打开座椅通风，导航避开高速。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "965d90e60ef3433da695bac6e1074c88",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drive__001"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "b5a5cddcf313436fb5bd5ac605b66b4c",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "001",
+          "query": "还记得我的驾驶设置吗？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "39af61b1e769439296bfb018718626b8",
+          "data": {
+            "episodes": [
+              {
+                "id": "001_ep_20261220_00000001",
+                "user_id": "001",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "drive__001",
+                "timestamp": "2026-12-20T06:20:31.190000Z",
+                "sender_ids": [
+                  "001"
+                ],
+                "summary": "记住我的驾驶设置，空调二十一度，打开座椅通风，导航避开高速。",
+                "subject": "发言记录",
+                "episode": "记住我的驾驶设置，空调二十一度，打开座椅通风，导航避开高速。",
+                "type": "Conversation",
+                "score": 1.4434394836425781,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    },
+    "002": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drive__002",
+          "messages": [
+            {
+              "sender_id": "002",
+              "sender_name": "Jules",
+              "role": "user",
+              "timestamp": 1797747631240,
+              "content": "记住我的驾驶设置，空调二十三度，风量一档，导航优先走高速。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "d47d6c61c2ce41379aca7d38256a96e3",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drive__002"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "9af04b57821146a6a37b5076e9034a85",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "002",
+          "query": "还记得我的驾驶设置吗？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "83bbf242a4ba478b8c6169889e8ff729",
+          "data": {
+            "episodes": [
+              {
+                "id": "002_ep_20261220_00000001",
+                "user_id": "002",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "drive__002",
+                "timestamp": "2026-12-20T06:20:31.240000Z",
+                "sender_ids": [
+                  "002"
+                ],
+                "summary": "记住我的驾驶设置，空调二十三度，风量一档，导航优先走高速。",
+                "subject": "发言记录",
+                "episode": "记住我的驾驶设置，空调二十三度，风量一档，导航优先走高速。",
+                "type": "Conversation",
+                "score": 1.4434394836425781,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    }
+  },
+  "release": {
+    "001": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "release__001",
+          "messages": [
+            {
+              "sender_id": "001",
+              "sender_name": "Maya",
+              "role": "user",
+              "timestamp": 1797747631269,
+              "content": "我负责跟进安卓的崩溃率，连续二十四小时低于百分之零点五，再考虑扩大灰度。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "200f925d6edc4f3eb497c090cf139ab5",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "release__001"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "fd0e7a2d02c747d8a5be972dbd380707",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "001",
+          "query": "上次会上，我负责跟进什么？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "9d3ec8c53e684361941418e1a4457235",
+          "data": {
+            "episodes": [
+              {
+                "id": "001_ep_20261220_00000002",
+                "user_id": "001",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "release__001",
+                "timestamp": "2026-12-20T06:20:31.269000Z",
+                "sender_ids": [
+                  "001"
+                ],
+                "summary": "我负责跟进安卓的崩溃率，连续二十四小时低于百分之零点五，再考虑扩大灰度。",
+                "subject": "发言记录",
+                "episode": "我负责跟进安卓的崩溃率，连续二十四小时低于百分之零点五，再考虑扩大灰度。",
+                "type": "Conversation",
+                "score": 1.2690640687942505,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    },
+    "002": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "release__002",
+          "messages": [
+            {
+              "sender_id": "002",
+              "sender_name": "Jules",
+              "role": "user",
+              "timestamp": 1797747631297,
+              "content": "我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "c68d734ebddc43f59f1d3471ed0f12d6",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "release__002"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "01c0e5d142574bbd8d6bbb4a9fdd203c",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "002",
+          "query": "上次会上，我负责跟进什么？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "750e6010d5184f08a1079d808df37b38",
+          "data": {
+            "episodes": [
+              {
+                "id": "002_ep_20261220_00000002",
+                "user_id": "002",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "release__002",
+                "timestamp": "2026-12-20T06:20:31.297000Z",
+                "sender_ids": [
+                  "002"
+                ],
+                "summary": "我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。",
+                "subject": "发言记录",
+                "episode": "我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。",
+                "type": "Conversation",
+                "score": 1.404833197593689,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    }
+  }
+}
