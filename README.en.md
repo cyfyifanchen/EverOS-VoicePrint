@@ -5,14 +5,15 @@
 </p>
 
 <p align="center">
-  <strong>One microphone, many voices.</strong><br>
-  Recognize each speaker locally, retrieve their memories by EverOS ID and answer aloud.
+  <strong>One microphone, two people, different answers.</strong><br>
+  Match the voice, search by EverOS user ID and check the original statement.
 </p>
 
 <p align="center">
-  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/"><strong>Live preview ↗</strong></a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en"><strong>Try the demo ↗</strong></a> &nbsp;·&nbsp;
+  <a href="#ask-the-same-question-as-two-people">Scenarios</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
-  <a href="#four-devices-one-voice">Device demos</a> &nbsp;·&nbsp;
+  <a href="#four-devices-one-voice">Device simulations</a> &nbsp;·&nbsp;
   <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
   <a href="#the-coffee-test">Voice setup</a> &nbsp;·&nbsp;
   <a href="#where-your-data-goes">Data flow</a> &nbsp;·&nbsp;
@@ -20,83 +21,25 @@
 </p>
 
 <p align="center">
-  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-en-v2.webp" width="960" alt="EverOS Voiceprint 3D voice memory room: Lin Yue, Zhou Yan and Xiaoman stand in a volumetric optical-DoF particle chamber as planar acoustic wavefronts recall isolated EverOS memory back to the active speaker.">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/showcase-en.jpg" width="960" alt="Shared car demo showing Maya’s voice match, 21 °C setting, source statement and EverOS retrieval path.">
   </a>
 </p>
 
-## Four devices, one voice
+## Ask the same question as two people
 
-A voiceprint helps identify **who** is speaking. A temperature setting, a photo, a slide or a gesture can tell a multimodal assistant what “this” or “here” means.
+[**Shared car**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive)　Maya and Jules both ask for their driving settings. Maya gets 21 °C, ventilated seats and a route that avoids highways. Jules gets 23 °C, fan speed one and a preference for highways. Select **Guest** to check that neither record appears.
 
-[Watch all four demos · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
+[**Release review**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release)　The same people ask what they agreed to follow up on. Maya monitors the crash rate. Jules compares two installation paths. Expand **How the result was found** to compare the original `sender_id`, extraction status, search `user_id` and the returned text.
 
-Try the [live device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) in your browser (no install needed), open [web/devices.html](web/devices.html) offline after cloning, or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
+| Experience | What runs |
+| --- | --- |
+| [Sample replay](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) | The browser matches precomputed acoustic features from synthetic Mandarin clips. It selects [recorded requests and responses](web/everos-traces.json) from EverOS Open Source 1.8.0. The script supplies the text, with verbatim summaries. |
+| [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#studio) | Select a speaker or enroll up to three voices, review the text and submit it. On GitHub Pages the notes stay in page memory until reload. Optional dictation may send audio to the browser’s speech provider. |
+| [Local live trial](#quick-start) | Use the same UI with a temporary EverOS server. It writes, extracts and searches your own notes using verbatim summaries and keyword search. No model key is needed. |
+| [Full voice room](#the-coffee-test) | CAM++ and FunASR run on your computer. Connect EverOS Cloud or a self-hosted server for persistent memory. |
 
-<table>
-<tr>
-<td width="50%" valign="middle">
-
-### Smart cockpit
-
-*“I like it like this.”*
-
-Maya taps the climate controls until the cabin feels right. The cockpit pairs her words with the temperature on the display. When Jules takes the wheel, he can recall his own setting.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif" width="100%" alt="The smart cockpit recalls 19 °C for Maya and 23 °C for Jules on the same center display."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Smart glasses
-
-*“Remember where I parked.”*
-
-Choose the level and space shown on the parking sign. You can pair a photo with that label by hand and pull up both on the way back.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif" width="100%" alt="The smart glasses demo recalls the parking level and space saved for this speaker."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### On a PC
-
-*“Let’s pick this up tomorrow.”*
-
-Save the open presentation and the current slide together. The next morning, ask where you left off.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif" width="100%" alt="A presenter finds the slide they were reviewing the day before."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### A robotic arm
-
-*“My mug goes here.”*
-
-Point to the left, middle or right of the desk. Preview where the arm would place your mug the next time you ask.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif" width="100%" alt="A pointing gesture marks a spot on the desk for the speaker’s mug."></picture></a>
-</td>
-</tr>
-</table>
-
-The device inputs are simulated. Each speaker has one memory per device in this tab. Reload or reset to clear them. The demo never writes to EverOS or controls hardware.
-
-**Try your own words.** In the running app, use **Remember** in the voice room with a named speaker. Then select **Use a room transcript** in the device demo. The demo reads the local room and pairs the selected transcript with a device setting. The [voice room’s usual data flow](#where-your-data-goes) still applies to the original recording.
-
-<br>
+[Reproduce the runs](docs/showcase.md) · [Sample decision record](examples/decision.md)
 
 ## A release review
 
@@ -162,7 +105,13 @@ git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**Try online first, then deploy locally for the full stack.** Open the [**live 3D voice memory room ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) with zero install to watch the full flow — speech → speaker ID → isolated EverOS vault → spoken reply — or click **Try your voice** to enroll 1–3 real speakers on your mic using a lightweight in-browser acoustic voiceprint (MFCC + pitch, audio never leaves the tab). **For higher-accuracy neural voiceprints (3D-Speaker CAM++), offline FunASR transcription, and real persistent EverOS Cloud or Open Source memory, clone this repository and launch it locally below.** (You can also try the [handoff preview ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) or [device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) directly in the browser.)
+**Try live EverOS locally.** With [uv](https://docs.astral.sh/uv/) installed, run this command in the repository.
+
+```bash
+uv run scripts/capture_showcase.py --serve
+```
+
+Open [the local trial](http://127.0.0.1:8766/?lang=en#studio). Save one preference for A and another for B. Ask the same question with both. Only this tab’s **Try your voice** view uses live EverOS. The two sample scenes still replay the published traces. Stop with Ctrl+C to remove the temporary store. Use the full voice room below for offline transcription and persistent storage.
 
 **Run the voice room.** Install **Git** and **64-bit Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
 
@@ -256,6 +205,84 @@ Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_i
 - The GIFs shorten recording and indexing time. [Try five speakers](docs/gallery.md#motion-studies) · [Local API](docs/guide.md#local-api)
 
 </details>
+
+<br>
+
+## Four devices, one voice
+
+These simulations pair a manually selected speaker with a device setting, photo, slide or gesture. They do not call EverOS or control hardware.
+
+[Watch all four demos · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
+
+Try the [live device demos ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) in your browser (no install needed), open [web/devices.html](web/devices.html) offline after cloning, or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
+
+<details>
+<summary>Explore all four simulations</summary>
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### Smart cockpit
+
+*“I like it like this.”*
+
+Maya taps the climate controls until the cabin feels right. The cockpit pairs her words with the temperature on the display. When Jules takes the wheel, he can recall his own setting.
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif" width="100%" alt="The smart cockpit recalls 19 °C for Maya and 23 °C for Jules on the same center display."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Smart glasses
+
+*“Remember where I parked.”*
+
+Choose the level and space shown on the parking sign. You can pair a photo with that label by hand and pull up both on the way back.
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif" width="100%" alt="The smart glasses demo recalls the parking level and space saved for this speaker."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### On a PC
+
+*“Let’s pick this up tomorrow.”*
+
+Save the open presentation and the current slide together. The next morning, ask where you left off.
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif" width="100%" alt="A presenter finds the slide they were reviewing the day before."></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### A robotic arm
+
+*“My mug goes here.”*
+
+Point to the left, middle or right of the desk. Preview where the arm would place your mug the next time you ask.
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif" width="100%" alt="A pointing gesture marks a spot on the desk for the speaker’s mug."></picture></a>
+</td>
+</tr>
+</table>
+
+</details>
+
+The device inputs are simulated. Each speaker has one memory per device in this tab. Reload or reset to clear them. The demo never writes to EverOS or controls hardware.
+
+**Try your own words.** In the running app, use **Remember** in the voice room with a named speaker. Then select **Use a room transcript** in the device demo. The demo reads the local room and pairs the selected transcript with a device setting. The [voice room’s usual data flow](#where-your-data-goes) still applies to the original recording.
 
 <br>
 

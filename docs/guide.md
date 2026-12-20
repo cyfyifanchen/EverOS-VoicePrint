@@ -148,7 +148,7 @@ python tests/smoke_launcher.py
 
 The [route suite](../tests/test_voiceprint.py) isolates the registry in a temporary directory. It uses generated audio, controlled embeddings and simulated EverOS responses to check routing, uncertain matches, write acknowledgements, recovery and audio handling. The [source tests](../tests/test_sources.py) cover both knowledge routes, provider errors and agent ownership. The [launcher check](../tests/smoke_launcher.py) copies the app into a temporary directory with spaces in its name, starts a local server, enrolls a synthetic WAV and checks both request previews, the handoff assets and offline behavior. These checks do not benchmark model accuracy.
 
-The [reply tests](../tests/test_replies.py) cover both languages and model fallback. Run `node --test tests/replies.test.cjs` with Node.js 20+ for the [playback tests](../tests/replies.test.cjs). They use a simulated browser voice and microphone frames. Running the app itself does not require Node.js.
+The [reply tests](../tests/test_replies.py) cover both languages and model fallback. Run `node --test tests/replies.test.cjs tests/voice-engine.test.cjs tests/showcase.test.cjs` with Node.js 20+ for [playback](../tests/replies.test.cjs), acoustic matching and [showcase routing](../tests/showcase.test.cjs). They use a simulated browser voice and microphone frames. Running the app itself does not require Node.js.
 
 The [Tests workflow](../.github/workflows/test.yml) runs these checks on all three systems. To repeat the full dependency check in GitHub Actions, choose **Tests → Run workflow** and enable **Install and import the full CPU stack without downloading speech models**.
 

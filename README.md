@@ -5,14 +5,15 @@
 </p>
 
 <p align="center">
-  <strong>一支麦克风，分清谁说了什么。</strong><br>
-  在本地识别说话人，按用户 ID 从 EverOS 找回记忆，再用语音回答。
+  <strong>同一支麦克风，记得每个人说过的话。</strong><br>
+  用声纹识别说话人，按用户 ID 从 EverOS 找回记忆，核对回答的出处。
 </p>
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/"><strong>在线体验 ↗</strong></a> &nbsp;·&nbsp;
+  <a href="#换个人问同一句话">核心场景</a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
-  <a href="#同一个人四种设备">设备演示</a> &nbsp;·&nbsp;
+  <a href="#同一个人四种设备">设备模拟</a> &nbsp;·&nbsp;
   <a href="#一次发布交接">项目交接</a> &nbsp;·&nbsp;
   <a href="#两个人的咖啡偏好">声纹录入</a> &nbsp;·&nbsp;
   <a href="#数据流向">数据流向</a> &nbsp;·&nbsp;
@@ -21,82 +22,24 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v2.webp" width="960" alt="EverOS Voiceprint 3D 声纹记忆房间：林月、周言与小满站在光学景深粒子空间中，说话人以香槟金点亮，平面声波波阵面沿地面导轨回流召回专属 EverOS 记忆，其余说话人严格隔离。">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/showcase-zh.jpg" width="960" alt="共享座舱演示。Maya 的声纹匹配到 001，找回 21 °C、座椅通风、导航偏好及对应的原话。">
   </a>
 </p>
 
-## 同一个人，四种设备
+## 换个人问同一句话
 
-多模态助手通过声纹识别**谁在说话**，再结合当时的温度设置、照片、屏幕内容或手势，理解这个人说的“这样”和“这里”指什么。
+[**共享座舱**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#drive)　Maya 和 Jules 都问「还记得我的驾驶设置吗？」Maya 找回 21 °C、座椅通风和避开高速。换 Jules，结果变成 23 °C、风量一档和高速优先。试试**未登记访客**，两人的记录都不会显示。
 
-[用 42 秒看完四个场景](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
+[**版本评审**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#release)　同一对说话人问「上次会上，我负责跟进什么？」Maya 跟进崩溃率，Jules 对比两种安装方式。打开**查看检索依据**，核对写入时的 `sender_id`、提取状态、检索时的 `user_id` 和返回原文。
 
-直接[在线体验设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（无需安装），或克隆仓库后打开 [web/devices.html](web/devices.html) 离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
+| 体验入口 | 实际执行的操作 |
+| --- | --- |
+| [场景回放](https://cyfyifanchen.github.io/EverOS-VoicePrint/) | 浏览器用合成录音的预提取特征计算声纹相似度。页面按匹配结果展示 EverOS 开源版 1.8.0 的[真实请求与响应](web/everos-traces.json)。录音脚本提供原话，提取时用原话作摘要。 |
+| [亲自试试](https://cyfyifanchen.github.io/EverOS-VoicePrint/#studio) | 手选说话人或录入最多三人的声纹，确认文字后提交。GitHub Pages 在当前页面按人存取文字，刷新清空。可选的浏览器转写可能向其语音服务商发送音频。 |
+| [本机实时体验](#快速开始) | 在同一界面向临时 EverOS 实例写入、提取和检索自定义内容。使用原文摘要和关键词检索，无需模型密钥。 |
+| [完整语音房](#两个人的咖啡偏好) | 本地 CAM++ 识别和 FunASR 转写，配置 EverOS Cloud 或自托管服务后支持持久化记忆。 |
 
-<table>
-<tr>
-<td width="50%" valign="middle">
-
-### 智能座舱
-
-*“这样就挺舒服。”*
-
-Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话和当时的温度一起记下。换 Jules 开车，同一块屏幕就能调出他自己的偏好。
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif" width="100%" alt="智能座舱在同一块中控屏上为 Maya 找回 19 °C，为 Jules 找回 23 °C。"></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 智能眼镜
-
-*“帮我记一下车停在哪儿。”*
-
-选好车位牌上的楼层和车位号，还可以手动配上一张本地照片。回来找车时，照片和位置一起显示。
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif" width="100%" alt="智能眼镜演示中，说话人找回自己停车的楼层和车位号。"></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 电脑
-
-*“明天就从这儿接着看。”*
-
-把正在看的演示文稿和当前页码一起记下。第二天早上，问一句就知道昨天看到哪一页。
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif" width="100%" alt="第二天找回前一天查看的演示文稿和页码。"></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 桌面机械臂
-
-*“我的杯子放这儿。”*
-
-指一指桌面的左侧、中间或右侧。下次再开口时，就能预览机械臂会把你的杯子放在哪里。
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif" width="100%" alt="通过指向手势标出说话人习惯放杯子的位置。"></picture></a>
-</td>
-</tr>
-</table>
-
-四个场景均为模拟演示。每个人在每种设备上各有一条记忆，只保留在当前标签页，刷新或重置即可清空。演示不会写入 EverOS，也不会控制真实设备。
-
-**用自己的话试一次。** 启动应用，在语音房里用 **Remember** 录一段话。确认说话人已有名字，再到设备演示里点 **Use a room transcript**，从本地语音房选一条转写，配上当时的设备信息。原始录音仍按[语音房的数据流向](#数据流向)处理。
-
-<br>
+[如何复现这两组实验](docs/showcase.md) · [交接单示例](examples/decision.md)
 
 ## 一次发布交接
 
@@ -162,7 +105,13 @@ git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**先在线体验，再决定是否本地部署。** 打开[**在线 3D 语音记忆房 ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/)，无需安装即可观看「说话 → 声纹锁 ID → 存入 EverOS → 按 ID 检索 → 吐出回答」全流程，也可以点击**「开麦亲测」**，用浏览器本地轻量声学声纹（MFCC + 基频）直接录入 1–3 人现场体验跨人记忆隔离；音频与记忆仅留在当前标签页。**想要生产级精度的 3D-Speaker CAM++ 深度声纹、FunASR 本地离线转写，以及接入真实 EverOS Cloud / 开源版持久化长期记忆，直接克隆本仓库按下方步骤部署到本地即可。**（也可以直接在线预览[发布交接 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html)或[四设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)。）
+**先用本机 EverOS 实时读写。** 安装 [uv](https://docs.astral.sh/uv/) 后，在仓库目录运行以下命令。
+
+```bash
+uv run scripts/capture_showcase.py --serve
+```
+
+打开[本机试用页](http://127.0.0.1:8766/#studio)，为 A、B 各记一条偏好，再分别提问。仅「亲自试试」页实时读写本机 EverOS，两个示例场景仍使用公开的回放记录。按 Ctrl+C 正常退出后清除临时数据。需要离线转写和持久化记忆时，继续安装下方的完整语音房。
 
 **要用自己的声音？** 安装 **Git** 和带有 `venv`、pip 的 **64 位 Python 3.11**，准备好 **Chrome 或 Edge**，以及麦克风或单人说话的 WAV 文件。
 
@@ -273,6 +222,84 @@ REPLY_API_KEY=
 - 动图缩短了录音和等待时间。[查看五人演示](docs/gallery.md#motion-studies) · [本地 API](docs/guide.md#local-api)
 
 </details>
+
+<br>
+
+## 同一个人，四种设备
+
+以下是延伸模拟。手动选择说话人，给一句话配上温度、照片、屏幕内容或手势，看看设备如何理解「这样」和「这里」。这些操作不会写入 EverOS 或控制硬件。
+
+[用 42 秒看完四个场景](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
+
+直接[在线体验设备演示 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（无需安装），或克隆仓库后打开 [web/devices.html](web/devices.html) 离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
+
+<details>
+<summary>展开四个设备模拟</summary>
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### 智能座舱
+
+*“这样就挺舒服。”*
+
+Maya 在中控屏上调好了空调。她没说几度，座舱也能把这句话和当时的温度一起记下。换 Jules 开车，同一块屏幕就能调出他自己的偏好。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif" width="100%" alt="智能座舱在同一块中控屏上为 Maya 找回 19 °C，为 Jules 找回 23 °C。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 智能眼镜
+
+*“帮我记一下车停在哪儿。”*
+
+选好车位牌上的楼层和车位号，还可以手动配上一张本地照片。回来找车时，照片和位置一起显示。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif" width="100%" alt="智能眼镜演示中，说话人找回自己停车的楼层和车位号。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 电脑
+
+*“明天就从这儿接着看。”*
+
+把正在看的演示文稿和当前页码一起记下。第二天早上，问一句就知道昨天看到哪一页。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif" width="100%" alt="第二天找回前一天查看的演示文稿和页码。"></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### 桌面机械臂
+
+*“我的杯子放这儿。”*
+
+指一指桌面的左侧、中间或右侧。下次再开口时，就能预览机械臂会把你的杯子放在哪里。
+
+</td>
+<td width="50%" valign="middle">
+  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif" width="100%" alt="通过指向手势标出说话人习惯放杯子的位置。"></picture></a>
+</td>
+</tr>
+</table>
+
+</details>
+
+四个场景均为模拟演示。每个人在每种设备上各有一条记忆，只保留在当前标签页，刷新或重置即可清空。演示不会写入 EverOS，也不会控制真实设备。
+
+**用自己的话试一次。** 启动应用，在语音房里用 **Remember** 录一段话。确认说话人已有名字，再到设备演示里点 **Use a room transcript**，从本地语音房选一条转写，配上当时的设备信息。原始录音仍按[语音房的数据流向](#数据流向)处理。
 
 <br>
 

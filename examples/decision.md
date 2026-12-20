@@ -10,6 +10,6 @@ Hold at 10%. The crash rate is 0.7%, above the 0.5% limit.
 
 ## Next step
 
-Test clean installs on Android 14. Verify 24 hours below 0.5% before expanding.
+Review Jules’s clean-install and upgrade tests on Android 14. Verify 24 hours below 0.5% before expanding.
 
 **Reference**  Release policy  ·  REL-04  ·  Android rollout criteria

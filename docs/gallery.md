@@ -1,6 +1,14 @@
 [EverOS Voiceprint（简体中文）](../README.md) &nbsp;·&nbsp; [English](../README.en.md) &nbsp;·&nbsp; [Walkthrough](../README.en.md#the-coffee-test) &nbsp;·&nbsp; [Data flow](data-flow.md)
 
-# The listening room
+# Voiceprint demos
+
+[Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive) · [Release review](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release) · [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#studio)
+
+[![Shared car voice match and recorded EverOS result](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/showcase-en.jpg)](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en)
+
+[Chinese screenshot](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/showcase-zh.jpg) · [Evidence and reproduction](showcase.md)
+
+## The listening room
 
 <p align="center">
   <picture>
