@@ -5,9 +5,12 @@ const {writeFileSync} = require("node:fs");
 const path = require("node:path");
 const {extractVoiceprint} = require("../web/voice-engine.js");
 
+const room = process.argv[2] === "--room";
+const directory = process.argv[room ? 3 : 2];
+
 function sample(track, index) {
-  const file = "showcase-" + track + "-" + index + ".mp3";
-  const input = process.argv[2] ? path.join(process.argv[2], file) :
+  const file = (room ? "room-" : "showcase-") + track + "-" + index + ".mp3";
+  const input = directory ? path.join(directory, file) :
     "https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/" + file;
   const bytes = execFileSync("ffmpeg", ["-v", "error", "-i", input, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]);
   const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
@@ -22,6 +25,11 @@ function sample(track, index) {
 }
 
 const voices = [1, 2, 3].map(n => {
+  if (room) return {
+    reference: sample("reference", n),
+    drinks: sample("question", n),
+    drinksNote: sample("statement", n)
+  };
   const clips = {};
   if (n < 3) clips.reference = sample("enroll", n);
   for (const scene of ["release", "drive", "glasses", "pc", "robot"]) {
@@ -30,4 +38,4 @@ const voices = [1, 2, 3].map(n => {
   }
   return clips;
 });
-writeFileSync(path.join(__dirname, "../web/samples.json"), JSON.stringify(voices) + "\n");
+writeFileSync(path.join(__dirname, "../web", room ? "room-samples.json" : "samples.json"), JSON.stringify(voices) + "\n");

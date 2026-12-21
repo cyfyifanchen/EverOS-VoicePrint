@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EverOS Voiceprint · 声纹识别与四种设备记忆</title>
+  <meta name="description" content="用两位说话人的合成语音，核对声纹匹配和 EverOS 开源版的个人记忆检索。也可以用自己的麦克风试一试。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="web/showcase.css">
+  <script defer src="web/voice-engine.js"></script>
+  <script defer src="web/device-art.js"></script>
+  <script defer src="web/room.js"></script>
+  <script defer src="web/scenes.js"></script>
+  <script defer src="web/memory.js"></script>
+  <script defer src="web/showcase.js"></script>
+  <script defer src="web/device-trial.js"></script>
+  <script defer src="web/studio.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#release" aria-label="EverOS Voiceprint"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>EverOS <span>Voiceprint</span></a>
+    <nav aria-label="Showcases">
+      <a href="#release" data-en="Voiceprint">声纹识别</a>
+      <a href="#drive" data-en="Car">智能座舱</a>
+      <a href="#glasses" data-en="Glasses">智能眼镜</a>
+      <a href="#pc" data-en="PC">电脑</a>
+      <a href="#robot" data-en="Robot arm">机械臂</a>
+    </nav>
+    <div class="tools">
+      <a id="studioLink" href="#studio" data-en="Try your voice">亲自试试</a>
+      <a id="github" href="https://github.com/cyfyifanchen/EverOS-VoicePrint" target="_blank" rel="noopener">GitHub ↗</a>
+      <button id="local" data-en="Run locally">本地运行</button>
+      <button id="language">EN</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="cases">
+    <div class="heading">
+      <h1 id="headline"></h1>
+      <p id="intro"></p>
+    </div>
+    <div id="loading" role="status" data-en="Loading samples…">正在加载样本…</div>
+    <div id="content" hidden>
+      <div class="workspace">
+        <section class="stage" aria-label="Voice samples">
+          <div class="topline"><span class="mono" id="scene"></span><span id="sampleLabel" data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
+          <div id="modelArea">
+            <canvas id="art" tabindex="0"></canvas>
+            <div id="meeting" hidden>
+              <canvas id="gl" tabindex="0" aria-label="Maya · Jules"></canvas>
+              <div id="labels" aria-hidden="true"></div>
+              <div id="empty3d" hidden></div>
+            </div>
+          </div>
+          <div id="previewHint" role="status" hidden></div>
+          <div class="player">
+            <button type="button" id="play" class="play" aria-pressed="false"><span></span></button>
+            <div class="track"><strong id="question"></strong><div class="wave" aria-hidden="true"></div></div>
+            <time class="mono" id="length"></time>
+          </div>
+          <div class="voices">
+            <button data-clip="0">Maya</button><button data-clip="1">Jules</button>
+            <button data-clip="2" data-en="Guest">未登记访客</button>
+          </div>
+        </section>
+        <section class="result" id="recorded">
+          <div aria-live="polite" aria-atomic="true">
+            <div class="topline"><span class="caption" data-en="Voice match">声纹匹配</span><span id="match" class="mono"></span></div>
+            <h2 id="owner"></h2>
+            <div class="recall">
+              <div class="topline"><span class="caption" id="resultLabel"></span><span class="mono" id="filter"></span></div>
+              <h2 id="answer"></h2>
+              <p id="detail"></p>
+            </div>
+            <div id="evidence">
+              <div class="topline"><span class="caption" id="when"></span><button id="original" class="text-link"></button></div>
+              <blockquote id="source"></blockquote>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="tryDevice"></button>
+            <button id="swap"></button>
+            <button id="compare" data-en="Compare both">并排对比</button>
+          </div>
+        </section>
+        <section class="result" id="practice" hidden>
+          <div class="topline"><span id="practiceLabel"></span><button class="text-link" id="leaveTrial" data-en="Back to replay">返回回放</button></div>
+          <h2 id="task"></h2>
+          <form id="deviceForm">
+            <div id="fields"></div>
+            <div id="prior" aria-live="polite"></div>
+            <div class="actions">
+              <button class="primary" id="commitTrial"></button>
+              <button id="editTrial" type="button"></button>
+              <button id="resetTrial" type="button" data-en="Clear">清空</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <p id="audioStatus" class="warning" role="status" hidden></p>
+      <details id="inspect">
+        <summary><b data-en="How the result was found">查看检索依据</b><span id="route" class="mono"></span></summary>
+        <div class="inspector">
+          <div><p id="method"></p><p id="scores" class="mono"></p><p id="provenance"></p></div>
+          <div id="requests">
+            <div class="steps">
+              <button data-step="add" data-en="Write">写入</button>
+              <button data-step="flush" data-en="Extract">提取</button>
+              <button data-step="search" data-en="Search">检索</button>
+            </div>
+            <pre id="trace" tabindex="0"></pre>
+          </div>
+        </div>
+      </details>
+      <div class="foot">
+        <p id="notice"></p>
+        <a id="extend"></a>
+      </div>
+    </div>
+  </section>
+  <section id="sandbox" hidden>
+    <div class="heading">
+      <h1 data-en="One question, different answers">同一个问题，换个人来问</h1>
+      <p id="scope"></p>
+    </div>
+    <div class="workspace studio">
+      <section class="stage">
+        <div class="topline"><span class="caption" data-en="Select a speaker">选择说话人</span><button id="clear" data-en="Clear session">清空本次体验</button></div>
+        <div class="voices"><button data-person="0"></button><button data-person="1"></button><button data-person="2"></button></div>
+        <div class="micPanel">
+          <div id="meter" aria-hidden="true"></div>
+          <p id="status" role="status"></p>
+          <div class="actions">
+            <button id="enroll"></button><button id="identify" data-en="Match voice">识别说话人</button>
+            <button id="stop" hidden data-en="Finish recording">结束录音</button>
+            <button id="cancel" hidden data-en="Cancel">取消</button>
+          </div>
+        </div>
+        <div>
+          <label class="opt"><input type="checkbox" id="dictate"><span data-en="Use browser dictation when recording">录音时启用浏览器转写</span></label>
+          <p class="dim" data-en="Optional. The browser may send audio to its speech provider. Get consent before recording. A voice match is not authentication.">转写可选，浏览器可能把录音发给语音服务商。请征得同意后再录音。声纹匹配不能用来验证身份。</p>
+        </div>
+      </section>
+      <section class="result">
+        <div class="topline"><span class="caption" id="modeLabel"></span><span id="personalId" class="mono"></span></div>
+        <form id="turn">
+          <div class="steps"><button type="button" id="save" data-en="Remember">记住</button><button type="button" id="ask" data-en="Ask">提问</button></div>
+          <label id="prompt" for="input"></label>
+          <textarea id="input" rows="2" maxlength="300" required></textarea>
+          <button type="button" class="text-link" id="example"></button>
+          <button class="primary" id="send"></button>
+        </form>
+        <div id="feedback" role="status"></div>
+        <div class="actions"><button id="read" class="text-link" hidden data-en="Read aloud">朗读结果</button><button id="transfer" class="text-link" hidden data-en="Use in device demos →">带到设备模拟 →</button></div>
+      </section>
+    </div>
+    <p class="foot" id="tip"></p>
+  </section>
+</main>
+<dialog id="dialog"><div class="topline"><h2 id="dialogTitle"></h2><form method="dialog"><button data-en="Close">关闭</button></form></div><div id="dialogBody"></div></dialog>
+<noscript>请启用 JavaScript 来体验声纹匹配。 Enable JavaScript to try voice matching.</noscript>
+</body>
+</html>

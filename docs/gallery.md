@@ -2,17 +2,19 @@
 
 # Voiceprint demos
 
-[Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release) · [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive) · [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#glasses) · [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#pc) · [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#robot) · [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#studio)
+[Open the original particle room](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) · [Standalone device simulations](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)
 
-[![Voiceprint meeting and recorded EverOS result](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en.jpg)](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release)
+[Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) · [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) · [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses) · [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc) · [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot) · [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#studio)
+
+[![Voiceprint meeting and recorded EverOS result](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en.jpg)](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release)
 
 | Live scene | 中文截图 | English screenshot |
 | --- | --- | --- |
-| [Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release) | [声纹识别](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh.jpg) | [Voiceprint](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en.jpg) |
-| [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive) | [智能座舱](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh.jpg) | [Shared car](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en.jpg) |
-| [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#glasses) | [智能眼镜](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh.jpg) | [Smart glasses](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en.jpg) |
-| [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#pc) | [电脑](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh.jpg) | [PC](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en.jpg) |
-| [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#robot) | [机械臂](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh.jpg) | [Robot arm](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en.jpg) |
+| [Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) | [声纹识别](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh.jpg) | [Voiceprint](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en.jpg) |
+| [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) | [智能座舱](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh.jpg) | [Shared car](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en.jpg) |
+| [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses) | [智能眼镜](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh.jpg) | [Smart glasses](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en.jpg) |
+| [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc) | [电脑](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh.jpg) | [PC](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en.jpg) |
+| [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot) | [机械臂](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh.jpg) | [Robot arm](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en.jpg) |
 
 [Evidence and reproduction](showcase.md)
 
@@ -31,7 +33,7 @@ When a voice matches, one figure lights up, the subtitle names the speaker and t
 
 ## Four devices, one voice
 
-These clips show the [standalone simulations](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html?manual=1) used with the local voice room. The online robot example above transfers a part between trays.
+These clips show the [standalone simulations](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) used with the local voice room. The online robot example above transfers a part between trays.
 
 [Watch all four demos](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4) · [Open the walkthrough](../README.en.md#four-devices-one-voice)
 

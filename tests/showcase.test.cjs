@@ -78,3 +78,18 @@ test("browser notes answer by keyword, prefer recent ties and allow misses", () 
   assert.equal(lookup(["Use fan speed one in the cabin"], "What temperature do I prefer?"), "Use fan speed one in the cabin");
   assert.equal(lookup(["Get a seat"], "What should I eat?"), null);
 });
+
+test("the original room matches all three statements and the common drink question", () => {
+  const clips = require("../web/room-samples.json");
+  const calls = require("../web/room-traces.json");
+  const names = ["林月", "周言", "小满"];
+  const drinks = ["热拿铁", "冰美式", "热乌龙茶"];
+  for (const [slot, name] of names.entries()) {
+    const row = replay(clips, calls, "drinks", slot);
+    assert.equal(row.message.sender_name, name);
+    assert.equal(row.hit.user_id, "00" + (slot + 1));
+    assert.equal(row.trace.search.request.query, "饮品偏好 我平时喝什么？");
+    assert.ok(row.hit.summary.includes(drinks[slot]));
+    assert.equal(row.decision.rows.length, 3);
+  }
+});

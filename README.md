@@ -5,15 +5,14 @@
 </p>
 
 <p align="center">
-  <strong>同一支麦克风，记得每个人说过的话。</strong><br>
-  用声纹识别说话人，按用户 ID 从 EverOS 找回记忆，核对回答的出处。
+  <strong>一支麦克风，分清谁说了什么。</strong><br>
+  在本地识别说话人，按用户 ID 从 EverOS 找回记忆，再用语音回答。
 </p>
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/"><strong>在线体验 ↗</strong></a> &nbsp;·&nbsp;
-  <a href="#换个人问同一句话">核心场景</a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
-  <a href="#同一个人四种设备">设备模拟</a> &nbsp;·&nbsp;
+  <a href="#同一个人四种设备">设备演示</a> &nbsp;·&nbsp;
   <a href="#一次发布交接">项目交接</a> &nbsp;·&nbsp;
   <a href="#两个人的咖啡偏好">声纹录入</a> &nbsp;·&nbsp;
   <a href="#数据流向">数据流向</a> &nbsp;·&nbsp;
@@ -22,21 +21,25 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh.jpg" width="960" alt="会议室中的三位说话人。Maya 匹配到 001，找回上次会议中承诺跟进的 Android 崩溃率。">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v2.webp" width="960" alt="林月、周言、小满站在全屏粒子声场中，当前说话人亮起浅金色。">
   </a>
 </p>
 
+[**进入粒子语音房**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) · [四设备](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) · [五场景回放](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html)
+
+点击「三人轮问同一句」，看看林月、周言和小满各自喜欢喝什么。自动演示用合成录音的特征比对声纹，展示 [EverOS 运行记录](web/room-traces.json)。亲自录音和键盘输入的内容只保留在当前页面。可选转写可能把音频发送给浏览器的语音服务商。
+
 ## 换个人问同一句话
 
-先播放 Maya 的提问，再切换到 Jules。两个人共用一套设备，每个人只调出自己留下的记录。选**未登记访客**，页面会清除上一个人的结果并跳过检索。
+在[五场景回放](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html)里，先播放 Maya 的提问，再切换到 Jules。两个人共用一套设备，每个人只调出自己留下的记录。选**未登记访客**，页面会清除上一个人的结果并跳过检索。
 
 | 进入场景 | 同一个问题 | Maya · 001 | Jules · 002 |
 | --- | --- | --- | --- |
-| [**声纹识别**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#release) | 上次会上，我负责跟进什么？ | 跟进 Android 崩溃率 | 对比全新安装和覆盖升级 |
-| [**智能座舱**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#drive) | 还记得我的驾驶设置吗？ | 21 °C，避开高速 | 23 °C，高速优先 |
-| [**智能眼镜**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#glasses) | 我的车停在哪个车位？ | B2 层 18 号，东侧电梯 | B3 层 26 号，西侧电梯 |
-| [**电脑**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#pc) | 上次的评审文稿，我看到哪一页了？ | 第 6 页，核对崩溃率 | 第 8 页，确认回滚负责人 |
-| [**机械臂**](https://cyfyifanchen.github.io/EverOS-VoicePrint/#robot) | 我的样件应该放在哪个交接区？ | 左侧，给检测仪留空间 | 右侧，方便装入夹具 |
+| [**声纹识别**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#release) | 上次会上，我负责跟进什么？ | 跟进 Android 崩溃率 | 对比全新安装和覆盖升级 |
+| [**智能座舱**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#drive) | 还记得我的驾驶设置吗？ | 21 °C，避开高速 | 23 °C，高速优先 |
+| [**智能眼镜**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#glasses) | 我的车停在哪个车位？ | B2 层 18 号，东侧电梯 | B3 层 26 号，西侧电梯 |
+| [**电脑**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#pc) | 上次的评审文稿，我看到哪一页了？ | 第 6 页，核对崩溃率 | 第 8 页，确认回滚负责人 |
+| [**机械臂**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#robot) | 我的样件应该放在哪个交接区？ | 左侧，给检测仪留空间 | 右侧，方便装入夹具 |
 
 打开**查看检索依据**，核对写入时的 `sender_id`、提取状态、检索时的 `user_id` 和返回原文。拖动粒子模型可旋转视角。
 
@@ -44,12 +47,12 @@
 
 | 体验入口 | 实际执行的操作 |
 | --- | --- |
-| [场景回放](https://cyfyifanchen.github.io/EverOS-VoicePrint/) | 浏览器用合成录音的预提取特征计算声纹相似度。页面按匹配结果展示 EverOS 开源版 1.8.0 的[真实请求与响应](web/everos-traces.json)。录音脚本提供原话，提取时用原话作摘要。 |
-| [亲自试试](https://cyfyifanchen.github.io/EverOS-VoicePrint/#studio) | 手选说话人或录入最多三人的声纹，确认文字后提交。GitHub Pages 在当前页面按人存取文字，刷新清空。可选的浏览器转写可能向其语音服务商发送音频。 |
+| [场景回放](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html) | 浏览器用合成录音的预提取特征计算声纹相似度。页面按匹配结果展示 EverOS 开源版 1.8.0 的[真实请求与响应](web/everos-traces.json)。录音脚本提供原话，提取时用原话作摘要。 |
+| [亲自试试](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#studio) | 手选说话人或录入最多三人的声纹，确认文字后提交。GitHub Pages 在当前页面按人存取文字，刷新清空。可选的浏览器转写可能向其语音服务商发送音频。 |
 | [本机实时体验](#快速开始) | 在同一界面向临时 EverOS 实例写入、提取和检索自定义内容。使用原文摘要和关键词检索，无需模型密钥。 |
 | [完整语音房](#两个人的咖啡偏好) | 本地 CAM++ 识别和 FunASR 转写，配置 EverOS Cloud 或自托管服务后支持持久化记忆。 |
 
-[如何复现这两组实验](docs/showcase.md) · [交接单示例](examples/decision.md)
+[如何复现回放记录](docs/showcase.md) · [交接单示例](examples/decision.md)
 
 ## 一次发布交接
 
@@ -241,7 +244,7 @@ REPLY_API_KEY=
 
 [观看 42 秒离线版演示](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
-直接[打开独立模拟页 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html?manual=1)（无需安装），或克隆仓库后打开 [web/devices.html](web/devices.html) 离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
+直接[打开独立模拟页 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)（无需安装），或克隆仓库后打开 [web/devices.html](web/devices.html) 离线体验。应用已启动时，也可以点击 [Device demos ↗](http://127.0.0.1:8765/devices)。先为 **Maya**（`001`）选一个温度，依次点击 **Remember** 和 **Recall**。再切到 **Jules**（`002`），换个温度试一遍。同一个问题，两个人各有自己的答案。
 
 <details>
 <summary>展开四个设备模拟</summary>

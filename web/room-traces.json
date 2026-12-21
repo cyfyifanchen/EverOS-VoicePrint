@@ -1,0 +1,274 @@
+{
+  "drinks": {
+    "001": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drinks__001",
+          "messages": [
+            {
+              "sender_id": "001",
+              "sender_name": "林月",
+              "role": "user",
+              "timestamp": 1797811906436,
+              "content": "饮品偏好 我喜欢喝热拿铁，不要加糖。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "19928284ea9a4344a9e2363565043339",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drinks__001"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "9b819d1584d04a8491d254abd88ffa6d",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "001",
+          "query": "饮品偏好 我平时喝什么？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "796a868792d6491e994503f956aec381",
+          "data": {
+            "episodes": [
+              {
+                "id": "001_ep_20261221_00000001",
+                "user_id": "001",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "drinks__001",
+                "timestamp": "2026-12-21T00:11:46.436000Z",
+                "sender_ids": [
+                  "001"
+                ],
+                "summary": "饮品偏好 我喜欢喝热拿铁，不要加糖。",
+                "subject": "发言记录",
+                "episode": "饮品偏好 我喜欢喝热拿铁，不要加糖。",
+                "type": "Conversation",
+                "score": 0.2623957693576813,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    },
+    "002": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drinks__002",
+          "messages": [
+            {
+              "sender_id": "002",
+              "sender_name": "周言",
+              "role": "user",
+              "timestamp": 1797811906479,
+              "content": "饮品偏好 我一般喝冰美式，少冰。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "6e0065110b1e4052aacc2d217cf1e7bb",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drinks__002"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "3ad979e41a084e0f85543f30c7e51eaf",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "002",
+          "query": "饮品偏好 我平时喝什么？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "78b622fcaacc4a1fb75a6e06848ef275",
+          "data": {
+            "episodes": [
+              {
+                "id": "002_ep_20261221_00000001",
+                "user_id": "002",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "drinks__002",
+                "timestamp": "2026-12-21T00:11:46.479000Z",
+                "sender_ids": [
+                  "002"
+                ],
+                "summary": "饮品偏好 我一般喝冰美式，少冰。",
+                "subject": "发言记录",
+                "episode": "饮品偏好 我一般喝冰美式，少冰。",
+                "type": "Conversation",
+                "score": 0.2623957693576813,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    },
+    "003": {
+      "add": {
+        "endpoint": "POST /api/v2/memory/add",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drinks__003",
+          "messages": [
+            {
+              "sender_id": "003",
+              "sender_name": "小满",
+              "role": "user",
+              "timestamp": 1797811906507,
+              "content": "饮品偏好 我晚上只喝热乌龙茶。"
+            }
+          ],
+          "async_mode": false
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "8248c83b1ada422288004ba305df0c54",
+          "data": {
+            "message_count": 1,
+            "status": "accumulated"
+          }
+        }
+      },
+      "flush": {
+        "endpoint": "POST /api/v2/memory/flush",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "session_id": "drinks__003"
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "204bf3ab80134364a657e56468dd079f",
+          "data": {
+            "status": "extracted"
+          }
+        }
+      },
+      "search": {
+        "endpoint": "POST /api/v2/memory/search",
+        "request": {
+          "app_id": "voiceprint_showcase",
+          "project_id": "default",
+          "user_id": "003",
+          "query": "饮品偏好 我平时喝什么？",
+          "method": "keyword",
+          "top_k": 1,
+          "include_profile": true
+        },
+        "sent": true,
+        "status_code": 200,
+        "ok": true,
+        "response": {
+          "request_id": "a82b93bfaba740089683f022a4c021da",
+          "data": {
+            "episodes": [
+              {
+                "id": "003_ep_20261221_00000001",
+                "user_id": "003",
+                "app_id": "voiceprint_showcase",
+                "project_id": "default",
+                "session_id": "drinks__003",
+                "timestamp": "2026-12-21T00:11:46.507000Z",
+                "sender_ids": [
+                  "003"
+                ],
+                "summary": "饮品偏好 我晚上只喝热乌龙茶。",
+                "subject": "发言记录",
+                "episode": "饮品偏好 我晚上只喝热乌龙茶。",
+                "type": "Conversation",
+                "score": 0.2769135534763336,
+                "atomic_facts": []
+              }
+            ],
+            "profiles": [],
+            "agent_cases": [],
+            "agent_skills": [],
+            "unprocessed_messages": []
+          }
+        }
+      }
+    }
+  }
+}

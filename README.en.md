@@ -5,15 +5,14 @@
 </p>
 
 <p align="center">
-  <strong>One microphone, two people, different answers.</strong><br>
-  Match the voice, search by EverOS user ID and check the original statement.
+  <strong>One microphone, many voices.</strong><br>
+  Recognize each speaker locally, retrieve their memories by EverOS ID and answer aloud.
 </p>
 
 <p align="center">
-  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en"><strong>Try the demo ↗</strong></a> &nbsp;·&nbsp;
-  <a href="#ask-the-same-question-as-two-people">Scenarios</a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en"><strong>Live preview ↗</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
-  <a href="#four-devices-one-voice">Device simulations</a> &nbsp;·&nbsp;
+  <a href="#four-devices-one-voice">Device demos</a> &nbsp;·&nbsp;
   <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
   <a href="#the-coffee-test">Voice setup</a> &nbsp;·&nbsp;
   <a href="#where-your-data-goes">Data flow</a> &nbsp;·&nbsp;
@@ -22,21 +21,25 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en.jpg" width="960" alt="Maya matches user 001 and retrieves her commitment to track the Android crash rate.">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-en-v2.webp" width="960" alt="Lin Yue, Zhou Yan and Xiaoman in the full-screen particle room.">
   </a>
 </p>
 
+[**Open the particle room**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) · [Devices](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) · [Five recorded examples](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en)
+
+Choose **Ask all 3 the same question** to hear three drink preferences. The room matches features from synthetic Mandarin clips and replays [recorded EverOS results](web/room-traces.json). Personal voice and keyboard trials use temporary browser storage. Optional dictation may send audio to the browser’s speech provider.
+
 ## Ask the same question as two people
 
-Play Maya’s question and switch to Jules. The same device recalls a different record for each speaker. Select **Guest** to see the previous result clear and the search skipped.
+In the [five recorded examples](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en), play Maya’s question and switch to Jules. The same device recalls a different record for each speaker. Select **Guest** to see the previous result clear and the search skipped.
 
 | Open a scene | Same question | Maya · 001 | Jules · 002 |
 | --- | --- | --- | --- |
-| [**Voiceprint**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release) | What did I agree to follow up on? | Track the crash rate | Compare clean installs and upgrades |
-| [**Shared car**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive) | What are my driving settings? | 21 °C, avoid highways | 23 °C, prefer highways |
-| [**Smart glasses**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#glasses) | Which space did I park in? | B2, space 18, east elevator | B3, space 26, west elevator |
-| [**PC**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#pc) | Which slide did I leave open? | Slide 6, check crash rates | Slide 8, confirm rollback owner |
-| [**Robot arm**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#robot) | Where should my part go? | Left, clear of the instrument | Right, next to the fixture |
+| [**Voiceprint**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) | What did I agree to follow up on? | Track the crash rate | Compare clean installs and upgrades |
+| [**Shared car**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) | What are my driving settings? | 21 °C, avoid highways | 23 °C, prefer highways |
+| [**Smart glasses**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses) | Which space did I park in? | B2, space 18, east elevator | B3, space 26, west elevator |
+| [**PC**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc) | Which slide did I leave open? | Slide 6, check crash rates | Slide 8, confirm rollback owner |
+| [**Robot arm**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot) | Where should my part go? | Left, clear of the instrument | Right, next to the fixture |
 
 Open **How the result was found** to follow the original `sender_id` through extraction and compare the search `user_id` with the returned record. Drag any particle model to rotate it.
 
@@ -44,8 +47,8 @@ Adjust the temperature, attach a parking photo, bookmark slide 7 or send a part 
 
 | Experience | What runs |
 | --- | --- |
-| [Sample replay](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) | The browser matches precomputed acoustic features from synthetic Mandarin clips. It selects [recorded requests and responses](web/everos-traces.json) from EverOS Open Source 1.8.0. The script supplies the text, with verbatim summaries. |
-| [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#studio) | Select a speaker or enroll up to three voices, review the text and submit it. On GitHub Pages the notes stay in page memory until reload. Optional dictation may send audio to the browser’s speech provider. |
+| [Sample replay](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en) | The browser matches precomputed acoustic features from synthetic Mandarin clips. It selects [recorded requests and responses](web/everos-traces.json) from EverOS Open Source 1.8.0. The script supplies the text, with verbatim summaries. |
+| [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#studio) | Select a speaker or enroll up to three voices, review the text and submit it. On GitHub Pages the notes stay in page memory until reload. Optional dictation may send audio to the browser’s speech provider. |
 | [Local live trial](#quick-start) | Use the same UI with a temporary EverOS server. It writes, extracts and searches your own notes using verbatim summaries and keyword search. No model key is needed. |
 | [Full voice room](#the-coffee-test) | CAM++ and FunASR run on your computer. Connect EverOS Cloud or a self-hosted server for persistent memory. |
 
@@ -224,7 +227,7 @@ This standalone version retains transcript import from the local room and the mu
 
 [Watch the standalone simulations · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
 
-Try the [standalone simulations ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html?manual=1) in your browser (no install needed), open [web/devices.html](web/devices.html) offline after cloning, or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
+Try the [standalone simulations ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) in your browser (no install needed), open [web/devices.html](web/devices.html) offline after cloning, or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
 
 <details>
 <summary>Explore all four simulations</summary>

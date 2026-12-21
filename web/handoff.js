@@ -324,11 +324,13 @@ if (example) {
   $("#exampleLink").textContent = "Open current room";
   $("#exampleLink").href = "/handoff";
   if (!isLocal) {
-    const base = new URLSearchParams(location.search).get("lang") === "en" ? "../?lang=en" : "../";
-    $("#exampleLink").href = base + "#drive";
+    const params = new URLSearchParams(location.search);
+    const fromExamples = params.get("source") === "showcase";
+    const base = "../" + (fromExamples ? "showcase.html" : "") + (params.get("lang") === "en" ? "?lang=en" : "");
+    $("#exampleLink").href = fromExamples ? base + "#drive" : "devices.html";
     $("#exampleLink").textContent = "Device demos ↗";
-    $("#back").href = base + "#release";
-    $("#back").textContent = "Showcase ↗";
+    $("#back").href = fromExamples ? base + "#release" : base;
+    $("#back").textContent = fromExamples ? "Showcase ↗" : "3D room ↗";
   }
   $("#draftLabel").textContent = "Example  /  Editable draft";
   const values = ["Android rollout", "Hold at 10%. The crash rate is 0.7%, above the 0.5% limit.", "Priya",

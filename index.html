@@ -1,165 +1,901 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EverOS Voiceprint · 声纹识别与四种设备记忆</title>
-  <meta name="description" content="用两位说话人的合成语音，核对声纹匹配和 EverOS 开源版的个人记忆检索。也可以用自己的麦克风试一试。">
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="web/showcase.css">
-  <script defer src="web/voice-engine.js"></script>
-  <script defer src="web/device-art.js"></script>
-  <script defer src="web/room.js"></script>
-  <script defer src="web/scenes.js"></script>
-  <script defer src="web/memory.js"></script>
-  <script defer src="web/showcase.js"></script>
-  <script defer src="web/device-trial.js"></script>
-  <script defer src="web/studio.js"></script>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<script>
+  // Keep shared links working, including changes to the hash in an open tab.
+  function routeRoomLinks() {
+    const scene = location.hash.slice(1);
+    if (["drive", "cockpit", "glasses", "pc", "robot"].includes(scene)) {
+      location.replace("web/devices.html" + location.search + "#" + (scene === "drive" ? "cockpit" : scene));
+    } else if (scene === "studio") {
+      location.replace("showcase.html" + location.search + "#studio");
+    }
+  }
+  routeRoomLinks();
+  window.addEventListener("hashchange", routeRoomLinks);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EverOS Voiceprint · 3D Voice Memory Flow</title>
+<meta name="description" content="One microphone, many voices. Step into the 3D particle room with your voice in 3 seconds, watch isolated EverOS memory recall, or deploy locally for CAM++ & FunASR.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060709;
+  --surface:#0f1014;
+  --glass:rgba(12,13,16,.58);
+  --glass-strong:rgba(12,13,16,.80);
+  --line:rgba(255,255,255,.075);
+  --line-strong:rgba(255,255,255,.14);
+  --line-gold:rgba(234,213,176,.44);
+  --ink:#f3f0e9;
+  --muted:#7d8088;
+  --silver:#c3c6cd;
+  --gold:#e6d1ab;
+  --gold-bright:#faedd6;
+  --rec:#e59d84;
+  --mono:"SF Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,dialog{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0;transition:background-color .2s,border-color .2s,color .2s,opacity .22s,transform .16s,filter .18s}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* ---------- Fullscreen Panoramic Acoustic Stage ---------- */
+.app{
+  position:relative;
+  min-height:100dvh;
+  height:100dvh;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  overflow:hidden;
+  background:radial-gradient(ellipse 72% 60% at 50% 41%, #12141a 0%, #060709 74%);
+}
+/* Whisper-subtle optical film grain (prevents dark banding, adds machined matte texture) */
+.app::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  opacity:.012;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.app > *{min-width:0}
+.stage{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  background:radial-gradient(ellipse 105% 88% at 50% 42%, #090b10 0%, #050608 62%, #020304 100%);
+}
+.stage::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 84% 70% at 50% 40%, transparent 52%, rgba(2,3,5,.62) 100%),
+    linear-gradient(to bottom, rgba(3,4,6,.56) 0%, transparent 13%, transparent 68%, rgba(4,5,7,.82) 92%, #040507 100%);
+}
+#gl{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#gl.drag{cursor:grabbing}
+.labels{position:absolute;inset:0;z-index:3;pointer-events:none}
+.lab{
+  position:absolute;
+  left:0;
+  top:0;
+  transform:translate(-50%,-100%);
+  pointer-events:auto;
+  cursor:pointer;
+  text-align:center;
+  white-space:nowrap;
+  padding:3px 9px 5px;
+  border-radius:999px;
+  transition:opacity .28s,background-color .2s;
+  text-shadow:0 2px 12px rgba(0,0,0,.95);
+}
+.lab:hover{background:rgba(255,255,255,.045)}
+.lab b{display:block;font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--silver);transition:color .28s}
+.lab span{display:block;font-family:var(--mono);font-size:9.5px;color:rgba(195,198,205,.46);letter-spacing:.12em}
+.lab.selected b,.lab.lit b{color:var(--gold-bright)}
+.lab.lit span{color:var(--gold)}
+.lab.dim{opacity:.44}
+.lab.core{pointer-events:none;transform:translate(-50%,2px)}
+.lab.core b{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:rgba(195,198,205,.48)}
+.lab.core.lit b{color:var(--gold)}
+.lab.core span{margin-top:2px;font-size:10.5px;color:var(--gold-bright);letter-spacing:.08em}
+.empty3d{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1;color:var(--muted);font-size:13px;text-align:center}
+
+/* ---------- De-boxed Architectural Top Bar ---------- */
+.topbar{
+  position:relative;
+  z-index:3;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:12px;
+  padding:15px 28px 8px;
+  pointer-events:none;
+}
+.topbar > *{pointer-events:auto;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:14.5px;font-weight:560;letter-spacing:-.015em;color:var(--ink)}
+.mode-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.06em;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.mode-pill::before{
+  content:"";
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 8px rgba(230,209,171,.65);
+}
+.mode-pill.live{color:var(--rec)}
+.mode-pill.live::before{background:var(--rec);box-shadow:0 0 10px rgba(229,157,132,.85)}
+
+/* Borderless precision sequence bar */
+.flowbar{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:2px 0;
+}
+.fstep{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 2px;
+  font-size:11.5px;
+  letter-spacing:.02em;
+  color:rgba(255,255,255,.36);
+  transition:color .26s;
+  white-space:nowrap;
+}
+.fstep i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.2);transition:background-color .26s,box-shadow .26s}
+.fstep::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-1px;
+  height:1.5px;
+  background:linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  opacity:0;
+  transform:scaleX(.4);
+  transition:opacity .28s,transform .28s;
+}
+.fstep.done{color:rgba(255,255,255,.68)}
+.fstep.done i{background:rgba(255,255,255,.65)}
+.fstep.active{color:var(--gold-bright)}
+.fstep.active i{background:var(--gold-bright);box-shadow:0 0 9px var(--gold)}
+.fstep.active::after{opacity:1;transform:scaleX(1)}
+.farrow{
+  display:inline-block;
+  width:14px;
+  height:1px;
+  font-size:0;
+  color:transparent;
+  background:rgba(255,255,255,.13);
+  user-select:none;
+}
+
+.navright{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.navlink{font-size:12px;color:var(--muted);text-decoration:none;transition:color .2s;white-space:nowrap}
+.navlink:hover{color:var(--ink)}
+.deploy-pill{
+  font-size:12px;
+  color:var(--gold);
+  padding:2px 0;
+  border-bottom:1px solid rgba(230,209,171,.3);
+  white-space:nowrap;
+}
+.deploy-pill:hover{color:var(--gold-bright);border-bottom-color:var(--gold-bright)}
+.langbtn{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--muted);
+  border-left:1px solid var(--line);
+  padding:1px 0 1px 12px;
+}
+.langbtn:hover{color:var(--gold-bright)}
+
+/* ---------- Sculptural Dialogue & Open Leica Lock Telemetry ---------- */
+.mid{
+  position:relative;
+  z-index:2;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+  padding:0 24px 12px;
+}
+.dialogue{
+  width:min(800px,100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  text-align:center;
+  pointer-events:none;
+}
+/* Borderless precision telemetry strip */
+.utterance-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:2px 4px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--gold);
+  letter-spacing:.1em;
+  opacity:0;
+  transform:translateY(4px);
+  transition:opacity .26s,transform .26s,color .22s;
+  text-shadow:0 2px 10px rgba(0,0,0,.95);
+}
+.utterance-badge.show{opacity:1;transform:none}
+.utterance-badge.warn{color:var(--rec)}
+.utterance-badge .score{color:var(--silver);letter-spacing:.02em;font-family:var(--sans);font-size:12px}
+.utterance-badge .score:empty{display:none}
+
+/* Razor-sharp horizontal cosine telemetry scale */
+.lock-bars{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding-left:12px;
+  border-left:1px solid rgba(255,255,255,.14);
+}
+.lbar{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:10.5px;
+  letter-spacing:.03em;
+  color:rgba(195,198,205,.46);
+  transition:color .25s;
+}
+.lbar.win{color:var(--gold-bright)}
+.lbar-track{
+  width:36px;
+  height:2px;
+  border-radius:99px;
+  background:rgba(255,255,255,.11);
+  overflow:hidden;
+}
+.lbar-fill{
+  display:block;
+  height:100%;
+  border-radius:99px;
+  background:rgba(255,255,255,.32);
+  transition:width .38s cubic-bezier(.16,1,.3,1);
+}
+.lbar.win .lbar-fill{
+  background:var(--gold-bright);
+  box-shadow:0 0 8px rgba(250,237,214,.6);
+}
+
+.speech-line{
+  font-size:clamp(21px,2.3vw,29px);
+  font-weight:420;
+  letter-spacing:-.022em;
+  line-height:1.25;
+  color:#f6f3ec;
+  text-shadow:0 4px 28px rgba(0,0,0,.95);
+  min-height:1.25em;
+}
+.speech-line.fade-in{animation:speechIn .32s cubic-bezier(.16,1,.3,1)}
+@keyframes speechIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* Smoked glass banner with luminous left gold hairline */
+.reply-card{
+  pointer-events:auto;
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  max-width:min(760px,100%);
+  padding:9px 16px;
+  border-radius:8px;
+  background:linear-gradient(90deg, rgba(230,209,171,.11) 0%, rgba(13,14,17,.74) 36%, rgba(13,14,17,.62) 100%);
+  border:1px solid rgba(255,255,255,.075);
+  border-top-color:rgba(255,255,255,.14);
+  border-left:2px solid var(--gold);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 12px 34px rgba(0,0,0,.52);
+  color:var(--gold-bright);
+  font-size:13.5px;
+  font-weight:440;
+  text-align:left;
+  animation:popIn .26s cubic-bezier(.16,1,.3,1);
+}
+.reply-card.miss{
+  background:linear-gradient(90deg, rgba(229,157,132,.09) 0%, rgba(13,14,17,.76) 36%, rgba(13,14,17,.64) 100%);
+  border-left-color:var(--rec);
+  color:var(--silver);
+}
+.reply-tag{
+  flex:none;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.12em;
+  color:var(--gold);
+  padding-right:10px;
+  border-right:1px solid rgba(255,255,255,.11);
+}
+.reply-card.miss .reply-tag{color:var(--rec)}
+.replay-mini{
+  flex:none;
+  margin-left:2px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.05em;
+  color:var(--muted);
+  border-left:1px solid rgba(255,255,255,.11);
+  padding-left:11px;
+}
+.replay-mini:hover{color:var(--gold-bright)}
+@keyframes popIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Bottom Gallery Dock & Open Precision Acoustic Trays ---------- */
+.dock{
+  position:relative;
+  z-index:3;
+  width:min(1080px,calc(100% - 36px));
+  margin:0 auto 14px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:center;
+}
+
+/* 3 open architectural acoustic trays (top specular edge, zero heavy 4-sided boxing) */
+.vaults{
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+.vault{
+  position:relative;
+  text-align:left;
+  padding:10px 14px 11px;
+  border-radius:2px 2px 10px 10px;
+  background:linear-gradient(180deg, rgba(255,255,255,.034) 0%, rgba(255,255,255,.008) 100%);
+  border:none;
+  border-top:1px solid rgba(255,255,255,.095);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+  cursor:pointer;
+  transition:background .28s,opacity .28s,border-color .28s;
+}
+/* Luminous tapered champagne top hairline for selected/active tray */
+.vault::before{
+  content:"";
+  position:absolute;
+  top:-1px;
+  left:0;
+  right:0;
+  height:1px;
+  background:linear-gradient(90deg, transparent 0%, rgba(248,233,204,.86) 30%, rgba(248,233,204,.86) 70%, transparent 100%);
+  opacity:0;
+  transition:opacity .28s;
+  pointer-events:none;
+}
+.vault:hover{background:linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.012) 100%)}
+.vault.selected::before{opacity:.52}
+.vault.selected{background:linear-gradient(180deg, rgba(230,209,171,.065) 0%, rgba(230,209,171,.012) 100%)}
+.vault.active::before{opacity:1;box-shadow:0 0 12px rgba(235,213,174,.55)}
+.vault.active{background:linear-gradient(180deg, rgba(230,209,171,.105) 0%, rgba(230,209,171,.018) 72%, transparent 100%)}
+.vault.isolated{opacity:.54}
+.vault.isolated .vault-state{color:rgba(195,198,205,.82)}
+.vault.isolated:hover{opacity:.84}
+.vault.you-card{border-top-color:rgba(230,209,171,.36)}
+.vault-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.vault-who{display:flex;align-items:baseline;gap:7px;min-width:0}
+.vault-name{font-size:13px;font-weight:540;letter-spacing:.01em;color:var(--ink)}
+.vault.active .vault-name,.vault.selected .vault-name{color:var(--gold-bright)}
+.vault-id{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:rgba(195,198,205,.46)}
+.vault.active .vault-id{color:var(--gold)}
+.vault-right{display:flex;align-items:center;gap:8px;flex:none}
+.vault-state{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.vault.writing .vault-state,.vault.reading .vault-state{color:var(--gold-bright)}
+.strip{display:flex;align-items:flex-end;gap:2.5px;height:14px;opacity:.72}
+.strip i{
+  width:2px;
+  border-radius:1px;
+  background:rgba(195,198,205,.52);
+  min-height:2px;
+  transform-origin:bottom;
+  will-change:transform;
+}
+.vault.active .strip,.vault.selected .strip{opacity:.95}
+.vault.active .strip i,.vault.selected .strip i{background:linear-gradient(to top, rgba(230,209,171,.42), var(--gold-bright))}
+.mem-list{display:flex;flex-wrap:wrap;gap:6px;min-height:22px;align-items:center;justify-content:space-between}
+.mem-tags{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
+.mem-chip{
+  font-size:11.5px;
+  line-height:1.3;
+  color:var(--silver);
+  padding:2px 8px;
+  border-radius:5px;
+  background:rgba(255,255,255,.032);
+  border:1px solid rgba(255,255,255,.08);
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  transition:border-color .24s,background-color .24s,color .24s,box-shadow .24s;
+}
+.mem-chip.fresh{
+  color:var(--gold-bright);
+  border-color:rgba(240,220,185,.56);
+  background:rgba(230,209,171,.14);
+  animation:chipFlash .85s ease-out;
+}
+/* Luminous glass-gold highlight instead of flat solid khaki block */
+.mem-chip.matched{
+  color:#fcf3e3;
+  background:rgba(230,209,171,.17);
+  border-color:rgba(245,227,194,.68);
+  box-shadow:0 0 16px rgba(230,209,171,.2);
+  font-weight:500;
+}
+.mem-empty{font-size:11px;color:rgba(255,255,255,.28)}
+.mini-act{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--gold);
+  border-bottom:1px solid rgba(230,209,171,.36);
+  padding:1px 0;
+  white-space:nowrap;
+}
+.mini-act:hover{color:var(--gold-bright);border-bottom-color:var(--gold-bright)}
+.mini-act.recording{color:#12100d;background:var(--rec);border-bottom:none;border-radius:999px;padding:2px 8px}
+.carry-link{
+  font-size:11px;
+  letter-spacing:.02em;
+  color:var(--gold);
+  opacity:.82;
+  white-space:nowrap;
+}
+.carry-link:hover{opacity:1;color:var(--gold-bright)}
+@keyframes chipFlash{0%{transform:translateY(-3px);opacity:0;background:rgba(248,233,204,.32)}100%{transform:none;opacity:1}}
+
+/* Machined Champagne-Titanium Spotlight Island */
+.island{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  justify-content:center;
+  max-width:100%;
+  padding:5px 7px;
+  border-radius:999px;
+  background:rgba(12,13,16,.78);
+  border:1px solid rgba(255,255,255,.095);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11), 0 16px 44px rgba(0,0,0,.66);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.hero-cta{
+  height:34px;
+  padding:0 17px;
+  border-radius:999px;
+  background:linear-gradient(180deg, #f6e7ca 0%, #d8be90 100%);
+  color:#11100d;
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 0 24px rgba(230,209,171,.2);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+}
+.hero-cta:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-.5px)}
+.hero-cta.recording{background:linear-gradient(180deg, #f2b19a 0%, #d98d73 100%);color:#12100d}
+.hero-cta .pulse-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.hero-cta.recording .pulse-dot{animation:recPulse 1s ease-in-out infinite}
+@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+
+.pill-act{
+  height:32px;
+  padding:0 13px;
+  border-radius:999px;
+  border:1px solid transparent;
+  background:rgba(255,255,255,.045);
+  color:var(--ink);
+  font-size:12px;
+  font-weight:480;
+  white-space:nowrap;
+}
+.pill-act:hover:not(:disabled){border-color:rgba(255,255,255,.14);color:var(--gold-bright);background:rgba(255,255,255,.08)}
+.pill-act.gold{border-color:rgba(230,209,171,.36);color:var(--gold-bright);background:rgba(230,209,171,.1)}
+.sep{width:1px;height:16px;background:rgba(255,255,255,.1);flex:none;margin:0 2px}
+.icon-btn{
+  height:30px;
+  padding:0 10px;
+  border-radius:999px;
+  color:rgba(255,255,255,.5);
+  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+}
+.icon-btn:hover{color:var(--ink);background:rgba(255,255,255,.055)}
+.icon-btn[aria-pressed=true]{color:var(--gold-bright);background:rgba(230,209,171,.11)}
+.icon-btn .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* Expandable on-demand keyboard composer popover (floats above island without shifting layout!) */
+.composer-pop{
+  position:absolute;
+  left:50%;
+  bottom:78px;
+  transform:translateX(-50%);
+  z-index:10;
+  width:min(760px,100%);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:9px 11px;
+  border-radius:14px;
+  background:rgba(14,15,19,.96);
+  border:1px solid var(--line-gold);
+  box-shadow:0 14px 40px rgba(0,0,0,.78);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  animation:popUp .18s ease-out;
+}
+@keyframes popUp{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+.seg{
+  display:inline-flex;
+  padding:2px;
+  border-radius:999px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  flex:none;
+}
+.seg button{padding:4px 11px;border-radius:999px;font-size:12px;font-weight:520;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#14120e;font-weight:600}
+.sayform{display:flex;align-items:center;gap:6px;flex:1 1 220px;min-width:0}
+.sayinput{
+  flex:1;
+  min-width:0;
+  height:30px;
+  padding:0 12px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(0,0,0,.38);
+  color:var(--ink);
+  font-size:12px;
+}
+.sayinput::placeholder{color:rgba(255,255,255,.36)}
+.sayinput:focus{border-color:var(--line-gold);outline:none}
+.sendbtn{
+  height:30px;
+  padding:0 13px;
+  border-radius:999px;
+  background:var(--gold);
+  color:#14120e;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.sendbtn:hover{background:var(--gold-bright)}
+.presets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
+.chip{
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.03);
+  color:var(--silver);
+  font-size:11px;
+  white-space:nowrap;
+}
+.chip:hover{border-color:var(--line-gold);color:var(--gold-bright);background:rgba(223,199,163,.1)}
+
+/* Bottom Trace & Honest Scope Bar */
+.trace{
+  position:relative;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:2px 4px 0;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:rgba(195,198,205,.44);
+}
+.trace-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.trace-line b{color:var(--gold);font-weight:500}
+.trace-right{display:flex;align-items:center;gap:14px;flex:none}
+.trace-toggle{font-family:var(--mono);font-size:10.5px;color:rgba(195,198,205,.46);white-space:nowrap}
+.trace-toggle:hover{color:var(--gold-bright)}
+.trace-link{font-family:var(--sans);font-size:11px;color:rgba(230,209,171,.78);white-space:nowrap}
+.trace-link:hover{color:var(--gold-bright);text-decoration:underline}
+.jsonbox{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:24px;
+  z-index:12;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:12px;
+  background:rgba(11,12,15,.96);
+  border:1px solid var(--line-gold);
+  box-shadow:0 -14px 40px rgba(0,0,0,.78);
+  backdrop-filter:blur(16px);
+  max-height:220px;
+  overflow:auto;
+}
+.jsonbox pre{margin:0;font-family:var(--mono);font-size:11px;line-height:1.45;color:var(--silver);white-space:pre-wrap;word-break:break-word}
+.jsonbox h3{margin:0 0 4px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+
+/* ---------- Online vs Local Full Version Sheet ---------- */
+dialog.sheet{
+  width:min(680px,92vw);
+  max-height:88dvh;
+  overflow:auto;
+  padding:24px;
+  border-radius:16px;
+  background:#121317;
+  border:1px solid var(--line-gold);
+  box-shadow:0 24px 70px rgba(0,0,0,.75);
+  color:var(--ink);
+}
+dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.sheet-head h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.015em}
+.sheet-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.sheet-close{font-family:var(--mono);font-size:12px;color:var(--muted);padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.sheet-close:hover{color:var(--gold);border-color:var(--line-gold)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.col{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.col.full{background:rgba(223,199,163,.06);border-color:var(--line-gold)}
+.col-tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.col.full .col-tag{color:var(--gold)}
+.col h3{margin:0 0 10px;font-size:15px;font-weight:600}
+.col ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--silver)}
+.col li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.col li b{color:var(--ink);font-weight:560}
+.col li .mk{flex:none;font-family:var(--mono);color:var(--gold)}
+.col li .mk.dim{color:var(--muted)}
+.deploy-box{padding:14px 16px;border-radius:12px;background:#0a0b0d;border:1px solid var(--line)}
+.deploy-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.os-tabs{display:inline-flex;gap:4px;padding:2px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.os-tabs button{padding:3px 10px;border-radius:999px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.os-tabs button[aria-pressed=true]{background:var(--gold);color:#14120e;font-weight:600}
+.copy-btn{font-family:var(--mono);font-size:11px;color:var(--gold-bright);border:1px solid var(--line-gold);background:rgba(223,199,163,.12);border-radius:999px;padding:4px 12px}
+.copy-btn:hover{background:rgba(223,199,163,.22)}
+.cmd{margin:0;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--gold-bright);overflow-x:auto;white-space:pre}
+.sheet-foot{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.sheet-foot a{color:var(--gold);text-decoration:none}
+.sheet-foot a:hover{text-decoration:underline}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .topbar{grid-template-columns:1fr auto;padding:12px 16px 8px}
+  .flowbar{grid-column:1/-1;justify-self:center;order:3;overflow-x:auto;max-width:100%}
+  .dock{width:calc(100% - 20px);margin-bottom:10px}
+  .island{border-radius:16px}
+}
+@media (max-width:720px){
+  .app{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column}
+  .stage{position:relative;height:44vh;min-height:300px;max-height:410px;flex:none;order:2}
+  .stage::after{
+    background:
+      radial-gradient(ellipse 75% 68% at 50% 48%, transparent 38%, rgba(6,7,9,.72) 100%),
+      linear-gradient(to bottom, rgba(6,7,9,.52) 0%, transparent 18%, transparent 72%, rgba(6,7,9,.98) 100%);
+  }
+  .topbar{order:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 4px;width:100%}
+  .mode-pill{display:none}
+  .navright{gap:10px}
+  .navlink,.deploy-pill{font-size:11px}
+  .langbtn{padding-left:8px}
+  .flowbar{order:3;width:100%;justify-content:space-between;flex-wrap:nowrap;gap:2px;padding:4px 2px}
+  .farrow{display:none}
+  .fstep{font-size:10.5px;padding:3px 2px;gap:4px}
+  .mid{order:3;padding:0 14px 10px;width:100%}
+  .dialogue{width:100%}
+  .utterance-badge{max-width:100%;font-size:10px;gap:6px}
+  .lock-bars{border-left:none;padding-left:0;gap:8px;flex-wrap:wrap;justify-content:center}
+  .lbar-track{width:26px}
+  .speech-line{font-size:19px}
+  .reply-card{font-size:13px;padding:8px 12px;flex-wrap:wrap}
+  .replay-mini{border-left:none;padding-left:0}
+  .dock{order:4;width:100%;max-width:100%;padding:0 12px 16px;margin:0}
+  .island{order:-2;width:100%;border-radius:14px;padding:8px}
+  .composer-pop{position:static;transform:none;order:-1;padding:8px;animation:popIn .18s ease-out}
+  .vaults{grid-template-columns:1fr;gap:7px}
+  .vault{padding:9px 12px}
+  .sep{display:none}
+  .chip{white-space:normal;text-align:left;line-height:1.3}
+  .trace{flex-wrap:wrap;gap:4px}
+  .jsonbox{position:static;grid-template-columns:1fr;max-height:220px}
+  .compare{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<header>
-  <div class="wrap bar">
-    <a class="brand" href="#release" aria-label="EverOS Voiceprint"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>EverOS <span>Voiceprint</span></a>
-    <nav aria-label="Showcases">
-      <a href="#release" data-en="Voiceprint">声纹识别</a>
-      <a href="#drive" data-en="Car">智能座舱</a>
-      <a href="#glasses" data-en="Glasses">智能眼镜</a>
-      <a href="#pc" data-en="PC">电脑</a>
-      <a href="#robot" data-en="Robot arm">机械臂</a>
+<div class="app">
+  <div class="stage">
+    <canvas id="gl" aria-hidden="true" title="Drag to rotate · Double-click to reset"></canvas>
+    <div class="labels" id="labels"></div>
+    <div class="empty3d" id="empty3d" hidden>WebGL preview unavailable</div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>EverOS Voiceprint</h1>
+      <span class="mode-pill" id="modeBadge" data-i18n="badgeDemo">浏览器体验版</span>
+    </div>
+
+    <div class="flowbar" id="flowbar" role="status" aria-live="polite">
+      <span class="fstep" data-step="speak"><i></i><span data-i18n="stepSpeak">说话 · 声纹识别</span></span>
+      <span class="farrow">→</span>
+      <span class="fstep" data-step="store"><i></i><span data-i18n="stepStore">存入 EverOS</span></span>
+      <span class="farrow">→</span>
+      <span class="fstep" data-step="recall"><i></i><span data-i18n="stepRecall">按 ID 检索</span></span>
+      <span class="farrow">→</span>
+      <span class="fstep" data-step="reply"><i></i><span data-i18n="stepReply">吐出回答</span></span>
+    </div>
+
+    <nav class="navright" aria-label="Links">
+      <a class="navlink" href="web/devices.html" id="navDevicesLink" data-i18n="navDevices">四设备 ↗</a>
+      <a class="navlink" href="web/handoff.html" data-i18n="navHandoff">交接 ↗</a>
+      <button class="deploy-pill" id="openSheetTop" type="button" data-i18n="btnLocalFull">本地完整版 ↗</button>
+      <button class="langbtn" id="langBtn" type="button">EN</button>
     </nav>
-    <div class="tools">
-      <a id="studioLink" href="#studio" data-en="Try your voice">亲自试试</a>
-      <a id="github" href="https://github.com/cyfyifanchen/EverOS-VoicePrint" target="_blank" rel="noopener">GitHub ↗</a>
-      <button id="local" data-en="Run locally">本地运行</button>
-      <button id="language">EN</button>
+  </header>
+
+  <main class="mid">
+    <div class="dialogue">
+      <div class="utterance-badge" id="badge">
+        <span id="badgeWho"></span>
+        <span class="score" id="badgeMeta"></span>
+        <span class="lock-bars" id="lockBars" hidden></span>
+      </div>
+      <div class="speech-line" id="speechLine"></div>
+      <div class="reply-card" id="replyCard" hidden>
+        <span class="reply-tag" id="replyTag">EVEROS</span>
+        <span id="replyText"></span>
+        <button class="replay-mini" id="replayBtn" type="button" hidden></button>
+      </div>
+    </div>
+  </main>
+
+  <section class="dock" aria-label="Interactive controls">
+    <div class="vaults" id="vaults"></div>
+
+    <!-- Expandable custom keyboard composer (hidden by default for clean hero gallery look) -->
+    <div class="composer-pop" id="composerPop" hidden>
+      <div class="seg" role="group" aria-label="Mode">
+        <button type="button" id="modeRemember" aria-pressed="true" data-i18n="modeRemember">记住 Remember</button>
+        <button type="button" id="modeAsk" aria-pressed="false" data-i18n="modeAsk">提问 Ask</button>
+      </div>
+      <form class="sayform" id="sayForm" autocomplete="off">
+        <input class="sayinput" id="sayInput" maxlength="120" type="text">
+        <button class="sendbtn" id="sendBtn" type="submit"></button>
+      </form>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <!-- Minimal Spotlight Floating Pill -->
+    <div class="island" id="island">
+      <!-- Demo-mode hero buttons -->
+      <button class="hero-cta" id="stepInBtn" type="button">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="stepInLabel">走进房间 · 3 秒亲测</span>
+      </button>
+      <button class="pill-act" id="compareBtn" type="button" data-i18n="btnCompareAll">三人轮问同一句</button>
+
+      <!-- Live-mic hero buttons (shown once user steps into room) -->
+      <button class="hero-cta" id="liveMicAction" type="button" hidden>
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="liveMicLabel">开口说一句话</span>
+      </button>
+      <button class="pill-act gold" id="liveAskSelfBtn" type="button" hidden data-i18n="btnAskSelf">🎙 自己问一句</button>
+      <button class="pill-act" id="liveIsolationBtn" type="button" hidden data-i18n="btnTestIsolation">⚡ 测隐私隔离</button>
+      <button class="icon-btn" id="exitLiveBtn" type="button" hidden data-i18n="btnExitLive">退出房间</button>
+
+      <span class="sep" aria-hidden="true"></span>
+
+      <button class="icon-btn" id="composerBtn" type="button" aria-expanded="false" data-i18n="btnType">键盘输入</button>
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" data-i18n="btnSoundOff">静音</button>
+      <button class="icon-btn" id="autoBtn" type="button" aria-pressed="true"><span class="dot"></span><span data-i18n="btnAuto">自动</span></button>
+    </div>
+
+    <div class="trace">
+      <div class="trace-line" id="traceLine"></div>
+      <label class="trace-link" id="dictateOption" hidden><input type="checkbox" id="dictate"> <span data-i18n="dictate"></span></label>
+      <div class="trace-right">
+        <button class="trace-link" id="openSheetFoot" type="button" data-i18n="traceDeploy">想要真 CAM++ 与真 EverOS？部署本地版 ↗</button>
+        <button class="trace-toggle" id="jsonToggle" type="button" aria-expanded="false">JSON ▾</button>
+      </div>
+    </div>
+
+    <div class="jsonbox" id="jsonBox" hidden>
+      <div><h3 id="reqHead">Input</h3><pre id="reqJson">{}</pre></div>
+      <div><h3 id="resHead">Result</h3><pre id="resJson">{}</pre></div>
+    </div>
+  </section>
+</div>
+
+<dialog class="sheet" id="deploySheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <div>
+      <h2 id="sheetTitle" data-i18n="sheetTitle">线上体验版 vs 本地部署完整版</h2>
+      <p class="sheet-sub" data-i18n="sheetSub">线上页面让你零安装即刻体验整条声纹记忆流程；需要高精度深度模型与真实 EverOS 持久化，一条命令部署到本地即可。</p>
+    </div>
+    <button class="sheet-close" id="closeSheet" type="button" data-i18n="sheetClose">关闭</button>
+  </div>
+
+  <div class="compare">
+    <div class="col">
+      <div class="col-tag" data-i18n="colOnlineTag">当前页面 · 零安装</div>
+      <h3 data-i18n="colOnlineTitle">浏览器即时体验版</h3>
+      <ul id="onlineList"></ul>
+    </div>
+    <div class="col full">
+      <div class="col-tag" data-i18n="colLocalTag">推荐 · 完整能力</div>
+      <h3 data-i18n="colLocalTitle">本地部署完整版（本仓库）</h3>
+      <ul id="localList"></ul>
     </div>
   </div>
-</header>
-<main class="wrap">
-  <section id="cases">
-    <div class="heading">
-      <h1 id="headline"></h1>
-      <p id="intro"></p>
-    </div>
-    <div id="loading" role="status" data-en="Loading samples…">正在加载样本…</div>
-    <div id="content" hidden>
-      <div class="workspace">
-        <section class="stage" aria-label="Voice samples">
-          <div class="topline"><span class="mono" id="scene"></span><span id="sampleLabel" data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
-          <div id="modelArea">
-            <canvas id="art" tabindex="0"></canvas>
-            <div id="meeting" hidden>
-              <canvas id="gl" tabindex="0" aria-label="Maya · Jules"></canvas>
-              <div id="labels" aria-hidden="true"></div>
-              <div id="empty3d" hidden></div>
-            </div>
-          </div>
-          <div id="previewHint" role="status" hidden></div>
-          <div class="player">
-            <button type="button" id="play" class="play" aria-pressed="false"><span></span></button>
-            <div class="track"><strong id="question"></strong><div class="wave" aria-hidden="true"></div></div>
-            <time class="mono" id="length"></time>
-          </div>
-          <div class="voices">
-            <button data-clip="0">Maya</button><button data-clip="1">Jules</button>
-            <button data-clip="2" data-en="Guest">未登记访客</button>
-          </div>
-        </section>
-        <section class="result" id="recorded">
-          <div aria-live="polite" aria-atomic="true">
-            <div class="topline"><span class="caption" data-en="Voice match">声纹匹配</span><span id="match" class="mono"></span></div>
-            <h2 id="owner"></h2>
-            <div class="recall">
-              <div class="topline"><span class="caption" id="resultLabel"></span><span class="mono" id="filter"></span></div>
-              <h2 id="answer"></h2>
-              <p id="detail"></p>
-            </div>
-            <div id="evidence">
-              <div class="topline"><span class="caption" id="when"></span><button id="original" class="text-link"></button></div>
-              <blockquote id="source"></blockquote>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="primary" id="tryDevice"></button>
-            <button id="swap"></button>
-            <button id="compare" data-en="Compare both">并排对比</button>
-          </div>
-        </section>
-        <section class="result" id="practice" hidden>
-          <div class="topline"><span id="practiceLabel"></span><button class="text-link" id="leaveTrial" data-en="Back to replay">返回回放</button></div>
-          <h2 id="task"></h2>
-          <form id="deviceForm">
-            <div id="fields"></div>
-            <div id="prior" aria-live="polite"></div>
-            <div class="actions">
-              <button class="primary" id="commitTrial"></button>
-              <button id="editTrial" type="button"></button>
-              <button id="resetTrial" type="button" data-en="Clear">清空</button>
-            </div>
-          </form>
-        </section>
+
+  <div class="deploy-box">
+    <div class="deploy-head">
+      <div class="os-tabs" role="group" aria-label="OS">
+        <button type="button" id="osUnix" aria-pressed="true">macOS / Linux</button>
+        <button type="button" id="osWin" aria-pressed="false">Windows PowerShell</button>
       </div>
-      <p id="audioStatus" class="warning" role="status" hidden></p>
-      <details id="inspect">
-        <summary><b data-en="How the result was found">查看检索依据</b><span id="route" class="mono"></span></summary>
-        <div class="inspector">
-          <div><p id="method"></p><p id="scores" class="mono"></p><p id="provenance"></p></div>
-          <div id="requests">
-            <div class="steps">
-              <button data-step="add" data-en="Write">写入</button>
-              <button data-step="flush" data-en="Extract">提取</button>
-              <button data-step="search" data-en="Search">检索</button>
-            </div>
-            <pre id="trace" tabindex="0"></pre>
-          </div>
-        </div>
-      </details>
-      <div class="foot">
-        <p id="notice"></p>
-        <a id="extend"></a>
-      </div>
+      <button class="copy-btn" id="copyCmd" type="button" data-i18n="btnCopy">复制命令</button>
     </div>
-  </section>
-  <section id="sandbox" hidden>
-    <div class="heading">
-      <h1 data-en="One question, different answers">同一个问题，换个人来问</h1>
-      <p id="scope"></p>
-    </div>
-    <div class="workspace studio">
-      <section class="stage">
-        <div class="topline"><span class="caption" data-en="Select a speaker">选择说话人</span><button id="clear" data-en="Clear session">清空本次体验</button></div>
-        <div class="voices"><button data-person="0"></button><button data-person="1"></button><button data-person="2"></button></div>
-        <div class="micPanel">
-          <div id="meter" aria-hidden="true"></div>
-          <p id="status" role="status"></p>
-          <div class="actions">
-            <button id="enroll"></button><button id="identify" data-en="Match voice">识别说话人</button>
-            <button id="stop" hidden data-en="Finish recording">结束录音</button>
-            <button id="cancel" hidden data-en="Cancel">取消</button>
-          </div>
-        </div>
-        <div>
-          <label class="opt"><input type="checkbox" id="dictate"><span data-en="Use browser dictation when recording">录音时启用浏览器转写</span></label>
-          <p class="dim" data-en="Optional. The browser may send audio to its speech provider. Get consent before recording. A voice match is not authentication.">转写可选，浏览器可能把录音发给语音服务商。请征得同意后再录音。声纹匹配不能用来验证身份。</p>
-        </div>
-      </section>
-      <section class="result">
-        <div class="topline"><span class="caption" id="modeLabel"></span><span id="personalId" class="mono"></span></div>
-        <form id="turn">
-          <div class="steps"><button type="button" id="save" data-en="Remember">记住</button><button type="button" id="ask" data-en="Ask">提问</button></div>
-          <label id="prompt" for="input"></label>
-          <textarea id="input" rows="2" maxlength="300" required></textarea>
-          <button type="button" class="text-link" id="example"></button>
-          <button class="primary" id="send"></button>
-        </form>
-        <div id="feedback" role="status"></div>
-        <div class="actions"><button id="read" class="text-link" hidden data-en="Read aloud">朗读结果</button><button id="transfer" class="text-link" hidden data-en="Use in device demos →">带到设备模拟 →</button></div>
-      </section>
-    </div>
-    <p class="foot" id="tip"></p>
-  </section>
-</main>
-<dialog id="dialog"><div class="topline"><h2 id="dialogTitle"></h2><form method="dialog"><button data-en="Close">关闭</button></form></div><div id="dialogBody"></div></dialog>
-<noscript>请启用 JavaScript 来体验声纹匹配。 Enable JavaScript to try voice matching.</noscript>
+    <pre class="cmd" id="deployCmd"></pre>
+  </div>
+
+  <div class="sheet-foot">
+    <span data-i18n="sheetNote">首次启动自动创建 Python 3.11 环境并拉取 3D-Speaker 与 FunASR 模型，接入 EverOS Cloud 或自托管开源版即可持久化。</span>
+    <a id="samplesLink" href="showcase.html" data-i18n="samplesLink">五场景回放 ↗</a>
+    <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint#快速开始" target="_blank" rel="noopener" id="sheetRepoLink" data-i18n="sheetRepo">查看完整文档与源码 ↗</a>
+  </div>
+</dialog>
+
+<script src="web/voice-engine.js?v=12"></script>
+<script src="web/memory.js"></script>
+<script src="web/playground.js?v=13"></script>
 </body>
 </html>

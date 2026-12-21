@@ -127,9 +127,10 @@ def run(directory, serve):
         from starlette.middleware.trustedhost import TrustedHostMiddleware
 
         api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
-        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        page = (ROOT / "showcase.html").read_text(encoding="utf-8")
         page = page.replace('<html lang="zh-CN">', '<html lang="zh-CN" data-backend="everos">')
 
+        @api.get("/showcase.html", response_class=HTMLResponse)
         @api.get("/", response_class=HTMLResponse)
         def home():
             return page
@@ -149,7 +150,17 @@ def run(directory, serve):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serve", action="store_true", help="Serve a disposable local EverOS sandbox")
+    parser.add_argument("--room", action="store_true", help="Record the original three-speaker room")
     args = parser.parse_args()
+    if args.room:
+        # The keyword index needs a shared topic for the short Chinese question.
+        PEOPLE = [("001", "林月"), ("002", "周言"), ("003", "小满")]
+        CASES = {"drinks": (
+            "饮品偏好 我平时喝什么？",
+            "饮品偏好 我喜欢喝热拿铁，不要加糖。",
+            "饮品偏好 我一般喝冰美式，少冰。",
+            "饮品偏好 我晚上只喝热乌龙茶。",
+        )}
     saved = Path.cwd()
     with tempfile.TemporaryDirectory() as tmp:
         try:
@@ -158,6 +169,6 @@ if __name__ == "__main__":
             os.chdir(saved)
     if args.serve:
         sys.exit(0)
-    path = ROOT / "web" / "everos-traces.json"
+    path = ROOT / "web" / ("room-traces.json" if args.room else "everos-traces.json")
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Validated {len(CASES)*len(PEOPLE)} single-owner search results. Wrote {path}")

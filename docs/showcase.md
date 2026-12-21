@@ -1,6 +1,6 @@
 # How the Voiceprint showcase works
 
-[Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#release) · [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#drive) · [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#glasses) · [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#pc) · [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#robot) · [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en#studio)
+[Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) · [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) · [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses) · [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc) · [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot) · [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#studio)
 
 ## Run the demo in a meeting
 
@@ -28,7 +28,7 @@ The public GitHub Pages site serves static files. It runs voice comparison local
 | Matching | The browser compares [precomputed features](../web/samples.json) from the MP3s using [the same matcher](../web/memory.js) as the microphone. The question and original statement must match the same reference. The top cosine similarity must reach 0.90 and lead by 0.045. These demonstration settings do not measure real-world accuracy. |
 | Write and extraction | The [capture script](../scripts/capture_showcase.py) submits the scripts as text. It uses EverOS Open Source 1.8.0 with an extraction adapter that copies the original text as the summary. No ASR, generative model, embedding provider or reranker takes part in the recording. |
 | Recall | EverOS stores all five topics for both speakers in the same project before any question is submitted. Each search uses a user ID, a keyword query and a limit of one. The capture fails on a missing, wrong-topic or wrong-owner result. The page formats the summary and exposes the original request and response. |
-| Other examples | The [standalone device page](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html?manual=1) supports imported transcripts from the voice room. The [handoff](handoff.md) shows fictional sources and exports a real local Markdown file. Neither online example writes to EverOS or controls hardware. |
+| Other examples | The [standalone device page](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) supports imported transcripts from the voice room. The [handoff](handoff.md) shows fictional sources and exports a real local Markdown file. Neither online example writes to EverOS or controls hardware. |
 
 ## Try custom inputs
 
@@ -59,3 +59,14 @@ node --test tests/showcase.test.cjs tests/voice-engine.test.cjs
 ```
 
 The first command exercises EverOS through its in-process ASGI API and replaces the trace JSON. Request IDs, timestamps and scores may vary. The second uses FFmpeg to decode all 27 public [release clips](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v2) at 16 kHz and rebuild the features and waveform envelopes. You can pass a directory containing the original showcase MP3s. Feature values can vary slightly with the decoder. No personal audio is needed.
+
+## Three-speaker particle room
+
+The [original room](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) uses its own [recorded calls](../web/room-traces.json) and [voice features](../web/room-samples.json). Each speaker has a synthetic enrollment clip, statement and question. The Mandarin question is short, so the capture script adds the shared topic 饮品偏好 to each statement and query before keyword indexing. English text translates these examples. Keyboard input and microphone trials in the room use local notes. The JSON panel identifies whether the result came from the page or from a recording.
+
+To reproduce the room data, use the same tools with the room flag.
+
+```bash
+uv run scripts/capture_showcase.py --room
+node scripts/sample_features.cjs --room
+```

@@ -5,16 +5,6 @@
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Device demos · EverOS Voiceprint</title>
-<script>
-  // Keep downloaded files, the local voice room and one-time transfers standalone.
-  if (/^https?:$/.test(location.protocol) && location.pathname.endsWith("/web/devices.html")) {
-    const query = new URLSearchParams(location.search);
-    if (query.get("carry") !== "1" && query.get("manual") !== "1") {
-      const scene = ["#glasses", "#pc", "#robot"].includes(location.hash) ? location.hash : "#drive";
-      location.replace("../" + location.search + scene);
-    }
-  }
-</script>
 <style>
 :root{color-scheme:dark;--bg:#0d0e10;--line:#2b2c2d;--ink:#eceae5;--ash:#a5a5a3;--gold:#dfc7a3;--mono:"SF Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -141,7 +131,7 @@ dialog p{margin:14px 0}
 <body>
 <header>
   <h1>EverOS Voiceprint<span>Device demos</span></h1>
-  <div class="row">Simulation<a id="roomLink" class="link" href="../">Showcase ↗</a><a id="handoffLink" class="link" href="handoff.html">Project handoff ↗</a><button id="reset" class="link">Reset</button></div>
+  <div class="row">Simulation<a id="roomLink" class="link" href="../">3D room ↗</a><a id="handoffLink" class="link" href="handoff.html">Project handoff ↗</a><button id="reset" class="link">Reset</button></div>
 </header>
 <main>
   <nav aria-label="Choose a device">

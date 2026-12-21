@@ -225,7 +225,7 @@ $("#local").onclick = () => {
 $("#tryDevice").onclick = () => {
   stopAudio();
   $("#audioStatus").hidden = true;
-  if (scene === "release") location.href = "web/handoff.html?example=1&speaker=" + result.hit.user_id + t("", "&lang=en");
+  if (scene === "release") location.href = "web/handoff.html?example=1&source=showcase&speaker=" + result.hit.user_id + t("", "&lang=en");
   else deviceTrial.enter();
 };
 $("#play").onclick = () => listen("question", samples[clip][scene]);
