@@ -29,6 +29,8 @@
 
 Choose **Ask all 3 the same question** to hear three drink preferences. The room matches features from synthetic Mandarin clips and replays [recorded EverOS results](web/room-traces.json). Personal voice and keyboard trials use temporary browser storage. Optional dictation may send audio to the browser’s speech provider.
 
+Preset replies use short audio clips generated with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS). Serena speaks Mandarin and Aiden speaks English. To hear a custom note, choose **Local voice** to download the [Kokoro model and runtime](docs/showcase.md#spoken-replies) (about 370 MB). The browser synthesizes the text locally without a TTS API key.
+
 ## Ask the same question as two people
 
 In the [five recorded examples](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en), play Maya’s question and switch to Jules. The same device recalls a different record for each speaker. Select **Guest** to see the previous result clear and the search skipped.

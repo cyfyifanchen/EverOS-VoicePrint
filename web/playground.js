@@ -60,7 +60,6 @@ const I18N = {
     sendRemember: "写入记忆",
     sendAsk: "提问召回",
     replyPrefix: "你之前说过：",
-    replyMiss: (name, id) => `没有找到 ${name}（${id}）的相关记忆。`,
     replyTagHit: id => `EVEROS · ${id}`,
     replyTagMiss: id => `NO MATCH · ${id}`,
     traceDemoHint: "拖动旋转视角 · 双击复位 · 点击任意人像切换说话人",
@@ -179,7 +178,6 @@ const I18N = {
     sendRemember: "Remember",
     sendAsk: "Ask",
     replyPrefix: "You told me: ",
-    replyMiss: (name, id) => `No matching note for ${name} (${id}).`,
     replyTagHit: id => `EVEROS · ${id}`,
     replyTagMiss: id => `NO MATCH · ${id}`,
     traceDemoHint: "Drag to orbit · Double-click to reset · Click any figure to switch speaker",
@@ -257,7 +255,7 @@ let selectedSlot = 0;
 let autoPlaying = !reduce;
 let soundEnabled = false;
 let composerOpen = false;
-let lastReply = null;
+const answerPlayer = new AnswerVoice.Player($("#replayBtn"));
 let turnToken = 0;
 let autoTimer = null;
 let scriptIndex = 0;
@@ -331,20 +329,7 @@ function sfxStore() { playTone(261.6, 392.0, 0.24, 0.036, "triangle", 0); playTo
 function sfxRecall() { playTone(392.0, 587.3, 0.22, 0.036, "sine", 0); playTone(784.0, 784.0, 0.24, 0.022, "sine", 0.09); }
 function sfxMiss() { playTone(220, 185, 0.13, 0.03, "sine", 0); }
 
-function speakText(text) {
-  if (!soundEnabled || !window.speechSynthesis) return;
-  try {
-    const voice = speechSynthesis.getVoices().find(v => v.localService && v.lang.startsWith(lang));
-    if (!voice) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice;
-    u.lang = voice.lang;
-    u.rate = 1.04;
-    speechSynthesis.speak(u);
-  } catch {}
-}
-function stopSpeech() { try { window.speechSynthesis?.cancel(); } catch {} }
+function stopSpeech() { answerPlayer.stop(); }
 
 /* ---------- 49° Panoramic Top-Down 3D Particle Room + 3-Segment EverOS Core ---------- */
 const DEG = Math.PI / 180;
@@ -1624,7 +1609,7 @@ function clearTrace() {
   $("#reqHead").textContent = lang === "zh" ? "输入" : "Input";
   $("#resHead").textContent = lang === "zh" ? "结果" : "Result";
   $("#reqJson").textContent = $("#resJson").textContent = "{}";
-  lastReply = null;
+  answerPlayer.set(null);
   $("#replyCard").hidden = true;
 }
 
@@ -2083,21 +2068,19 @@ async function runTurn(turnMode, slot, text, explicitTag = null, scripted = fals
   else sfxMiss();
 
   const replyCard = $("#replyCard");
-  const replyText = matches.length
-    ? (t().replyPrefix + matches[0].text)
-    : t().replyMiss(sp.name, sp.id);
-
-  lastReply = replyText;
+  const reply = AnswerVoice.answer(matches[0]?.text ?? null, lang);
+  if (!reply.url) reply.text = t().replyPrefix + reply.text;
+  answerPlayer.set(reply, lang, t().replay);
   replyCard.className = "reply-card" + (matches.length ? "" : " miss");
   $("#replyTag").textContent = !matches.length ? t().replyTagMiss(sp.id) : row ? t().replyTagHit(sp.id) : "LOCAL · " + sp.id;
-  $("#replyText").textContent = replyText;
-  $("#replayBtn").hidden = !("speechSynthesis" in window);
+  $("#replyText").textContent = reply.text;
   replyCard.hidden = false;
 
-  speakText(replyText);
   renderVaults();
-
+  if (soundEnabled) answerPlayer.play();
   await wait(1100);
+  if (token !== turnToken) return;
+  await answerPlayer.idle();
   if (token !== turnToken) return;
   G.beamPower = 0.2;
   G.targetCore = 0.28;
@@ -2109,6 +2092,7 @@ async function runCompareAllThree() {
   stopAuto();
   soundEnabled = true;
   renderIsland();
+  answerPlayer.warm(lang);
   const steps = t().script;
   // Ensure all 3 demo vaults have their base preference before rapid-fire Ask
   for (let i = 0; i < 3; i++) {
@@ -2124,6 +2108,8 @@ async function runCompareAllThree() {
     await runTurn("ask", slot, q, null, true);
     if (turnToken !== runId + slot + 1) return;
     await wait(900);
+    if (turnToken !== runId + slot + 1) return;
+    await answerPlayer.idle();
     if (turnToken !== runId + slot + 1) return;
   }
 }
@@ -2152,7 +2138,10 @@ async function stepAuto() {
   const generation = turnToken + 1;
   await runTurn(current.mode, current.slot, current.text, current.tag || null, true);
   if (!autoPlaying || liveMode || generation !== turnToken) return;
-  autoTimer = setTimeout(stepAuto, current.mode === "ask" ? 1650 : 880);
+  autoTimer = setTimeout(async () => {
+    await answerPlayer.idle();
+    if (generation === turnToken) stepAuto();
+  }, current.mode === "ask" ? 1650 : 880);
 }
 
 function startAuto(fromScratch = false) {
@@ -2241,16 +2230,15 @@ $("#soundBtn").onclick = () => {
   if (!soundEnabled) stopSpeech();
   else {
     sfxLock();
-    if (lastReply) speakText(lastReply);
+    answerPlayer.play();
   }
 };
 
 $("#replayBtn").onclick = () => {
-  if (lastReply) {
-    soundEnabled = true;
-    renderIsland();
-    speakText(lastReply);
-  }
+  if (answerPlayer.finish) return stopSpeech();
+  soundEnabled = true;
+  renderIsland();
+  answerPlayer.play(true);
 };
 
 $("#jsonToggle").onclick = () => {
@@ -2261,6 +2249,7 @@ $("#jsonToggle").onclick = () => {
 };
 
 $("#langBtn").onclick = () => {
+  ++turnToken;
   stopSpeech();
   const wasAuto = autoPlaying;
   lang = lang === "zh" ? "en" : "zh";
@@ -2301,6 +2290,7 @@ $("#copyCmd").onclick = async () => {
 window.addEventListener("keydown", e => {
   if (e.key === "Escape" && composerOpen) setComposerOpen(false);
 });
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopSpeech(); });
 window.addEventListener("pagehide", () => { stopCapture(); stopSpeech(); });
 
 /* ---------- Boot ---------- */

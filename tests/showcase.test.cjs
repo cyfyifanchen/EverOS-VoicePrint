@@ -93,3 +93,86 @@ test("the original room matches all three statements and the common drink questi
     assert.equal(row.decision.rows.length, 3);
   }
 });
+
+const {answer, Player, lines} = require("../web/answer-voice.js");
+
+test("spoken answers are selected by exact note and language, never speaker or keyword", () => {
+  const urls = new Set();
+  for (const [lang, key, note, text] of lines) {
+    const result = answer(note, lang);
+    assert.equal(result.text, text);
+    assert.ok(result.url.endsWith("/reply-v1-" + lang + "-" + key + ".mp3"));
+    urls.add(result.url);
+  }
+  assert.equal(urls.size, 20);
+  const drinks = require("../web/room-traces.json").drinks;
+  for (const row of Object.values(drinks)) {
+    const note = row.add.request.messages[0].content.replace(/^饮品偏好 /, "");
+    assert.ok(answer(note, "zh").url);
+  }
+  for (const note of ["我喜欢喝热拿铁，要加糖。", "I like hot lattes without sugar.", "private/path?x=1"]) {
+    assert.deepEqual(answer(note, "zh"), {text: note, url: null});
+  }
+  assert.match(answer(null, "en").url, /en-miss/);
+});
+
+test("replay waits for audio, clears stale callbacks and recovers from playback errors", async t => {
+  global.document = {hidden: false};
+  t.after(() => { delete global.document; });
+  const button = {}, player = new Player(button);
+  const reply = answer(null, "zh");
+  const clip = {play: async () => {}, pause() { this.paused = true; }};
+  player.clips.set(reply.url, clip);
+  player.set(reply, "zh", "重听");
+  player.play();
+  clip.onplaying();
+  const stale = clip.onended;
+  let done = false;
+  const pending = player.idle().then(() => { done = true; });
+  await Promise.resolve();
+  assert.equal(done, false);
+  player.stop();
+  await pending;
+  assert.equal(clip.paused, true);
+  assert.equal(clip.currentTime, 0);
+  player.play();
+  stale();
+  assert.ok(player.finish);
+  clip.onended();
+  await player.idle();
+  assert.equal(button.textContent, "重听");
+  clip.play = async () => { throw Error("blocked"); };
+  await player.play();
+  assert.match(button.textContent, /重试/);
+  player.set(null);
+  assert.equal(button.hidden, true);
+});
+
+test("custom text needs opt-in and a cancelled worker cannot speak an old note", async t => {
+  global.document = {hidden: false};
+  let worker;
+  global.AudioContext = class { async resume() {} };
+  global.Worker = class {
+    constructor() { worker = this; }
+    postMessage(text) { this.text = text; }
+    terminate() { this.stopped = true; }
+  };
+  t.after(() => {
+    delete global.document;
+    delete global.Worker;
+    delete global.AudioContext;
+  });
+  const button = {}, player = new Player(button);
+  player.set(answer("my own note", "en"), "en", "Replay");
+  await player.play();
+  assert.equal(worker, undefined);
+  assert.match(button.textContent, /370 MB/);
+  const playback = player.play(true);
+  assert.equal(worker.text, "my own note");
+  player.set(null);
+  await playback;
+  assert.equal(worker.stopped, true);
+  worker.onmessage({data: {ready: true}});
+  assert.equal(player.ready, false);
+  assert.equal(player.buffer, null);
+});

@@ -29,6 +29,8 @@
 
 点击「三人轮问同一句」，看看林月、周言和小满各自喜欢喝什么。自动演示用合成录音的特征比对声纹，展示 [EverOS 运行记录](web/room-traces.json)。亲自录音和键盘输入的内容只保留在当前页面。可选转写可能把音频发送给浏览器的语音服务商。
 
+预设回答由开源 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 提前合成，中文用 Serena，英文用 Aiden。播放时只加载短音频。要朗读自己的文字，可点「本地合成」下载约 370 MB 的 [Kokoro 语音模型和运行库](docs/showcase.md#spoken-replies)。文字在浏览器里合成，无需 TTS 服务密钥。
+
 ## 换个人问同一句话
 
 在[五场景回放](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html)里，先播放 Maya 的提问，再切换到 Jules。两个人共用一套设备，每个人只调出自己留下的记录。选**未登记访客**，页面会清除上一个人的结果并跳过检索。

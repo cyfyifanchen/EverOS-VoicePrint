@@ -19,10 +19,11 @@ window.studio = (() => {
   $("#meter").replaceChildren(...meter);
   const feedback = text => { $("#feedback").textContent = text; };
   const status = text => { $("#status").textContent = text; };
+  const player = new AnswerVoice.Player($("#read"));
   const setReply = text => {
-    window.speechSynthesis?.cancel();
     reply = text;
-    $("#read").hidden = !text || !window.speechSynthesis;
+    const lang = t("zh", "en");
+    player.set(text ? AnswerVoice.answer(text, lang) : null, lang, t("朗读结果", "Read aloud"));
   };
 
   function controls() {
@@ -39,6 +40,7 @@ window.studio = (() => {
   }
 
   function render() {
+    if (reply && !player.finish) setReply(reply);
     $("#scope").textContent = live ?
       t("本机 EverOS 1.8.0 · 提交的文字在本机按人写入和检索。正常关闭服务后清除临时数据。", "Local EverOS 1.8.0 · Submitted text is stored and searched by speaker until normal server shutdown.") :
       t("选择 A 写下一条偏好，换 B 写另一条，再分别提问。文字按人保存在本页，刷新即清空。", "Save a preference for A and another for B. Ask both the same question. Notes stay in this page until reload.");
@@ -94,7 +96,7 @@ window.studio = (() => {
     r.ctx?.close().catch(() => {});
   }
   function cancel() {
-    window.speechSynthesis?.cancel();
+    player.stop();
     const r = recording;
     if (!r) return;
     recording = null;
@@ -288,13 +290,8 @@ window.studio = (() => {
     } catch { feedback(t("当前浏览器无法传递这条文字。", "Storage unavailable. Cannot transfer this note.")); }
   };
   $("#read").onclick = () => {
-    const voice = speechSynthesis.getVoices().find(v => v.localService && v.lang.startsWith(/[\u3400-\u9fff]/.test(reply) ? "zh" : "en"));
-    if (!voice) return feedback(reply + t("（未找到本机语音）", " (Local voice unavailable)"));
-    const line = new SpeechSynthesisUtterance(reply);
-    line.voice = voice;
-    line.lang = voice.lang;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(line);
+    if (player.finish) player.stop();
+    else player.play(true);
   };
   window.addEventListener("pagehide", cancel);
   document.addEventListener("visibilitychange", () => { if (document.hidden) cancel(); });

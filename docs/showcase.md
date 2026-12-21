@@ -70,3 +70,16 @@ To reproduce the room data, use the same tools with the room flag.
 uv run scripts/capture_showcase.py --room
 node scripts/sample_features.cjs --room
 ```
+
+## Spoken replies
+
+The public particle room and **Try your voice** use [a bilingual reply script](../web/answer-voice.js). An exact match with a preset note selects a short MP3. The particle room also has a spoken no-match response. Speaker IDs and keywords alone never select a clip. The original synthetic **inputs** used for voice matching and the EverOS traces are independent of these replies.
+
+- [Qwen3-TTS 1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) (Apache-2.0) generated the preset answers with Serena for Mandarin and Aiden for English. The [release](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v2) hosts the MP3s. The page waits for each answer to finish before advancing. If playback fails, use the retry button next to the text.
+- For other text, the first click on **Local voice** fetches [Kokoro v1.1](https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX) from Hugging Face and the [browser runtime](https://github.com/uzen-zone/kokoro-js) from jsDelivr. Allow about 370 MB and enough memory to run the FP32 model. A web worker synthesizes the note locally using zf_024 or af_maple. The TTS code sends no note text to a speech service. Optional microphone dictation is separate. Subsequent readings reuse the loaded model in this page. Cancelling a download or synthesis stops its worker. On failure, the answer remains readable.
+
+To regenerate the preset audio on Apple Silicon, install uv, Node.js and FFmpeg and run the following command. The [8-bit MLX checkpoint](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit) downloads on first use. Listen to all outputs before publishing. Use new versioned release filenames for changed recordings.
+
+```bash
+uv run scripts/render_replies.py docs/media/replies
+```
