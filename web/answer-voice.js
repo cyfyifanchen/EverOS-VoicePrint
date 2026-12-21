@@ -32,6 +32,23 @@ const AnswerVoice = (() => {
     return {text: entry[3], url: base + "reply-v1-" + lang + "-" + entry[1] + ".mp3"};
   }
 
+  // GitHub's asset redirect uses application/octet-stream. WebKit needs an
+  // explicit media type to decode the MP3 even when the filename ends in .mp3.
+  function mp3(url) {
+    const audio = new Audio();
+    const source = document.createElement("source");
+    source.type = "audio/mpeg";
+    source.src = url;
+    // A source element reports errors on itself. Include failures during preload.
+    source.onerror = () => {
+      audio.dataset.failed = "true";
+      audio.dispatchEvent(new Event("error"));
+    };
+    audio.preload = "auto";
+    audio.appendChild(source);
+    return audio;
+  }
+
   class Player {
     constructor(button) {
       this.button = button;
@@ -41,9 +58,8 @@ const AnswerVoice = (() => {
 
     clip(url) {
       let audio = this.clips.get(url);
-      if (!audio || audio.error) {
-        audio = new Audio(url);
-        audio.preload = "auto";
+      if (!audio || audio.error || audio.dataset?.failed) {
+        audio = mp3(url);
         this.clips.set(url, audio);
       }
       return audio;
@@ -89,7 +105,7 @@ const AnswerVoice = (() => {
           if (this.finish !== finish) return;
           this.finish = null;
           clearTimeout(timer);
-          release?.();
+          release?.(failed);
           this.resetLabel();
           if (failed) {
             this.button.textContent = this.reply.url || this.ready ?
@@ -109,11 +125,11 @@ const AnswerVoice = (() => {
         try {
           if (this.reply.url) {
             const audio = this.clip(this.reply.url);
-            release = () => {
+            release = failed => {
               audio.onended = audio.onerror = audio.onplaying = null;
               audio.pause();
               audio.currentTime = 0;
-              if (audio.error) this.clips.delete(this.reply.url);
+              if (failed) this.clips.delete(this.reply.url);
             };
             watchdog(12000);
             audio.onended = () => finish();
@@ -178,6 +194,6 @@ const AnswerVoice = (() => {
     }
   }
 
-  return {answer, Player, lines};
+  return {answer, Player, lines, mp3};
 })();
 if (typeof module !== "undefined") module.exports = AnswerVoice;

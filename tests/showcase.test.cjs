@@ -176,3 +176,23 @@ test("custom text needs opt-in and a cancelled worker cannot speak an old note",
   assert.equal(player.ready, false);
   assert.equal(player.buffer, null);
 });
+
+test("release media declares the MP3 type and forwards source errors to the player", t => {
+  const {mp3} = require("../web/answer-voice.js");
+  global.document = {createElement: tag => ({tag})};
+  global.Audio = class extends EventTarget {
+    dataset = {};
+    appendChild(child) { this.source = child; }
+  };
+  t.after(() => { delete global.document; delete global.Audio; });
+  const url = answer(null, "en").url;
+  const audio = mp3(url);
+  assert.equal(audio.source.tag, "source");
+  assert.equal(audio.source.type, "audio/mpeg");
+  assert.equal(audio.source.src, url);
+  let failed = false;
+  audio.addEventListener("error", () => { failed = true; });
+  audio.source.onerror();
+  assert.ok(failed);
+  assert.equal(audio.dataset.failed, "true");
+});

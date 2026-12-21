@@ -44,8 +44,7 @@ function prepareQuestion(track) {
   if (navigator.connection?.saveData) return;
   warmup = setTimeout(() => {
     if (!audio && !document.hidden && !deviceTrial.active) {
-      queued = new Audio(media + track.file);
-      queued.preload = "auto";
+      queued = AnswerVoice.mp3(media + track.file);
     }
   }, 450);
 }
@@ -61,7 +60,7 @@ function stopAudio() {
   clearTimeout(timeout);
   clearTimeout(warmup);
   if (queued) {
-    queued.removeAttribute("src");
+    queued.replaceChildren();
     queued.load();
     queued = null;
   }
@@ -71,7 +70,7 @@ function stopAudio() {
   if (audio) {
     audio.onended = audio.onerror = audio.ontimeupdate = audio.onplaying = audio.onwaiting = null;
     audio.pause();
-    audio.removeAttribute("src");
+    audio.replaceChildren();
     audio.load();
   }
   playing = audio = null;
@@ -82,13 +81,13 @@ function stopAudio() {
 }
 function listen(kind, track) {
   const same = playing === kind;
-  const prepared = kind === "question" && queued && !queued.error ? queued : null;
+  const prepared = kind === "question" && queued && !queued.error && !queued.dataset.failed ? queued : null;
   if (prepared) queued = null;
   stopAudio();
   $("#audioStatus").hidden = true;
   if (same) return;
   playing = kind;
-  const a = audio = prepared || new Audio(media + track.file);
+  const a = audio = prepared || AnswerVoice.mp3(media + track.file);
   const fail = () => {
     if (audio !== a) return;
     stopAudio();
