@@ -126,13 +126,20 @@ const AnswerVoice = (() => {
           if (this.reply.url) {
             const audio = this.clip(this.reply.url);
             release = failed => {
-              audio.onended = audio.onerror = audio.onplaying = null;
+              audio.onended = audio.onerror = audio.onplaying = audio.onpause = audio.ontimeupdate = null;
               audio.pause();
               audio.currentTime = 0;
               if (failed) this.clips.delete(this.reply.url);
             };
             watchdog(12000);
             audio.onended = () => finish();
+            // A system media control can pause a clip without firing ended.
+            audio.onpause = () => {
+              if (audio.paused && !audio.ended) finish();
+            };
+            audio.ontimeupdate = () => {
+              if (!audio.paused && audio.currentTime > 0) watchdog(10000);
+            };
             audio.onerror = fail;
             audio.onplaying = () => { playing(); watchdog(10000); };
             audio.play().catch(fail);

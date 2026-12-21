@@ -141,6 +141,17 @@ test("replay waits for audio, clears stale callbacks and recovers from playback 
   clip.onended();
   await player.idle();
   assert.equal(button.textContent, "重听");
+  player.play();
+  clip.paused = true;
+  clip.ended = false;
+  clip.onpause();
+  assert.equal(player.finish, null);
+  assert.equal(button.textContent, "重听");
+  player.play();
+  clip.ended = true;
+  clip.onpause();
+  assert.ok(player.finish);
+  clip.onended();
   clip.play = async () => { throw Error("blocked"); };
   await player.play();
   assert.match(button.textContent, /重试/);

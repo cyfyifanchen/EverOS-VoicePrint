@@ -68,7 +68,7 @@ function stopAudio() {
   G.replying = false;
   $("#play").removeAttribute("aria-busy");
   if (audio) {
-    audio.onended = audio.onerror = audio.ontimeupdate = audio.onplaying = audio.onwaiting = null;
+    audio.onended = audio.onpause = audio.onerror = audio.ontimeupdate = audio.onplaying = audio.onwaiting = null;
     audio.pause();
     audio.replaceChildren();
     audio.load();
@@ -107,6 +107,9 @@ function listen(kind, track) {
   };
   a.onerror = fail;
   a.onended = stopAudio;
+  a.onpause = () => {
+    if (audio === a && a.paused && !a.ended) stopAudio();
+  };
   timeout = setTimeout(fail, 15000);
   if (kind === "question") {
     pressed($("#play"), true);
