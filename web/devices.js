@@ -269,6 +269,7 @@ const isLocal = location.pathname === "/devices" && ["127.0.0.1","localhost","[:
 const room = $("#room");
 $("#roomLink").href = isLocal ? "/" : "../";
 $("#roomLink").textContent = isLocal ? "Voice room ↗" : "3D room ↗";
+if ($("#showcaseLink")) $("#showcaseLink").hidden = isLocal;
 $("#handoffLink").href = isLocal ? "/handoff" : "handoff.html";
 $("#import").hidden = !isLocal;
 $("#close").onclick = () => room.close();

@@ -6,30 +6,32 @@
   <title>EverOS Voiceprint · 声纹识别与四种设备记忆</title>
   <meta name="description" content="用两位说话人的合成语音，核对声纹匹配和 EverOS 开源版的个人记忆检索。也可以用自己的麦克风试一试。">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="web/showcase.css">
-  <script defer src="web/voice-engine.js"></script>
-  <script defer src="web/device-art.js"></script>
+  <link rel="stylesheet" href="web/showcase.css?v=3">
+  <script defer src="web/voice-engine.js?v=12"></script>
+  <script defer src="web/optical-stage.js?v=2"></script>
   <script defer src="web/room.js"></script>
-  <script defer src="web/scenes.js"></script>
+  <script defer src="web/device-art.js?v=3"></script>
+  <script defer src="web/scenes.js?v=2"></script>
   <script defer src="web/memory.js"></script>
   <script defer src="web/answer-voice.js?v=3"></script>
-  <script defer src="web/showcase.js?v=3"></script>
-  <script defer src="web/device-trial.js"></script>
-  <script defer src="web/studio.js?v=2"></script>
+  <script defer src="web/showcase.js?v=4"></script>
+  <script defer src="web/device-trial.js?v=2"></script>
+  <script defer src="web/studio.js?v=3"></script>
 </head>
 <body>
 <header>
   <div class="wrap bar">
-    <a class="brand" href="#release" aria-label="EverOS Voiceprint"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>EverOS <span>Voiceprint</span></a>
+    <a class="brand" id="brandLink" href="./" aria-label="EverOS Voiceprint"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>EverOS <span>Voiceprint</span></a>
     <nav aria-label="Showcases">
-      <a href="#release" data-en="Voiceprint">声纹识别</a>
-      <a href="#drive" data-en="Car">智能座舱</a>
-      <a href="#glasses" data-en="Glasses">智能眼镜</a>
-      <a href="#pc" data-en="PC">电脑</a>
-      <a href="#robot" data-en="Robot arm">机械臂</a>
+      <a href="#release"><em class="idx">01</em><span data-en="Voiceprint">声纹识别</span></a>
+      <a href="#drive"><em class="idx">02</em><span data-en="Car">智能座舱</span></a>
+      <a href="#glasses"><em class="idx">03</em><span data-en="Glasses">智能眼镜</span></a>
+      <a href="#pc"><em class="idx">04</em><span data-en="PC">电脑</span></a>
+      <a href="#robot"><em class="idx">05</em><span data-en="Robot arm">具身机械臂</span></a>
     </nav>
     <div class="tools">
       <a id="studioLink" href="#studio" data-en="Try your voice">亲自试试</a>
+      <a id="roomPageLink" href="./" data-en="3D room ↗">3D 语音房 ↗</a>
       <a id="github" href="https://github.com/cyfyifanchen/EverOS-VoicePrint" target="_blank" rel="noopener">GitHub ↗</a>
       <button id="local" data-en="Run locally">本地运行</button>
       <button id="language">EN</button>
@@ -39,6 +41,7 @@
 <main class="wrap">
   <section id="cases">
     <div class="heading">
+      <div class="heading-meta"><span class="mono" id="scene"></span><span class="dot">·</span><span id="sampleLabel" data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
       <h1 id="headline"></h1>
       <p id="intro"></p>
     </div>
@@ -46,7 +49,6 @@
     <div id="content" hidden>
       <div class="workspace">
         <section class="stage" aria-label="Voice samples">
-          <div class="topline"><span class="mono" id="scene"></span><span id="sampleLabel" data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
           <div id="modelArea">
             <canvas id="art" tabindex="0"></canvas>
             <div id="meeting" hidden>
@@ -56,20 +58,23 @@
             </div>
           </div>
           <div id="previewHint" role="status" hidden></div>
-          <div class="player">
-            <button type="button" id="play" class="play" aria-pressed="false"><span></span></button>
-            <div class="track"><strong id="question"></strong><div class="wave" aria-hidden="true"></div></div>
-            <time class="mono" id="length"></time>
-          </div>
-          <div class="voices">
-            <button data-clip="0">Maya</button><button data-clip="1">Jules</button>
-            <button data-clip="2" data-en="Guest">未登记访客</button>
+          <div class="stage-dock">
+            <div class="player">
+              <button type="button" id="play" class="play" aria-pressed="false"><span></span></button>
+              <div class="track"><strong id="question"></strong><div class="wave" aria-hidden="true"></div></div>
+              <time class="mono" id="length"></time>
+            </div>
+            <div class="voices">
+              <button data-clip="0">Maya</button><button data-clip="1">Jules</button>
+              <button data-clip="2" data-en="Guest">未登记访客</button>
+            </div>
           </div>
         </section>
         <section class="result" id="recorded">
           <div aria-live="polite" aria-atomic="true">
             <div class="topline"><span class="caption" data-en="Voice match">声纹匹配</span><span id="match" class="mono"></span></div>
             <h2 id="owner"></h2>
+            <div id="lockHud" class="lock-hud" aria-hidden="true"></div>
             <div class="recall">
               <div class="topline"><span class="caption" id="resultLabel"></span><span class="mono" id="filter"></span></div>
               <h2 id="answer"></h2>
@@ -87,7 +92,7 @@
           </div>
         </section>
         <section class="result" id="practice" hidden>
-          <div class="topline"><span id="practiceLabel"></span><button class="text-link" id="leaveTrial" data-en="Back to replay">返回回放</button></div>
+          <div class="topline"><span id="practiceLabel" class="mono"></span><button class="text-link" id="leaveTrial" data-en="Back to replay">返回回放</button></div>
           <h2 id="task"></h2>
           <form id="deviceForm">
             <div id="fields"></div>
@@ -123,12 +128,13 @@
   </section>
   <section id="sandbox" hidden>
     <div class="heading">
+      <div class="heading-meta"><span class="mono">STUDIO</span><span class="dot">·</span><span data-en="Voiceprint & Memory Sandbox">声纹与记忆体验台</span></div>
       <h1 data-en="One question, different answers">同一个问题，换个人来问</h1>
       <p id="scope"></p>
     </div>
     <div class="workspace studio">
       <section class="stage">
-        <div class="topline"><span class="caption" data-en="Select a speaker">选择说话人</span><button id="clear" data-en="Clear session">清空本次体验</button></div>
+        <div class="topline"><span class="caption" data-en="Select a speaker">选择说话人</span><button id="clear" class="text-link" data-en="Clear session">清空本次体验</button></div>
         <div class="voices"><button data-person="0"></button><button data-person="1"></button><button data-person="2"></button></div>
         <div class="micPanel">
           <div id="meter" aria-hidden="true"></div>
@@ -139,7 +145,7 @@
             <button id="cancel" hidden data-en="Cancel">取消</button>
           </div>
         </div>
-        <div>
+        <div class="studio-foot">
           <label class="opt"><input type="checkbox" id="dictate"><span data-en="Use browser dictation when recording">录音时启用浏览器转写</span></label>
           <p class="dim" data-en="Optional. The browser may send audio to its speech provider. Get consent before recording. A voice match is not authentication.">转写可选，浏览器可能把录音发给语音服务商。请征得同意后再录音。声纹匹配不能用来验证身份。</p>
         </div>

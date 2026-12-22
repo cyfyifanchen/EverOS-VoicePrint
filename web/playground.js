@@ -12,6 +12,7 @@ const I18N = {
     stepStore: "存入 EverOS",
     stepRecall: "按 ID 检索",
     stepReply: "语音回答",
+    navShowcase: "五场景 ↗",
     navDevices: "四设备 ↗",
     navHandoff: "交接 ↗",
     btnLocalFull: "本地完整版 ↗",
@@ -130,6 +131,7 @@ const I18N = {
     stepStore: "Save to EverOS",
     stepRecall: "Search by ID",
     stepReply: "Spoken reply",
+    navShowcase: "5 scenes ↗",
     navDevices: "Devices ↗",
     navHandoff: "Handoff ↗",
     btnLocalFull: "Run locally ↗",
@@ -1824,6 +1826,7 @@ function applyLocale() {
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   $("#langBtn").textContent = t().langBtn;
   $("#samplesLink").href = lang === "en" ? "showcase.html?lang=en" : "showcase.html";
+  if ($("#navShowcaseLink")) $("#navShowcaseLink").href = lang === "en" ? "showcase.html?lang=en#drive" : "showcase.html#drive";
   document.querySelectorAll("[data-i18n]").forEach(node => {
     const key = node.dataset.i18n;
     if (typeof t()[key] === "string") node.textContent = t()[key];

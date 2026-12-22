@@ -312,8 +312,9 @@ button:disabled{opacity:.38;cursor:default}
 .reply-card{
   pointer-events:auto;
   display:inline-flex;
+  flex-wrap:wrap;
   align-items:center;
-  gap:12px;
+  gap:8px 12px;
   max-width:min(760px,100%);
   padding:9px 16px;
   border-radius:8px;
@@ -774,6 +775,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
     </div>
 
     <nav class="navright" aria-label="Links">
+      <a class="navlink" href="showcase.html#drive" id="navShowcaseLink" data-i18n="navShowcase">五场景 ↗</a>
       <a class="navlink" href="web/devices.html" id="navDevicesLink" data-i18n="navDevices">四设备 ↗</a>
       <a class="navlink" href="web/handoff.html" data-i18n="navHandoff">交接 ↗</a>
       <button class="deploy-pill" id="openSheetTop" type="button" data-i18n="btnLocalFull">本地完整版 ↗</button>
@@ -897,6 +899,6 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 <script src="web/voice-engine.js?v=12"></script>
 <script src="web/memory.js"></script>
 <script src="web/answer-voice.js?v=3"></script>
-<script src="web/playground.js?v=14"></script>
+<script src="web/playground.js?v=15"></script>
 </body>
 </html>

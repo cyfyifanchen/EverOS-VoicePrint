@@ -267,6 +267,11 @@ def device_art_script():
     return FileResponse(ROOT / "web" / "device-art.js", media_type="text/javascript")
 
 
+@app.get("/optical-stage.js")
+def optical_stage_script():
+    return FileResponse(ROOT / "web" / "optical-stage.js", media_type="text/javascript")
+
+
 @app.get("/handoff")
 def handoff_page():
     return FileResponse(ROOT / "web" / "handoff.html")

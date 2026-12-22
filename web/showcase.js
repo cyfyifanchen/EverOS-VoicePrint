@@ -65,7 +65,7 @@ function stopAudio() {
     queued = null;
   }
   draw?.playback(null);
-  G.replying = false;
+  setMeetingReplying(false);
   $("#play").removeAttribute("aria-busy");
   if (audio) {
     audio.onended = audio.onpause = audio.onerror = audio.ontimeupdate = audio.onplaying = audio.onwaiting = null;
@@ -102,7 +102,7 @@ function listen(kind, track) {
     if (audio !== a) return;
     $("#play").removeAttribute("aria-busy");
     if (kind === "note") $("#original").textContent = t("停止播放", "Stop playback");
-    if (scene === "release" && G.ok) G.replying = true;
+    if (scene === "release") setMeetingReplying(true);
     else draw?.playback(a, track.wave);
   };
   a.onerror = fail;
@@ -169,6 +169,23 @@ function renderCase() {
   $("#match").classList.toggle("miss", !winner);
   $("#match").textContent = t("相似度 ", "Similarity ") + decision.rows[0].score.toFixed(3);
   $("#owner").textContent = winner ? message.sender_name + "  ·  " + winner.id : t("未识别出说话人", "No matching speaker");
+  const lockHud = $("#lockHud");
+  if (lockHud) {
+    lockHud.replaceChildren(...decision.rows.map(r => {
+      const row = element("span", "");
+      const isWin = winner && winner.slot === r.slot;
+      row.className = "lock-row" + (isWin ? " win" : !winner && r === decision.rows[0] ? " miss" : "");
+      const name = element("span", ["Maya", "Jules"][r.slot] + " " + r.score.toFixed(3));
+      const trackBar = element("span", "");
+      trackBar.className = "lock-bar";
+      const fill = element("i", "");
+      fill.style.width = Math.max(8, Math.round(r.score * 100)) + "%";
+      trackBar.append(fill);
+      row.append(name, trackBar);
+      return row;
+    }));
+  }
+  $(".recall")?.classList.toggle("miss", !winner);
   $("#resultLabel").textContent = winner ? t("EverOS 记忆回放", "EverOS memory replay") : t("检索已跳过", "Search skipped");
   $("#filter").textContent = winner ? "user_id = " + hit.user_id : "";
   const content = winner && words(result);
@@ -185,8 +202,9 @@ function renderCase() {
   $("#swap").classList.toggle("primary", !winner);
   $("#notice").textContent = t("浏览器用合成录音的特征匹配声纹。记忆来自 EverOS 开源版运行记录，设备动作仅为模拟。", "The browser matches synthetic voice features. EverOS results are recorded. Device actions are simulated.");
   const next = Object.keys(cases)[(Object.keys(cases).indexOf(scene) + 1) % Object.keys(cases).length];
+  const nextLabel = $('nav a[href="#' + next + '"] span')?.textContent || $('nav a[href="#' + next + '"]').textContent;
   $("#extend").href = "#" + next;
-  $("#extend").textContent = t("下一个场景 · ", "Next · ") + $('nav a[href="#' + next + '"]').textContent + " →";
+  $("#extend").textContent = t("下一个场景 · ", "Next · ") + nextLabel + " →";
   inspect();
   $("#loading").hidden = true;
   $("#content").hidden = false;
@@ -255,6 +273,9 @@ function route() {
     n.textContent = t(n.dataset.zh, n.dataset.en);
   });
   $("#language").textContent = t("EN", "中文");
+  const roomHref = english ? "./?lang=en" : "./";
+  if ($("#roomPageLink")) $("#roomPageLink").href = roomHref;
+  if ($("#brandLink")) $("#brandLink").href = roomHref;
   $$("nav a, #studioLink").forEach(a => {
     if (a.hash === "#" + scene) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");

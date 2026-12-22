@@ -36,7 +36,7 @@ window.studio = (() => {
     $("#enroll").hidden = $("#identify").hidden = waiting;
     $("#identify").disabled ||= !people.some(p => p.embedding);
     for (const el of [$("#send"), $("#example"), input, $("#enroll")]) el.disabled ||= blocked;
-    $("#transfer").hidden = !person().notes.length || live || blocked || mode !== "ask" || !!reply;
+    $("#transfer").hidden = !person().notes.length || live || blocked || mode !== "ask";
   }
 
   function render() {

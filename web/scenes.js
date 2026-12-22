@@ -1,6 +1,7 @@
 "use strict";
 
-// Each page shares the same player, routing, evidence and comparison controls.
+// Each page shares the same optical WebGL stage, voice matcher, verified EverOS
+// evidence drawer, and comparison controls.
 const cases = {
   release: {
     code: "01   /   VOICEPRINT",
@@ -49,57 +50,62 @@ const cases = {
   }
 };
 
-// Reuse the full voice room renderer. Stop its render loop outside the meeting.
-const slots = ["001", "002", "guest", null, null], labelNodes = [];
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let lastLit = null, spokeAt = 0, hearing = false, liveSpeaker = null, micLevel = 0;
-let roomReady = false;
+// Scene 01 uses the shared 27-deg volumetric optical-DoF room stage so it matches
+// the flagship index.html particle room; falls back to 2D Canvas when WebGL is absent.
+const slots = ["001", "002", "guest"];
+let opticalRoom = null;
+let roomInitAttempted = false;
 
 function pauseMeeting() {
-  G.paused = true;
-  cancelAnimationFrame(G.animation);
-  G.replying = false;
+  opticalRoom?.pause();
+  if (typeof G === "object") G.replying = false;
+}
+
+function setMeetingReplying(on) {
+  opticalRoom?.setState({replying: Boolean(on)});
+  if (typeof G === "object") G.replying = Boolean(on);
 }
 
 function meeting(speaker) {
-  if (!roomReady) {
-    roomReady = true;
-    G.compact = G.showSelection = true;
+  if (!roomInitAttempted) {
+    roomInitAttempted = true;
+    if (typeof OpticalStage === "object") {
+      opticalRoom = OpticalStage.createRoomStage($("#gl"), $("#labels"), {
+        onSelect(slot) {
+          if (typeof clip === "number" && slot !== clip && !deviceTrial.active) {
+            clip = slot;
+            renderCase();
+          }
+        },
+      });
+    }
     $("#gl").addEventListener("webglcontextlost", () => {
-      showRoomFallback();
+      opticalRoom?.pause();
+      opticalRoom = null;
       if (scene === "release") paintScene(result.hit);
     });
-    $("#gl").onkeydown = e => {
-      if (e.key === "Home") { G.yaw = 0; G.pitch = HOME_PITCH; }
-      else if (e.key === "ArrowRight") G.yaw += .16;
-      else if (e.key === "ArrowLeft") G.yaw -= .16;
-      else return;
-      e.preventDefault();
-    };
-    try { initGL(); } catch { showRoomFallback(); }
-    G.form.set([.7, .7, .7, 0, 0]);
-    for (const [i, name] of ["Maya", "Jules", "Guest"].entries()) {
-      const label = element("span", name);
-      label.dataset.slot = i;
-      labelNodes.push(label);
-      $("#labels").append(label);
-    }
   }
-  labelNodes[2].textContent = t("访客", "Guest");
-  if (!G.ok) {
-    // Render the same geometry on the 2D canvas when WebGL is unavailable.
+  const activeSlot = speaker === "001" ? 0 : speaker === "002" ? 1 : 2;
+  const matched = Boolean(speaker);
+  if (!opticalRoom) {
     $("#meeting").hidden = true;
     const canvas = $("#art");
     canvas.hidden = false;
     canvas.setAttribute("aria-label", $("#gl").getAttribute("aria-label"));
     if (!draw) draw = deviceArt(canvas, null);
-    draw("room", slots.indexOf(speaker || "guest"), "");
+    draw("room", activeSlot, "");
     return;
   }
-  lastLit = speaker || "guest";
-  G.paused = false;
-  cancelAnimationFrame(G.animation);
-  G.animation = requestAnimationFrame(frame);
+  opticalRoom.setState({activeSlot, matched, replying: false});
+  opticalRoom.setSpeakers(
+    [
+      {name: "Maya", sub: "ID 001"},
+      {name: "Jules", sub: "ID 002"},
+      {name: t("访客", "Guest"), sub: t("未登记", "UNENROLLED")},
+    ],
+    matched ? "RECALL ← " + speaker : "SKIPPED"
+  );
+  opticalRoom.start();
 }
 
 // Only use the returned values to set readouts. Guest mode has no personal state.
@@ -111,7 +117,7 @@ function paintScene(hit) {
   canvas.title = t("拖动旋转 · 双击复位", "Drag to rotate · Double-click to reset");
   canvas.setAttribute("aria-label", t(...cases[scene].model) + t("，可拖动或用左右方向键旋转", ". Drag or use arrow keys to rotate."));
   if (voice) {
-    if (G.ok) draw?.stop();
+    draw?.stop();
     return meeting(hit?.user_id);
   }
   pauseMeeting();

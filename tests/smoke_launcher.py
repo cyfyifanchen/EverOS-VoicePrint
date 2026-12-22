@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def copy_app(app):
     for file in ("bootstrap.py", "requirements.txt", ".env.example", "run.sh", "run.bat",
                  "web/index.html", "web/handoff.html", "web/handoff.js", "web/room.js", "web/replies.js",
-                 "web/devices.html", "web/devices.js", "web/device-art.js"):
+                 "web/devices.html", "web/devices.js", "web/optical-stage.js", "web/device-art.js"):
         (app / file).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / file, app / file)
     (app / "server").mkdir()
@@ -79,7 +79,7 @@ def check_server(proc, base):
         assert "function initGL" in http.get(base + "/room.js", timeout=5).text
         assert 'id="voiceToggle"' in home and 'src="replies.js"' in home
         assert not status["reply"]["model_enabled"]
-        for script in ("handoff.js", "devices.js", "device-art.js", "replies.js"):
+        for script in ("handoff.js", "devices.js", "optical-stage.js", "device-art.js", "replies.js"):
             response = http.get(base + "/" + script, timeout=5)
             response.raise_for_status()
             assert response.headers["Content-Type"].startswith("text/javascript")
