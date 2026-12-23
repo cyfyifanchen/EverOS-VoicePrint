@@ -259,6 +259,9 @@ const deviceTrial = (() => {
     $("#practice").hidden = hint.hidden = !on;
     $("#cases").classList.toggle("testing", on);
     $("#sampleLabel").textContent = t("合成语音 · 普通话", "Synthetic voices · Mandarin");
+    if (typeof draw === "function" && draw.setShift) {
+      draw.setShift(on && window.innerWidth > 860 ? 0.24 : 0);
+    }
   }
   function revealStage() {
     // Mobile browsers often keep the tapped action in place as the panel changes.

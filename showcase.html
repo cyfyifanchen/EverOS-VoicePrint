@@ -6,21 +6,21 @@
   <title>EverOS Voiceprint · 声纹识别与四种设备记忆</title>
   <meta name="description" content="用两位说话人的合成语音，核对声纹匹配和 EverOS 开源版的个人记忆检索。也可以用自己的麦克风试一试。">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="web/showcase.css?v=3">
+  <link rel="stylesheet" href="web/showcase.css?v=4">
   <script defer src="web/voice-engine.js?v=12"></script>
-  <script defer src="web/optical-stage.js?v=2"></script>
+  <script defer src="web/optical-stage.js?v=3"></script>
   <script defer src="web/room.js"></script>
-  <script defer src="web/device-art.js?v=3"></script>
-  <script defer src="web/scenes.js?v=2"></script>
+  <script defer src="web/device-art.js?v=4"></script>
+  <script defer src="web/scenes.js?v=3"></script>
   <script defer src="web/memory.js"></script>
   <script defer src="web/answer-voice.js?v=3"></script>
-  <script defer src="web/showcase.js?v=4"></script>
-  <script defer src="web/device-trial.js?v=2"></script>
+  <script defer src="web/showcase.js?v=5"></script>
+  <script defer src="web/device-trial.js?v=3"></script>
   <script defer src="web/studio.js?v=3"></script>
 </head>
 <body>
 <header>
-  <div class="wrap bar">
+  <div class="bar">
     <a class="brand" id="brandLink" href="./" aria-label="EverOS Voiceprint"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>EverOS <span>Voiceprint</span></a>
     <nav aria-label="Showcases">
       <a href="#release"><em class="idx">01</em><span data-en="Voiceprint">声纹识别</span></a>
@@ -38,102 +38,129 @@
     </div>
   </div>
 </header>
-<main class="wrap">
-  <section id="cases">
+<main>
+  <section id="cases" class="immersive-case">
+    <!-- Full-Viewport 100vw × 100dvh Optical Stage -->
+    <div class="stage" aria-label="Voice samples">
+      <div id="modelArea">
+        <canvas id="art" data-fullscreen="1" tabindex="0"></canvas>
+        <div id="meeting" hidden>
+          <canvas id="gl" tabindex="0" aria-label="Maya · Jules"></canvas>
+          <div id="labels" aria-hidden="true"></div>
+          <div id="empty3d" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Borderless Upper-Left Editorial Whisper -->
     <div class="heading">
       <div class="heading-meta"><span class="mono" id="scene"></span><span class="dot">·</span><span id="sampleLabel" data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
       <h1 id="headline"></h1>
       <p id="intro"></p>
     </div>
+
     <div id="loading" role="status" data-en="Loading samples…">正在加载样本…</div>
+
     <div id="content" hidden>
-      <div class="workspace">
-        <section class="stage" aria-label="Voice samples">
-          <div id="modelArea">
-            <canvas id="art" tabindex="0"></canvas>
-            <div id="meeting" hidden>
-              <canvas id="gl" tabindex="0" aria-label="Maya · Jules"></canvas>
-              <div id="labels" aria-hidden="true"></div>
-              <div id="empty3d" hidden></div>
-            </div>
+      <!-- Translucent Floating Right-Edge Hardware Trial Drawer (only visible in device trial mode) -->
+      <section class="result floating-drawer" id="practice" hidden>
+        <div class="topline"><span id="practiceLabel" class="mono"></span><button class="text-link" id="leaveTrial" data-en="Back to replay">返回回放</button></div>
+        <h2 id="task"></h2>
+        <form id="deviceForm">
+          <div id="fields"></div>
+          <div id="prior" aria-live="polite"></div>
+          <div class="actions">
+            <button class="primary" id="commitTrial"></button>
+            <button id="editTrial" type="button"></button>
+            <button id="resetTrial" type="button" data-en="Clear">清空</button>
           </div>
-          <div id="previewHint" role="status" hidden></div>
-          <div class="stage-dock">
-            <div class="player">
-              <button type="button" id="play" class="play" aria-pressed="false"><span></span></button>
-              <div class="track"><strong id="question"></strong><div class="wave" aria-hidden="true"></div></div>
-              <time class="mono" id="length"></time>
-            </div>
-            <div class="voices">
-              <button data-clip="0">Maya</button><button data-clip="1">Jules</button>
-              <button data-clip="2" data-en="Guest">未登记访客</button>
-            </div>
-          </div>
-        </section>
-        <section class="result" id="recorded">
-          <div aria-live="polite" aria-atomic="true">
-            <div class="topline"><span class="caption" data-en="Voice match">声纹匹配</span><span id="match" class="mono"></span></div>
-            <h2 id="owner"></h2>
+        </form>
+      </section>
+
+      <!-- Floating Bottom Leica Dialogue, Recall Whisper, Spotlight Island & Trace Bar -->
+      <div class="hud-bottom">
+        <div id="previewHint" role="status" hidden></div>
+
+        <!-- Leica Lock Telemetry + Luminous Smoked-Glass Recall Whisper Banner -->
+        <section class="result hud-recall" id="recorded">
+          <div class="lock-strip" aria-live="polite" aria-atomic="true">
+            <span class="lock-owner" id="owner"></span>
+            <span id="match" class="mono"></span>
             <div id="lockHud" class="lock-hud" aria-hidden="true"></div>
-            <div class="recall">
-              <div class="topline"><span class="caption" id="resultLabel"></span><span class="mono" id="filter"></span></div>
-              <h2 id="answer"></h2>
-              <p id="detail"></p>
+          </div>
+
+          <div class="recall">
+            <div class="recall-main">
+              <div class="recall-head">
+                <span class="caption" id="resultLabel"></span>
+                <span class="mono" id="filter"></span>
+              </div>
+              <div class="recall-body">
+                <h2 id="answer"></h2>
+                <p id="detail"></p>
+              </div>
             </div>
             <div id="evidence">
-              <div class="topline"><span class="caption" id="when"></span><button id="original" class="text-link"></button></div>
+              <div class="evidence-top"><span class="caption" id="when"></span><button id="original" class="text-link"></button></div>
               <blockquote id="source"></blockquote>
             </div>
           </div>
+        </section>
+
+        <!-- Machined Champagne-Titanium Spotlight Island -->
+        <div class="stage-dock">
+          <div class="player">
+            <button type="button" id="play" class="play" aria-pressed="false"><span></span></button>
+            <div class="track"><strong id="question"></strong><div class="wave" aria-hidden="true"></div></div>
+            <time class="mono" id="length"></time>
+          </div>
+          <span class="dock-sep" aria-hidden="true"></span>
+          <div class="voices">
+            <button data-clip="0">Maya</button><button data-clip="1">Jules</button>
+            <button data-clip="2" data-en="Guest">未登记访客</button>
+          </div>
+          <span class="dock-sep dock-sep-act" aria-hidden="true"></span>
           <div class="actions">
             <button class="primary" id="tryDevice"></button>
-            <button id="swap"></button>
+            <button id="swap" hidden></button>
             <button id="compare" data-en="Compare both">并排对比</button>
-          </div>
-        </section>
-        <section class="result" id="practice" hidden>
-          <div class="topline"><span id="practiceLabel" class="mono"></span><button class="text-link" id="leaveTrial" data-en="Back to replay">返回回放</button></div>
-          <h2 id="task"></h2>
-          <form id="deviceForm">
-            <div id="fields"></div>
-            <div id="prior" aria-live="polite"></div>
-            <div class="actions">
-              <button class="primary" id="commitTrial"></button>
-              <button id="editTrial" type="button"></button>
-              <button id="resetTrial" type="button" data-en="Clear">清空</button>
-            </div>
-          </form>
-        </section>
-      </div>
-      <p id="audioStatus" class="warning" role="status" hidden></p>
-      <details id="inspect">
-        <summary><b data-en="How the result was found">查看检索依据</b><span id="route" class="mono"></span></summary>
-        <div class="inspector">
-          <div><p id="method"></p><p id="scores" class="mono"></p><p id="provenance"></p></div>
-          <div id="requests">
-            <div class="steps">
-              <button data-step="add" data-en="Write">写入</button>
-              <button data-step="flush" data-en="Extract">提取</button>
-              <button data-step="search" data-en="Search">检索</button>
-            </div>
-            <pre id="trace" tabindex="0"></pre>
+            <a id="extend"></a>
           </div>
         </div>
-      </details>
-      <div class="foot">
-        <p id="notice"></p>
-        <a id="extend"></a>
+
+        <p id="audioStatus" class="warning" role="status" hidden></p>
+
+        <!-- Bottom Micro-Trace & Floating Upward Evidence Drawer -->
+        <div class="hud-foot">
+          <details id="inspect">
+            <summary><b data-en="How the result was found">查看检索依据</b><span id="route" class="mono"></span></summary>
+            <div class="inspector">
+              <div><p id="method"></p><p id="scores" class="mono"></p><p id="provenance"></p></div>
+              <div id="requests">
+                <div class="steps">
+                  <button data-step="add" data-en="Write">写入</button>
+                  <button data-step="flush" data-en="Extract">提取</button>
+                  <button data-step="search" data-en="Search">检索</button>
+                </div>
+                <pre id="trace" tabindex="0"></pre>
+              </div>
+            </div>
+          </details>
+          <p id="notice"></p>
+        </div>
       </div>
     </div>
   </section>
-  <section id="sandbox" hidden>
-    <div class="heading">
+
+  <!-- Studio Microphone & Memory Sandbox -->
+  <section id="sandbox" class="wrap" hidden>
+    <div class="studio-heading">
       <div class="heading-meta"><span class="mono">STUDIO</span><span class="dot">·</span><span data-en="Voiceprint & Memory Sandbox">声纹与记忆体验台</span></div>
       <h1 data-en="One question, different answers">同一个问题，换个人来问</h1>
       <p id="scope"></p>
     </div>
     <div class="workspace studio">
-      <section class="stage">
+      <section class="studio-stage">
         <div class="topline"><span class="caption" data-en="Select a speaker">选择说话人</span><button id="clear" class="text-link" data-en="Clear session">清空本次体验</button></div>
         <div class="voices"><button data-person="0"></button><button data-person="1"></button><button data-person="2"></button></div>
         <div class="micPanel">
@@ -150,7 +177,7 @@
           <p class="dim" data-en="Optional. The browser may send audio to its speech provider. Get consent before recording. A voice match is not authentication.">转写可选，浏览器可能把录音发给语音服务商。请征得同意后再录音。声纹匹配不能用来验证身份。</p>
         </div>
       </section>
-      <section class="result">
+      <section class="studio-result">
         <div class="topline"><span class="caption" id="modeLabel"></span><span id="personalId" class="mono"></span></div>
         <form id="turn">
           <div class="steps"><button type="button" id="save" data-en="Remember">记住</button><button type="button" id="ask" data-en="Ask">提问</button></div>

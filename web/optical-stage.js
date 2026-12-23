@@ -2,8 +2,8 @@
 
 // Shared zero-dependency WebGL optical particle engine for EverOS Voiceprint.
 // Provides 3D raymarched fluted volumetric light shafts, true-perspective camera
-// with energy-conserving optical DoF & bokeh, 3-strata ambient/foreground depth,
-// pointer spring parallax, and a matching 27-deg 3-speaker Voiceprint room.
+// with energy-conserving optical DoF & bokeh, normal-lit sculptural particles,
+// animated spatial energy streams, pointer parallax, and the 27-deg 3-speaker room.
 (function (root) {
   const DEG = Math.PI / 180;
   const TAU = Math.PI * 2;
@@ -65,11 +65,12 @@
     ]);
   }
 
-  function makeCamera(w, h, aim, dist, yaw, pitch, fov, shiftY = 0) {
+  function makeCamera(w, h, aim, dist, yaw, pitch, fov, shiftY = 0, shiftX = 0) {
     const sy = Math.sin(yaw), cy = Math.cos(yaw);
     const sp = Math.sin(pitch), cp = Math.cos(pitch);
     const aspect = w / Math.max(h, 1);
-    const projection = persp(fov, aspect, 0.1, 80);
+    const projection = persp(fov, aspect, 0.1, 90);
+    projection[8] = shiftX;
     projection[9] = shiftY;
     const eye = [
       aim[0] + sy * cp * dist,
@@ -89,7 +90,7 @@
     ];
     const fwd = [-z[0], -z[1], -z[2]];
     return {
-      eye, right, up, fwd, aspect, shiftY,
+      eye, right, up, fwd, aspect, shiftX, shiftY,
       tanHalf: Math.tan(fov / 2),
       vp: mul(projection, lookAt(eye, aim)),
       px: projection[5] * h * 0.5,
@@ -146,7 +147,7 @@ void main(){
   const VOL_FS = `precision mediump float;
 varying vec2 vUV;
 uniform vec3 uEye, uRight, uUp, uFwd, uLightTarget;
-uniform float uTanHalf, uAspect, uShiftY, uT, uIntensity, uWarmth, uMobile, uScale;
+uniform float uTanHalf, uAspect, uShiftX, uShiftY, uT, uIntensity, uWarmth, uMobile, uScale;
 float hash21(vec2 p){
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -154,12 +155,12 @@ float hash21(vec2 p){
 }
 void main(){
   vec2 ndc = vUV * 2. - 1.;
-  vec3 rd = normalize(uFwd + uRight * (ndc.x * uAspect * uTanHalf) + uUp * ((ndc.y + uShiftY) * uTanHalf));
+  vec3 rd = normalize(uFwd + uRight * ((ndc.x + uShiftX) * uAspect * uTanHalf) + uUp * ((ndc.y + uShiftY) * uTanHalf));
   float sc = max(.5, uScale);
 
   // Primary fluted diagonal volumetric shaft descending onto active focal target
-  vec3 topA = uLightTarget + vec3(-2.55 * sc, 4.9 * sc, -2.15 * sc);
-  vec3 botA = uLightTarget + vec3(.14 * sc, -1.15 * sc, .14 * sc);
+  vec3 topA = uLightTarget + vec3(-2.65 * sc, 5.1 * sc, -2.25 * sc);
+  vec3 botA = uLightTarget + vec3(.14 * sc, -1.25 * sc, .14 * sc);
   vec3 axisA = botA - topA;
   float lenA2 = dot(axisA, axisA);
   vec3 dirA = normalize(axisA);
@@ -167,8 +168,8 @@ void main(){
   vec3 depthA = cross(dirA, sideA);
 
   // Secondary quiet cool-silver rim beam in rear space for architectural depth
-  vec3 topB = uLightTarget + vec3(2.3 * sc, 5.1 * sc, -2.95 * sc);
-  vec3 botB = uLightTarget + vec3(-.25 * sc, -1.0 * sc, -.35 * sc);
+  vec3 topB = uLightTarget + vec3(2.45 * sc, 5.3 * sc, -3.05 * sc);
+  vec3 botB = uLightTarget + vec3(-.25 * sc, -1.05 * sc, -.35 * sc);
   vec3 axisB = botB - topB;
   float lenB2 = dot(axisB, axisB);
   vec3 dirB = normalize(axisB);
@@ -177,19 +178,19 @@ void main(){
   float jitter = (hash21(gl_FragCoord.xy) - .5) * .76;
   float warmAcc = 0., coolAcc = 0.;
   int steps = uMobile > .5 ? 10 : 18;
-  float stepLen = (uMobile > .5 ? 1.18 : .68) * sc;
+  float stepLen = (uMobile > .5 ? 1.20 : .70) * sc;
 
   for (int i = 0; i < 18; i++){
     if (i >= steps) break;
-    float t = (1.65 * sc) + (float(i) + jitter) * stepLen;
+    float t = (1.75 * sc) + (float(i) + jitter) * stepLen;
     vec3 p = uEye + rd * t;
-    float py = (p.y - (uLightTarget.y - 1.1 * sc)) / sc;
-    float vEnv = smoothstep(-.35, 1.0, py) * smoothstep(6.2, 1.8, py);
+    float py = (p.y - (uLightTarget.y - 1.15 * sc)) / sc;
+    float vEnv = smoothstep(-.35, 1.0, py) * smoothstep(6.4, 1.8, py);
     if (vEnv > .001){
       float hA = clamp(dot(p - topA, axisA) / lenA2, 0., 1.);
       vec3 perpA = p - (topA + axisA * hA);
       float dA = length(perpA);
-      float rA = mix(.38 * sc, 2.25 * sc, hA);
+      float rA = mix(.38 * sc, 2.35 * sc, hA);
       float coneA = pow(smoothstep(rA, 0., dA), 1.5);
       float uS = dot(perpA, sideA) / sc;
       float uD = dot(perpA, depthA) / sc;
@@ -200,30 +201,38 @@ void main(){
       float hB = clamp(dot(p - topB, axisB) / lenB2, 0., 1.);
       vec3 perpB = p - (topB + axisB * hB);
       float dB = length(perpB);
-      float rB = mix(.55 * sc, 3.15 * sc, hB);
+      float rB = mix(.55 * sc, 3.25 * sc, hB);
       float coneB = pow(smoothstep(rB, 0., dB), 1.4);
       float fluteB = .52 + .48 * pow(.5 + .5 * sin(dot(perpB, sideB) / sc * 2.4 - uT * .18), 1.8);
       coolAcc += coneB * fluteB * vEnv;
     }
   }
-  float norm = uMobile > .5 ? .060 : .042;
+  float norm = uMobile > .5 ? .058 : .040;
   vec3 warmHue = mix(vec3(.68, .72, .80), vec3(.96, .87, .71), uWarmth);
-  vec3 warmCol = warmHue * warmAcc * norm * (.88 + .60 * uIntensity);
-  vec3 coolCol = vec3(.50, .58, .72) * coolAcc * norm * .58;
+  vec3 warmCol = warmHue * warmAcc * norm * (.88 + .58 * uIntensity);
+  vec3 coolCol = vec3(.50, .58, .72) * coolAcc * norm * .56;
   vec3 col = coolCol + warmCol;
-  // Feather seamlessly into deep obsidian around edges
-  float vFade = smoothstep(.02, .24, vUV.y) * smoothstep(1.02, .80, vUV.y);
-  float hFade = smoothstep(0., .12, vUV.x) * smoothstep(1., .86, vUV.x);
+  float vFade = smoothstep(.04, .28, vUV.y) * smoothstep(1.02, .80, vUV.y);
+  float hFade = smoothstep(0., .10, vUV.x) * smoothstep(1., .88, vUV.x);
   col *= vFade * hFade;
   float lum = max(col.r, max(col.g, col.b));
   gl_FragColor = vec4(col, min(.90, lum * 2.0));
 }`;
 
-  /* ---------- Pass 2 (Device): 3-Strata Optical-DoF Device Point Cloud ---------- */
+  /* ---------- Pass 2 (Device): Sculptural Normal-Lit Optical-DoF Point Cloud ---------- */
+  // kind:
+  //   0 = normal-lit sculptural 3D body (Fresnel rim + directional key + backface depth fade)
+  //   1 = crisp precision line / architectural accent (no backface fade)
+  //   2 = animated spatial energy / data flow stream (aSeed.z = stream phase u in [0,1], aSeed.w = speed)
+  //   3 = breathing EverOS core / holographic glow field
+  //   4 = concentric acoustic floor ripples
+  //   5 = deep background volumetric dust
+  //   6 = peripheral silky Gaussian foreground bokeh orbs
   const DEV_VS = `
 attribute vec3 aPos;
-attribute vec4 aMeta; // x=kind(0:subject, 1:floor, 2:dust, 3:bokeh), y=light, z=warm, w=size
-attribute vec4 aSeed; // x=seed, y=driftSpeed, z=extra1, w=extra2
+attribute vec3 aNormal;
+attribute vec4 aMeta; // x=kind, y=light, z=warm, w=size
+attribute vec4 aSeed; // x=seed, y=driftSpeed/phase, z=streamU, w=streamSpeed
 uniform mat4 uVP;
 uniform vec3 uEye, uLightTarget;
 uniform float uT, uPx, uFocusDist, uActive, uScatter, uSweep, uPower, uCalm;
@@ -235,53 +244,92 @@ void main(){
   vec3 p = aPos;
 
   vec3 silver = vec3(.78, .81, .85);
-  vec3 slate  = vec3(.54, .58, .66);
+  vec3 slate  = vec3(.50, .55, .64);
   vec3 gold   = vec3(.97, .88, .71);
-  vec3 bright = vec3(.99, .93, .81);
+  vec3 bright = vec3(.99, .94, .82);
   vec3 col = silver;
   float a = .4;
   float dofGain = 0.;
 
-  if (kind < .5) {
-    // Hero 3D device subject with subtle wave assembly, audio pulse & specular glint
+  if (kind < 3.5) {
     float sc = uScatter;
     if (sc > .001) {
-      float wave = sc * sc * (1. + .22 * p.x);
-      p += vec3(wave * (aSeed.y - .5) * 1.15, wave * (aSeed.z - .5) * .95, wave * (aSeed.w - .5) * .9);
+      float wave = sc * sc * (1. + .20 * p.x);
+      p += vec3(wave * (aSeed.y - .5) * 1.25, wave * (aSeed.z - .5) * 1.0, wave * (aSeed.w - .5) * .95);
     }
-    float assemble = sc > .001 ? max(0., 1. - abs(aPos.x + 6. * sc - 3.) / .62) : 0.;
-    float audioWave = uPower * max(0., 1. - abs(aPos.x - uSweep) / .65);
+    float assemble = sc > .001 ? max(0., 1. - abs(aPos.x + 6. * sc - 3.) / .68) : 0.;
+    float audioWave = uPower * max(0., 1. - abs(aPos.x - uSweep) / .72);
     float dTarget = length(aPos - uLightTarget);
-    float nearFocus = smoothstep(2.2, .15, dTarget);
+    float nearFocus = smoothstep(2.4, .18, dTarget);
     float glint = pow(max(0., sin(seed * 137. + uT * 1.35)), 11.);
-    p += .004 * uCalm * vec3(sin(uT + seed * 37.), sin(uT * 1.2 + seed * 59.), cos(uT * .9 + seed * 83.));
+    p += .0038 * uCalm * vec3(sin(uT + seed * 37.), sin(uT * 1.2 + seed * 59.), cos(uT * .9 + seed * 83.));
 
-    float warmMix = clamp(warm * uActive + assemble * .62 + audioWave * .75, 0., 1.);
-    vec3 baseCol = mix(slate, silver, .38 + .62 * uActive);
-    col = mix(baseCol, mix(gold, bright, nearFocus * .35 + audioWave * .35), warmMix);
-    col *= min(1.22, .80 + .34 * nearFocus + .28 * glint + .24 * audioWave);
-
-    a = clamp(light * (.70 + .22 * nearFocus + .38 * assemble + .55 * audioWave), 0., 1.) * (1. - sc * .68);
-    size *= 1. + .16 * warmMix + .14 * audioWave;
-    // Tack-sharp around focus target; gentle cinema falloff on far chassis/temples
-    dofGain = mix(.11, .02, warm * uActive);
-  } else if (kind < 1.5) {
+    if (kind < .5) {
+      // Sculptural normal-lit 3D surface (same museum-grade lighting physics as the speakers!)
+      vec3 n = normalize(aNormal);
+      vec3 view = normalize(uEye - aPos);
+      float facing = dot(n, view);
+      float key = max(0., dot(n, vec3(-.58, .76, .28)));
+      float rim = 1. - smoothstep(.02, .52, abs(facing));
+      float shade = .44 + .44 * key + (.34 + .24 * warm * uActive) * rim + .28 * glint;
+      float warmMix = clamp(warm * uActive + assemble * .55 + audioWave * .72, 0., 1.);
+      vec3 baseCol = mix(slate, silver, .46 + .54 * uActive);
+      col = mix(baseCol, mix(gold, bright, nearFocus * .32 + rim * .25 + audioWave * .35), warmMix);
+      col *= min(1.22, shade) * (.86 + .20 * nearFocus);
+      float backFade = mix(.34, 1., smoothstep(-.58, .12, facing));
+      a = clamp(light * backFade * (.76 + .22 * nearFocus + .34 * assemble + .48 * audioWave), 0., 1.) * (1. - sc * .66);
+      size *= 1. + .16 * warmMix + .14 * audioWave;
+      dofGain = mix(.12, .02, warm * uActive);
+    } else if (kind < 1.5) {
+      // Precision architectural contour / bezel / holographic line
+      float warmMix = clamp(warm * uActive + assemble * .58 + audioWave * .76, 0., 1.);
+      vec3 baseCol = mix(slate, silver, .42 + .58 * uActive);
+      col = mix(baseCol, mix(gold, bright, nearFocus * .38 + audioWave * .35), warmMix);
+      col *= min(1.25, .84 + .32 * nearFocus + .24 * glint + .22 * audioWave);
+      a = clamp(light * (.74 + .22 * nearFocus + .36 * assemble + .50 * audioWave), 0., 1.) * (1. - sc * .68);
+      size *= 1. + .18 * warmMix + .14 * audioWave;
+      dofGain = mix(.10, .015, warm * uActive);
+    } else if (kind < 2.5) {
+      // Animated spatial flow pulse traveling along trajectory / airflow / projection ray
+      float u = aSeed.z;
+      float spd = max(.22, aSeed.w);
+      float h1 = fract(uT * spd);
+      float h2 = fract(uT * spd + .5);
+      float d1 = min(abs(u - h1), 1. - abs(u - h1));
+      float d2 = min(abs(u - h2), 1. - abs(u - h2));
+      float pulse = max(smoothstep(.16, 0., d1), smoothstep(.16, 0., d2));
+      float warmMix = clamp(warm * uActive + pulse * .45 * uActive, 0., 1.);
+      col = mix(vec3(.56, .62, .72), mix(gold, bright, pulse * .65), warmMix);
+      p.y += uCalm * .014 * sin(uT * 2.8 + u * 12. + seed * 8.) * (.35 + .65 * uActive);
+      a = clamp(light * (.24 + .76 * pulse) * (.32 + .68 * uActive) * (1. + audioWave * .45), 0., 1.) * (1. - sc * .75);
+      size *= .88 + .58 * pulse * (.4 + .6 * uActive);
+      dofGain = .06;
+    } else {
+      // Breathing EverOS Core / holographic beacon glow
+      float breath = .78 + .22 * sin(uT * 2.6 + seed * 14.);
+      p.y += uCalm * .012 * sin(uT * 2.4 + seed * 22.);
+      col = mix(silver, mix(gold, bright, .45 + .35 * breath), clamp(warm * uActive + .25 * uActive, 0., 1.));
+      a = clamp(light * breath * (.55 + .45 * uActive + audioWave * .4), 0., 1.) * (1. - sc * .68);
+      size *= 1.05 + .25 * breath * uActive;
+      dofGain = .04;
+    }
+  } else if (kind < 4.5) {
     // Acoustic concentric floor grid with gentle ripple under focal target
     float d = length(p.xz - uLightTarget.xz);
-    float energy = .18 + uPower * .95;
-    float rip = uActive * energy * .055 * sin(d * 5.8 - uT * 4.8) * exp(-d * .55);
-    float pool = uActive * exp(-d * d * .65);
+    float energy = .20 + uPower * .95;
+    float rip = uActive * energy * .055 * sin(d * 5.6 - uT * 4.6) * exp(-d * .52);
+    float pool = uActive * exp(-d * d * .55);
     p.y += rip;
     float rDist = length(p.xz);
-    col = mix(vec3(.50, .54, .60), gold, clamp(abs(rip) * 9. + pool * .72, 0., 1.));
-    a = (light + abs(rip) * 5.5 + pool * .30) * (1. - smoothstep(2.4, 5.2, rDist));
-    dofGain = .085;
-  } else if (kind < 2.5) {
+    col = mix(vec3(.50, .54, .60), gold, clamp(abs(rip) * 9. + pool * .74, 0., 1.));
+    a = (light + abs(rip) * 5.5 + pool * .30) * (1. - smoothstep(2.8, 6.2, rDist));
+    dofGain = .082;
+  } else if (kind < 5.5) {
     // Deep volumetric dust catching the diagonal light shaft
     float drift = uT * .13 * aSeed.y + aSeed.z;
-    p += uCalm * vec3(cos(drift) * .18, sin(drift * .65 + seed * 9.) * .14, sin(drift) * .18);
-    float dBeam = length(p.xz - (uLightTarget.xz - vec2(.8, .9)));
-    float inCone = smoothstep(3.8, .4, dBeam);
+    p += uCalm * vec3(cos(drift) * .20, sin(drift * .65 + seed * 9.) * .15, sin(drift) * .18);
+    float dBeam = length(p.xz - (uLightTarget.xz - vec2(.9, 1.0)));
+    float inCone = smoothstep(4.2, .4, dBeam);
     float tw = .70 + .30 * sin(uT * .9 + seed * 42.);
     col = mix(vec3(.50, .56, .66), mix(silver, gold, uActive), clamp(inCone * .68 + .15 * aSeed.w, 0., 1.));
     a = (.08 + .14 * aSeed.w + inCone * .22) * tw;
@@ -289,11 +337,11 @@ void main(){
   } else {
     // Peripheral silky Gaussian foreground bokeh orbs
     float drift = uT * .16 * aSeed.y + aSeed.z;
-    p += uCalm * vec3(cos(drift) * .22, sin(drift * .7 + seed * 11.) * .16, sin(drift) * .18);
+    p += uCalm * vec3(cos(drift) * .24, sin(drift * .7 + seed * 11.) * .18, sin(drift) * .20);
     float dBeam = length(p.xz - uLightTarget.xz);
-    float inCone = smoothstep(4.6, .9, dBeam);
+    float inCone = smoothstep(5.0, .9, dBeam);
     float tw = .76 + .24 * sin(uT * .8 + seed * 37.);
-    col = mix(vec3(.55, .60, .70), mix(silver, gold, uActive), clamp(inCone * .66 + .20 * aSeed.w, 0., 1.));
+    col = mix(vec3(.55, .60, .70), mix(silver, gold, uActive), clamp(inCone * .68 + .20 * aSeed.w, 0., 1.));
     a = (.22 + .24 * aSeed.w + inCone * .22) * tw;
     dofGain = .50;
   }
@@ -302,18 +350,18 @@ void main(){
   float camDist = length(uEye - p);
   float distOff = abs(camDist - uFocusDist);
   float coc = 0.;
-  if (kind > 2.5) {
-    coc = clamp(max(0., (uFocusDist - camDist) - .45) * dofGain, .32, 1.);
-  } else if (kind < .5) {
-    coc = clamp(max(0., distOff - .75) * dofGain, 0., .24);
+  if (kind > 5.5) {
+    coc = clamp(max(0., (uFocusDist - camDist) - .50) * dofGain, .32, 1.);
+  } else if (kind < 3.5) {
+    coc = clamp(max(0., distOff - .85) * dofGain, 0., .24);
   } else {
-    coc = clamp(max(0., distOff - .80) * dofGain, 0., .78);
+    coc = clamp(max(0., distOff - .85) * dofGain, 0., .78);
   }
 
   float basePx = max(1., size * uPx / max(.4, gl_Position.w));
-  float bokehAdd = coc * (uPx * (kind > 2.5 ? .042 : (kind < .5 ? .012 : .024)));
-  float finalPx = clamp(basePx + bokehAdd, 1., uPx * .062);
-  float energyPow = kind < .5 ? 1.55 : .88;
+  float bokehAdd = coc * (uPx * (kind > 5.5 ? .044 : (kind < 3.5 ? .012 : .025)));
+  float finalPx = clamp(basePx + bokehAdd, 1., uPx * .064);
+  float energyPow = kind < 3.5 ? 1.58 : .88;
   float energy = mix(1., pow(basePx / max(1., finalPx), energyPow), smoothstep(.04, .32, coc));
 
   gl_PointSize = finalPx;
@@ -337,38 +385,40 @@ void main(){
 
   function buildEnvironmentClouds(floorY) {
     const r = rnd(4099);
-    const pos = [], meta = [], seed = [];
+    const pos = [], norm = [], meta = [], seed = [];
     const push = (p, kind, light, warm, size, s1, s2, s3, s4) => {
       pos.push(p[0], p[1], p[2]);
+      norm.push(0, 1, 0);
       meta.push(kind, light, warm, size);
       seed.push(s1, s2, s3, s4);
     };
-    // Concentric acoustic floor rings
-    for (let rad = 0.45; rad <= 4.7; rad += 0.24) {
-      const n = Math.floor((TAU * rad) / 0.11);
+    // Expansive concentric acoustic floor rings stretching across full-screen obsidian void
+    for (let rad = 0.50; rad <= 5.8; rad += 0.24) {
+      const n = Math.floor((TAU * rad) / 0.105);
       for (let i = 0; i < n; i++) {
         const a = ((i + r() * 0.25) / n) * TAU;
-        push([Math.cos(a) * rad, floorY, Math.sin(a) * rad], 1, 0.15 + r() * 0.10, 0, 0.015 + r() * 0.008, r(), 0, 0, 0);
+        push([Math.cos(a) * rad, floorY, Math.sin(a) * rad], 4, 0.14 + r() * 0.10, 0, 0.015 + r() * 0.009, r(), 0, 0, 0);
       }
     }
-    // Deep background volumetric dust
-    for (let i = 0; i < 420; i++) {
+    // Deep background volumetric dust catching diagonal fluted light shafts
+    for (let i = 0; i < 560; i++) {
       const a = r() * TAU;
-      const rad = 2.4 + Math.sqrt(r()) * 5.8;
-      const y = floorY - 0.4 + r() * 5.6;
-      push([Math.cos(a) * rad, y, Math.sin(a) * rad - 0.6], 2, 0.14, 0, 0.014 + r() * 0.018, r(), 0.4 + r() * 0.8, r() * TAU, r());
+      const rad = 2.6 + Math.sqrt(r()) * 7.2;
+      const y = floorY - 0.4 + r() * 6.4;
+      push([Math.cos(a) * rad, y, Math.sin(a) * rad - 0.8], 5, 0.14, 0, 0.014 + r() * 0.019, r(), 0.4 + r() * 0.8, r() * TAU, r());
     }
     const bgCount = pos.length / 3;
-    // Peripheral foreground Gaussian bokeh orbs (never cluttering center subject)
-    for (let i = 0; i < 30; i++) {
+    // Peripheral foreground Gaussian bokeh orbs (frame edges only, zero center clutter)
+    for (let i = 0; i < 38; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const x = side * (2.6 + r() * 2.8);
-      const y = floorY + 0.2 + r() * 3.6;
-      const z = 2.1 + r() * 2.4;
-      push([x, y, z], 3, 0.20, 0, 0.032 + r() * 0.028, r(), 0.35 + r() * 0.65, r() * TAU, r());
+      const x = side * (2.8 + r() * 3.4);
+      const y = floorY + 0.2 + r() * 4.0;
+      const z = 2.2 + r() * 2.8;
+      push([x, y, z], 6, 0.20, 0, 0.032 + r() * 0.028, r(), 0.35 + r() * 0.65, r() * TAU, r());
     }
     return {
       pos: new Float32Array(pos),
+      norm: new Float32Array(norm),
       meta: new Float32Array(meta),
       seed: new Float32Array(seed),
       bgCount,
@@ -394,8 +444,8 @@ void main(){
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
     const makeBuf = () => gl.createBuffer();
-    const envBufs = {pos: makeBuf(), meta: makeBuf(), seed: makeBuf()};
-    const devBufs = {pos: makeBuf(), meta: makeBuf(), seed: makeBuf()};
+    const envBufs = {pos: makeBuf(), norm: makeBuf(), meta: makeBuf(), seed: makeBuf()};
+    const devBufs = {pos: makeBuf(), norm: makeBuf(), meta: makeBuf(), seed: makeBuf()};
     let envCounts = {bgCount: 0, fgCount: 0};
     let devCount = 0;
     let lastFloorY = null;
@@ -404,7 +454,7 @@ void main(){
     const vu = {
       eye: VU("uEye"), right: VU("uRight"), up: VU("uUp"), fwd: VU("uFwd"),
       lightTarget: VU("uLightTarget"), tanHalf: VU("uTanHalf"), aspect: VU("uAspect"),
-      shiftY: VU("uShiftY"), t: VU("uT"), intensity: VU("uIntensity"),
+      shiftX: VU("uShiftX"), shiftY: VU("uShiftY"), t: VU("uT"), intensity: VU("uIntensity"),
       warmth: VU("uWarmth"), mobile: VU("uMobile"), scale: VU("uScale"),
     };
     const volQuadLoc = gl.getAttribLocation(volPr, "aQuad");
@@ -418,6 +468,7 @@ void main(){
     };
     const ptLoc = {
       pos: gl.getAttribLocation(ptPr, "aPos"),
+      norm: gl.getAttribLocation(ptPr, "aNormal"),
       meta: gl.getAttribLocation(ptPr, "aMeta"),
       seed: gl.getAttribLocation(ptPr, "aSeed"),
     };
@@ -434,6 +485,8 @@ void main(){
       envCounts = {bgCount: env.bgCount, fgCount: env.fgCount};
       gl.bindBuffer(gl.ARRAY_BUFFER, envBufs.pos);
       gl.bufferData(gl.ARRAY_BUFFER, env.pos, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, envBufs.norm);
+      gl.bufferData(gl.ARRAY_BUFFER, env.norm, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, envBufs.meta);
       gl.bufferData(gl.ARRAY_BUFFER, env.meta, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, envBufs.seed);
@@ -444,6 +497,7 @@ void main(){
       setEnvironment(floorY);
       const n = points.length;
       const pos = new Float32Array(n * 3);
+      const norm = new Float32Array(n * 3);
       const meta = new Float32Array(n * 4);
       const seed = new Float32Array(n * 4);
       const r = rnd(9187);
@@ -452,18 +506,25 @@ void main(){
         pos[i * 3] = pt.x;
         pos[i * 3 + 1] = pt.y;
         pos[i * 3 + 2] = pt.z;
-        meta[i * 4] = 0;
+        const hasNorm = pt.nx != null;
+        norm[i * 3] = hasNorm ? pt.nx : 0;
+        norm[i * 3 + 1] = hasNorm ? pt.ny : 1;
+        norm[i * 3 + 2] = hasNorm ? pt.nz : 0;
+        const kind = pt.role != null ? pt.role : (hasNorm ? 0 : 1);
+        meta[i * 4] = kind;
         meta[i * 4 + 1] = pt.light;
         meta[i * 4 + 2] = pt.warm ? 1 : 0;
         meta[i * 4 + 3] = 0.0155 * pt.size;
         seed[i * 4] = r();
         seed[i * 4 + 1] = r();
-        seed[i * 4 + 2] = r();
-        seed[i * 4 + 3] = r();
+        seed[i * 4 + 2] = pt.u != null ? pt.u : r();
+        seed[i * 4 + 3] = pt.spd != null ? pt.spd : r();
       }
       devCount = n;
       gl.bindBuffer(gl.ARRAY_BUFFER, devBufs.pos);
       gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, devBufs.norm);
+      gl.bufferData(gl.ARRAY_BUFFER, norm, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, devBufs.meta);
       gl.bufferData(gl.ARRAY_BUFFER, meta, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, devBufs.seed);
@@ -474,6 +535,9 @@ void main(){
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos);
       gl.enableVertexAttribArray(ptLoc.pos);
       gl.vertexAttribPointer(ptLoc.pos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufs.norm);
+      gl.enableVertexAttribArray(ptLoc.norm);
+      gl.vertexAttribPointer(ptLoc.norm, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs.meta);
       gl.enableVertexAttribArray(ptLoc.meta);
       gl.vertexAttribPointer(ptLoc.meta, 4, gl.FLOAT, false, 0, 0);
@@ -489,7 +553,9 @@ void main(){
       gl.clear(gl.COLOR_BUFFER_BIT);
 
       const fov = params.fov ?? 39 * DEG;
-      const cam = makeCamera(w, h, params.aim, params.dist, params.yaw, params.pitch, fov, params.shiftY ?? 0);
+      const shiftX = params.shiftX ?? 0;
+      const shiftY = params.shiftY ?? 0;
+      const cam = makeCamera(w, h, params.aim, params.dist, params.yaw, params.pitch, fov, shiftY, shiftX);
       const mobile = window.innerWidth <= 720 ? 1 : 0;
       const lt = params.lightTarget || params.aim;
       const active = params.active ? 1 : 0;
@@ -506,12 +572,13 @@ void main(){
       gl.uniform3fv(vu.lightTarget, lt);
       gl.uniform1f(vu.tanHalf, cam.tanHalf);
       gl.uniform1f(vu.aspect, cam.aspect);
-      gl.uniform1f(vu.shiftY, cam.shiftY);
+      gl.uniform1f(vu.shiftX, shiftX);
+      gl.uniform1f(vu.shiftY, shiftY);
       gl.uniform1f(vu.t, params.time);
       gl.uniform1f(vu.intensity, active ? (0.95 + 0.50 * (params.power || 0)) : 0.28);
       gl.uniform1f(vu.warmth, active);
       gl.uniform1f(vu.mobile, mobile);
-      gl.uniform1f(vu.scale, params.volScale ?? 0.96);
+      gl.uniform1f(vu.scale, params.volScale ?? 0.98);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       // Pass 2: 3-Strata Optical-DoF point cloud (bg floor+dust -> device -> fg bokeh)
@@ -541,6 +608,209 @@ void main(){
     }
 
     return {uploadCloud, render, projectPoint};
+  }
+
+  /* ---------- Sculptural Feminine Silhouette Generator (Shared by Showcase & Main Room) ---------- */
+  // Builds 3 refined gallery-grade feminine particle silhouettes with distinct silhouettes & hair:
+  //   style 0: Long flowing wavy hair + sculpted draped A-line midi dress (Maya / 林月)
+  //   style 1: Chic sculpted shoulder-length bob + cinched atelier coat & slim trousers (Jules / 周言)
+  //   style 2: Sleek crown & high flowing ponytail + architectural trumpet midi dress (Guest / 小满)
+  function sampleFeminineFigure(style, sr, add) {
+    const loft = (sections, opts = {}) => {
+      const side = opts.side ?? 1;
+      const density = opts.density ?? 17500;
+      const angMin = opts.angMin ?? 0;
+      const angMax = opts.angMax ?? TAU;
+      const pleatFreq = opts.pleatFreq ?? 0;
+      const pleatAmp = opts.pleatAmp ?? 0;
+      const grainAmp = opts.grain ?? 0.010;
+      const arcRatio = (angMax - angMin) / TAU;
+      for (let j = 1; j < sections.length; j++) {
+        const [y, rx0, rz0, x, z] = sections[j - 1];
+        const [y1, rx1, rz1, x1, z1] = sections[j];
+        const dy = y1 - y, dx = rx1 - rx0, dz = rz1 - rz0;
+        const n = Math.max(8, Math.ceil(density * arcRatio * (rx0 + rz0 + rx1 + rz1) * 0.25 * Math.hypot(dy, dx, dz)));
+        for (let i = 0; i < n; i++) {
+          const t = sr();
+          const a = angMin + sr() * (angMax - angMin);
+          const u = Math.cos(a), v = Math.sin(a);
+          const pleat = pleatFreq ? 1 + pleatAmp * Math.cos(pleatFreq * a + y * 2.4) * Math.min(1, Math.max(0, (0.92 - (y + dy * t)) * 2.1)) : 1;
+          const width = (rx0 + dx * t) * pleat;
+          const depth = (rz0 + dz * t) * pleat;
+          const grain = (sr() - 0.5) * grainAmp;
+          const nx = u / Math.max(0.008, width), nz = v / Math.max(0.008, depth);
+          const ny = Math.abs(dy) > 0.001 ? -(nx * (x1 - x + dx * u) + nz * (z1 - z + dz * v)) / dy : 0;
+          add(
+            [side * (x + (x1 - x) * t + (width + grain) * u), y + dy * t, z + (z1 - z) * t + (depth + grain) * v],
+            [side * nx, ny, nz]
+          );
+        }
+      }
+    };
+
+    // 1. Graceful feminine upper torso & slender neck (narrow sloping shoulders, bust curve, cinched waist)
+    const upperTorso = [
+      [1.04, 0.102, 0.080, 0, -0.004], // cinched slender waist
+      [1.14, 0.122, 0.094, 0,  0.006], // lower ribcage
+      [1.23, 0.146, 0.118, 0,  0.022], // sculpted bust contour
+      [1.31, 0.158, 0.096, 0,  0.002], // upper chest / collarbone
+      [1.355, 0.162, 0.082, 0, -0.006], // graceful narrow sloping shoulders
+      [1.39, 0.108, 0.068, 0, -0.002], // trapezius slope
+      [1.43, 0.045, 0.048, 0,  0.010], // slender neck base
+      [1.505, 0.041, 0.045, 0, 0.018], // elongated neck top
+    ];
+    loft(upperTorso, {density: 18500});
+
+    // 2. Sculpted feminine lower silhouette (tailored dress / pleated midi / atelier coat + slim trousers)
+    if (style === 0) {
+      // Maya / 林月: Sculptural flowing A-line pleated midi dress + delicate calves & heels
+      loft([
+        [0.35, 0.242, 0.174, 0, -0.004], // sweeping pleated midi hem
+        [0.54, 0.214, 0.152, 0, -0.006], // draped skirt sweep
+        [0.72, 0.186, 0.130, 0, -0.010], // lower hip drape
+        [0.88, 0.168, 0.118, 0, -0.012], // natural hip curve
+        [0.97, 0.134, 0.098, 0, -0.008], // upper hip taper
+        [1.04, 0.102, 0.080, 0, -0.004], // meets waist
+      ], {density: 18000, pleatFreq: 8, pleatAmp: 0.062});
+      for (const m of [-1, 1]) {
+        const step = m * 0.036;
+        loft([
+          [0.006, 0.031, 0.082, 0.076, 0.044 + step], // delicate pointed shoe
+          [0.052, 0.028, 0.050, 0.076, 0.022 + step], // slender heel/ankle rise
+          [0.105, 0.027, 0.032, 0.076, step],         // delicate ankle
+          [0.255, 0.045, 0.050, 0.074, step - 0.014], // sculpted calf
+          [0.390, 0.043, 0.048, 0.072, step * 0.65],  // enters midi hem cleanly
+        ], {side: m, density: 17500});
+      }
+    } else if (style === 1) {
+      // Jules / 周言: Cinched architectural atelier coat + poised slim tailored trousers
+      loft([
+        [0.64, 0.194, 0.134, 0, -0.008], // sculpted coat hem
+        [0.78, 0.176, 0.124, 0, -0.012], // upper thigh flare
+        [0.89, 0.162, 0.114, 0, -0.012], // hip curve
+        [0.98, 0.126, 0.094, 0, -0.008],
+        [1.04, 0.102, 0.080, 0, -0.004],
+      ], {density: 18000, pleatFreq: 4, pleatAmp: 0.035});
+      for (const m of [-1, 1]) {
+        const step = m * 0.042;
+        loft([
+          [0.006, 0.034, 0.088, 0.074, 0.046 + step],
+          [0.055, 0.032, 0.056, 0.074, 0.024 + step],
+          [0.115, 0.031, 0.037, 0.074, step],
+          [0.285, 0.048, 0.054, 0.073, step - 0.014],
+          [0.445, 0.046, 0.051, 0.072, 0.016 + step * 0.5],
+          [0.655, 0.068, 0.078, 0.070, 0.002 + step * 0.2],
+        ], {side: m, density: 17500});
+      }
+    } else {
+      // Guest / 小满: Sleek architectural column/trumpet midi dress + delicate calves
+      loft([
+        [0.33, 0.184, 0.142, 0, -0.004], // subtle flared trumpet hem
+        [0.52, 0.146, 0.112, 0, -0.006], // graceful knee taper
+        [0.72, 0.160, 0.114, 0, -0.010],
+        [0.88, 0.164, 0.116, 0, -0.012], // feminine hip curve
+        [0.97, 0.130, 0.095, 0, -0.008],
+        [1.04, 0.102, 0.080, 0, -0.004],
+      ], {density: 18000, pleatFreq: 6, pleatAmp: 0.038});
+      for (const m of [-1, 1]) {
+        const step = m * 0.030;
+        loft([
+          [0.006, 0.031, 0.082, 0.062, 0.042 + step],
+          [0.052, 0.028, 0.050, 0.062, 0.020 + step],
+          [0.105, 0.027, 0.032, 0.062, step],
+          [0.250, 0.045, 0.050, 0.061, step - 0.012],
+          [0.365, 0.042, 0.047, 0.060, step * 0.6],
+        ], {side: m, density: 17500});
+      }
+    }
+
+    // 3. Refined oval feminine head & soft jawline
+    loft([
+      [1.488, 0.030, 0.040, 0, 0.052], // delicate chin
+      [1.528, 0.066, 0.086, 0, 0.032], // sculpted jawline & cheeks
+      [1.615, 0.084, 0.104, 0, 0.016], // temples
+      [1.682, 0.074, 0.092, 0, 0.008], // upper forehead / cranium
+      [1.720, 0.042, 0.054, 0, 0.006],
+      [1.734, 0.006, 0.006, 0, 0.006],
+    ], {density: 18000, grain: 0.008});
+
+    // 4. Sculpted volumetric feminine hair catching champagne rim light from 360 deg
+    // Convention: a = PI/2 is +Z (face front), a = 3*PI/2 is -Z (back of head).
+    // Keep front face cleanly visible while framing cheeks, crown, and flowing back/shoulders.
+    if (style === 0) {
+      // Flowing long wavy hair cascading past the shoulders
+      loft([
+        [1.655, 0.091, 0.108, 0,  0.005],
+        [1.710, 0.077, 0.094, 0,  0.004],
+        [1.744, 0.042, 0.052, 0,  0.004],
+        [1.754, 0.008, 0.008, 0,  0.004],
+      ], {density: 21000, grain: 0.010});
+      loft([
+        [1.14,  0.144, 0.092, 0, -0.078], // tapered wavy tips mid-back
+        [1.24,  0.168, 0.110, 0, -0.068], // flowing volume past shoulders
+        [1.36,  0.156, 0.114, 0, -0.054], // drapes softly over shoulders
+        [1.48,  0.118, 0.112, 0, -0.026], // cheek & neck waves
+        [1.59,  0.098, 0.112, 0, -0.006], // slender temple contour
+        [1.665, 0.091, 0.108, 0,  0.004], // joins crown seamlessly
+      ], {density: 24000, angMin: Math.PI * 0.72, angMax: Math.PI * 2.28, pleatFreq: 5, pleatAmp: 0.060, grain: 0.012});
+      // Delicate front-framing locks resting smoothly in front of collarbones
+      for (const m of [-1, 1]) {
+        loft([
+          [1.27, 0.012, 0.010, 0.098, 0.064],
+          [1.36, 0.024, 0.018, 0.104, 0.060],
+          [1.47, 0.026, 0.022, 0.094, 0.048],
+          [1.58, 0.022, 0.024, 0.082, 0.036],
+        ], {side: m, density: 20000, grain: 0.011});
+      }
+    } else if (style === 1) {
+      // Chic sculpted shoulder-length bob curving softly around the jawline
+      loft([
+        [1.655, 0.099, 0.115, 0,  0.006],
+        [1.712, 0.084, 0.099, 0,  0.004],
+        [1.745, 0.044, 0.054, 0,  0.004],
+        [1.755, 0.008, 0.008, 0,  0.004],
+      ], {density: 21000, grain: 0.011});
+      loft([
+        [1.385, 0.108, 0.094, 0, -0.024], // tucked soft bob hem at collarbone
+        [1.455, 0.128, 0.116, 0, -0.018], // flared chin-level bob sweep
+        [1.545, 0.118, 0.122, 0, -0.008], // mid-cheek fullness
+        [1.630, 0.105, 0.118, 0,  0.002],
+        [1.665, 0.099, 0.115, 0,  0.006],
+      ], {density: 24000, angMin: Math.PI * 0.70, angMax: Math.PI * 2.30, grain: 0.012});
+    } else {
+      // Sleek swept-back crown + sculptural flowing high ponytail
+      loft([
+        [1.595, 0.092, 0.108, 0,  0.004],
+        [1.665, 0.094, 0.112, 0,  0.004],
+        [1.715, 0.078, 0.095, 0,  0.004],
+        [1.744, 0.042, 0.052, 0,  0.004],
+        [1.753, 0.008, 0.008, 0,  0.004],
+      ], {density: 20000, angMin: Math.PI * 0.68, angMax: Math.PI * 2.32, grain: 0.010});
+      // Sculpted high ponytail arcing gracefully off back-crown and cascading down
+      loft([
+        [1.23, 0.014, 0.014, 0, -0.175], // tapered tip
+        [1.35, 0.044, 0.042, 0, -0.195], // full flowing tail
+        [1.49, 0.062, 0.056, 0, -0.205], // mid wave
+        [1.61, 0.054, 0.054, 0, -0.188], // arch crest
+        [1.675, 0.036, 0.042, 0, -0.145], // lifted tie arch
+        [1.655, 0.026, 0.030, 0, -0.092], // hair tie anchor at crown
+      ], {density: 26000, grain: 0.012});
+    }
+
+    // 5. Delicate slender arms in a poised, natural stance
+    for (const m of [-1, 1]) {
+      const fwd = m === 1 ? 0.022 : -0.008;
+      loft([
+        [0.695, 0.013, 0.019, 0.182, 0.062 + fwd], // delicate tapered hand
+        [0.760, 0.021, 0.032, 0.186, 0.054 + fwd], // slender wrist
+        [0.840, 0.023, 0.027, 0.196, 0.038 + fwd], // forearm
+        [0.985, 0.034, 0.039, 0.204, 0.004 + fwd * 0.5], // graceful elbow
+        [1.060, 0.032, 0.038, 0.202, -0.016],
+        [1.205, 0.040, 0.047, 0.186, -0.014],      // slender upper arm
+        [1.315, 0.044, 0.052, 0.166, -0.008],      // soft shoulder cap
+        [1.360, 0.024, 0.034, 0.154, -0.006],
+      ], {side: m, density: 17500, grain: 0.009});
+    }
   }
 
   /* ---------- 27-deg Volumetric Optical-DoF 3-Speaker Voiceprint Room ---------- */
@@ -578,15 +848,15 @@ void main(){
   if (kind < .5){
     vec3 l = aPos - c;
     float wave = sin(uT * 6.2 - l.y * 7. + seed) * act * (.16 + uLevel);
-    p.xz += normalize(l.xz + vec2(.0001)) * wave * .024;
-    p += .0042 * uCalm * vec3(sin(uT + seed * 41.), sin(uT * 1.3 + seed * 73.), cos(uT * .9 + seed * 97.));
+    p.xz += normalize(l.xz + vec2(.0001)) * wave * .022;
+    p += .0040 * uCalm * vec3(sin(uT + seed * 41.), sin(uT * 1.3 + seed * 73.), cos(uT * .9 + seed * 97.));
     vec3 n = normalize(aNormal), view = normalize(uEye - aPos);
     float facing = dot(n, view);
     float key = max(0., dot(n, vec3(-.62, .76, .22)));
     float rim = 1. - smoothstep(.02, .50, abs(facing));
     float glint = pow(max(0., sin(seed * 127. + uT * 1.2)), 10.);
-    float light = .48 + .42 * key + (.34 + .26 * act) * rim + .32 * glint;
-    col *= min(1.16, light) * mix(.84, 1.09, act);
+    float light = .48 + .42 * key + (.36 + .28 * act) * rim + .32 * glint;
+    col *= min(1.18, light) * mix(.84, 1.10, act);
     a = mix(.62, .98, act) * mix(1., .54, iso) * mix(.38, 1., smoothstep(-.55,.1,facing));
     size *= 1. + .11 * act;
     dofGain = (1. - act) * .085;
@@ -602,7 +872,7 @@ void main(){
     pool += uCore * .62 * exp(-d0 * d0 * 1.7);
     p.y += y;
     float base = seed > .8 ? .25 : .14;
-    a = (base + abs(y) * 7.5 + pool * .40) * (1. - smoothstep(2.6, 7.0, d0));
+    a = (base + abs(y) * 7.5 + pool * .40) * (1. - smoothstep(2.6, 7.2, d0));
     col = mix(vec3(.50,.53,.59), activeCol, clamp(abs(y) * 10. + pool * .75, 0., 1.));
     dofGain = .075;
   } else if (kind < 2.5){
@@ -691,8 +961,8 @@ void main(){
       normals.push(...normal);
     };
     const r = rnd(19);
-    // Floor concentric rings
-    for (let rad = 0.56; rad < 5.4; rad += 0.22) {
+    // Expansive concentric acoustic floor rings
+    for (let rad = 0.56; rad < 6.4; rad += 0.22) {
       const n = Math.floor((TAU * rad) / 0.088);
       for (let i = 0; i < n; i++) {
         const a = ((i + r() * 0.25) / n) * TAU;
@@ -701,15 +971,15 @@ void main(){
       }
     }
     // Deep volumetric dust
-    for (let i = 0; i < 650; i++) {
+    for (let i = 0; i < 720; i++) {
       const a = r() * TAU;
-      const rad = 2.6 + Math.sqrt(r()) * 7.6;
-      const y = -0.3 + r() * 6.4;
+      const rad = 2.6 + Math.sqrt(r()) * 8.2;
+      const y = -0.3 + r() * 6.8;
       push([Math.cos(a) * rad, y, Math.sin(a) * rad - 0.8], [r() * TAU, 0.35 + r() * 0.85, r()], 7, 9, r(), 0.015 + r() * 0.020);
     }
     const groundCount = pos.length / 3;
 
-    // 3 sculptural speakers
+    // 3 sculptural feminine speakers
     for (let s = 0; s < 3; s++) {
       const sr = rnd(1200 + s * 91);
       const c = ROOM_CENTERS[s];
@@ -738,9 +1008,9 @@ void main(){
       // 4 planar acoustic wavefront crescents gliding flat on floor
       const fwdX = -c[0] / dist, fwdZ = -c[2] / dist;
       for (let w = 0; w < 4; w++) {
-        for (let i = 0; i < 24; i++) {
-          const ang = (i / 23) * 2 - 1;
-          push([c[0], 0.024, c[2]], [fwdX, fwdZ, ang], 6, s, w / 4, 0.018);
+        for (let i = 0; i < 26; i++) {
+          const ang = (i / 25) * 2 - 1;
+          push([c[0], 0.024, c[2]], [fwdX, fwdZ, ang], 6, s, w / 4, 0.019);
         }
       }
       // Foot sand
@@ -752,53 +1022,16 @@ void main(){
       const rot = ([x, y, z]) => [x * cy + z * sy, y, -x * sy + z * cy];
       const add = (pt, norm) => {
         const [x, y, z] = rot(pt);
-        push([c[0] + x * ROOM_FIG, y * ROOM_FIG, c[2] + z * ROOM_FIG], [c[0], 0.01, c[2]], 0, s, sr(), 0.010 + sr() * 0.014, rot(norm));
+        push([c[0] + x * ROOM_FIG, y * ROOM_FIG, c[2] + z * ROOM_FIG], [c[0], 0.01, c[2]], 0, s, sr(), 0.0095 + sr() * 0.0135, rot(norm));
       };
-      const loft = (sections, side = 1) => {
-        for (let j = 1; j < sections.length; j++) {
-          const [y, rx0, rz0, x, z] = sections[j - 1];
-          const [y1, rx1, rz1, x1, z1] = sections[j];
-          const dy = y1 - y, dx = rx1 - rx0, dz = rz1 - rz0;
-          const n = Math.ceil(16500 * (rx0 + rz0 + rx1 + rz1) * 0.25 * Math.hypot(dy, dx, dz));
-          for (let i = 0; i < n; i++) {
-            const t = sr(), a = sr() * TAU, u = Math.cos(a), v = Math.sin(a);
-            const width = rx0 + dx * t, depth = rz0 + dz * t, grain = (sr() - 0.5) * 0.012;
-            const nx = u / width, nz = v / depth;
-            const ny = -(nx * (x1 - x + dx * u) + nz * (z1 - z + dz * v)) / dy;
-            add([side * (x + (x1 - x) * t + (width + grain) * u), y + dy * t, z + (z1 - z) * t + (depth + grain) * v], [side * nx, ny, nz]);
-          }
-        }
-      };
-      loft([
-        [0.76,0.11,0.062,0,0], [0.84,0.17,0.115,0,-0.01], [0.97,0.145,0.10,0,0],
-        [1.13,0.17,0.115,0,0], [1.26,0.208,0.132,0,0], [1.355,0.224,0.103,0,-0.008],
-        [1.39,0.16,0.093,0,0], [1.43,0.07,0.072,0,0.012], [1.50,0.06,0.066,0,0.022],
-      ]);
-      loft([
-        [1.465,0.04,0.055,0,0.058], [1.515,0.086,0.106,0,0.036], [1.62,0.108,0.128,0,0.022],
-        [1.69,0.092,0.109,0,0.018], [1.727,0.056,0.066,0,0.016], [1.74,0.006,0.006,0,0.015],
-      ]);
-      for (const m of [-1, 1]) {
-        const step = m * 0.052;
-        loft([
-          [0.68,0.018,0.025,0.248,0.08], [0.75,0.03,0.049,0.247,0.07], [0.82,0.031,0.036,0.255,0.056],
-          [0.97,0.05,0.056,0.267,0.012], [1.04,0.044,0.052,0.267,-0.015], [1.19,0.056,0.067,0.248,-0.015],
-          [1.31,0.065,0.08,0.22,-0.01], [1.365,0.032,0.048,0.206,-0.008],
-        ], m);
-        loft([
-          [0.007,0.057,0.122,0.122,0.064 + step], [0.046,0.054,0.114,0.122,0.06 + step],
-          [0.098,0.037,0.045,0.12,step], [0.285,0.06,0.07,0.114,step - 0.018],
-          [0.44,0.057,0.063,0.11,0.025 + step * 0.6], [0.61,0.074,0.089,0.104,0.01 + step * 0.32],
-          [0.815,0.085,0.10,0.089,-0.008],
-        ], m);
-      }
+      sampleFeminineFigure(s, sr, add);
       layers.push({center: c, slot: s, start, count: pos.length / 3 - start});
     }
 
     // EverOS Core pedestal
     const coreStart = pos.length / 3;
-    for (let i = 0; i < 1100; i++) {
-      const a = r() * TAU, h = i < 900 ? r() : 1, rr = 0.25 * (1 - h * 0.34);
+    for (let i = 0; i < 1200; i++) {
+      const a = r() * TAU, h = i < 980 ? r() : 1, rr = 0.25 * (1 - h * 0.34);
       const p = [Math.cos(a) * rr, 0.02 + h * 0.54, Math.sin(a) * rr];
       push(p, p, 3, 9, r(), 0.010 + r() * 0.008);
     }
@@ -806,10 +1039,10 @@ void main(){
 
     // Peripheral foreground Gaussian bokeh orbs
     const fgStart = pos.length / 3;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 48; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const x = side * (3.1 + r() * 3.4);
-      const y = 0.3 + r() * 3.8;
+      const x = side * (3.1 + r() * 3.6);
+      const y = 0.3 + r() * 4.0;
       const z = 1.9 + r() * 3.4;
       push([x, y, z], [r() * TAU, 0.35 + r() * 0.70, r()], 8, 9, r(), 0.036 + r() * 0.030);
     }
@@ -844,7 +1077,7 @@ void main(){
     const vu = {
       eye: VU("uEye"), right: VU("uRight"), up: VU("uUp"), fwd: VU("uFwd"),
       lightTarget: VU("uLightTarget"), tanHalf: VU("uTanHalf"), aspect: VU("uAspect"),
-      shiftY: VU("uShiftY"), t: VU("uT"), intensity: VU("uIntensity"),
+      shiftX: VU("uShiftX"), shiftY: VU("uShiftY"), t: VU("uT"), intensity: VU("uIntensity"),
       warmth: VU("uWarmth"), mobile: VU("uMobile"), scale: VU("uScale"),
     };
 
@@ -993,12 +1226,13 @@ void main(){
 
       const aspect = w / Math.max(h, 1);
       const mobile = window.innerWidth <= 720 ? 1 : 0;
-      const dist = mobile ? Math.max(7.6, 8.0 / Math.max(0.85, aspect)) : Math.max(7.8, 8.8 / Math.min(1.55, aspect));
-      const aim = [0, 0.92, -0.78];
+      const dist = mobile ? Math.max(7.0, 7.6 / Math.max(0.85, aspect)) : Math.max(7.2, 8.2 / Math.min(1.65, aspect));
+      const aim = [0, 0.96, -0.82];
       const yaw = state.yaw + state.ptrYaw + (reduce.matches ? 0 : Math.sin(now * 0.00035) * 0.03);
       const pitch = Math.max(16 * DEG, Math.min(68 * DEG, state.pitch + state.ptrPitch));
-      const cam = makeCamera(w, h, aim, dist, yaw, pitch, ROOM_FOV, -0.05);
-      const lt = [state.lightPos[0], 1.15, state.lightPos[2]];
+      const shiftY = mobile ? -0.02 : -0.14;
+      const cam = makeCamera(w, h, aim, dist, yaw, pitch, ROOM_FOV, shiftY, 0);
+      const lt = [state.lightPos[0], 1.18, state.lightPos[2]];
 
       gl.viewport(0, 0, w, h);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1015,7 +1249,8 @@ void main(){
       gl.uniform3fv(vu.lightTarget, lt);
       gl.uniform1f(vu.tanHalf, cam.tanHalf);
       gl.uniform1f(vu.aspect, cam.aspect);
-      gl.uniform1f(vu.shiftY, cam.shiftY);
+      gl.uniform1f(vu.shiftX, 0);
+      gl.uniform1f(vu.shiftY, shiftY);
       gl.uniform1f(vu.t, now * 0.001);
       gl.uniform1f(vu.intensity, state.core);
       gl.uniform1f(vu.warmth, 1 - state.guestMode * 0.8);
@@ -1057,12 +1292,12 @@ void main(){
       // Sync projected floating speaker & core labels
       for (let i = 0; i < 3; i++) {
         const c = ROOM_CENTERS[i];
-        const pt = projectPoint(cam.vp, c[0], 2.26, c[2], cw, ch);
+        const pt = projectPoint(cam.vp, c[0], 2.28, c[2], cw, ch);
         if (pt) {
           speakerLabels[i].el.style.transform = `translate(${pt[0].toFixed(1)}px, ${pt[1].toFixed(1)}px) translate(-50%, -100%)`;
         }
       }
-      const corePt = projectPoint(cam.vp, 0, -0.05, 0.32, cw, ch);
+      const corePt = projectPoint(cam.vp, 0, -0.05, 0.34, cw, ch);
       if (corePt) {
         coreEl.style.transform = `translate(${corePt[0].toFixed(1)}px, ${corePt[1].toFixed(1)}px) translate(-50%, 6px)`;
       }
@@ -1089,7 +1324,7 @@ void main(){
     };
   }
 
-  const api = {createDeviceStage, createRoomStage, projectPoint, makeCamera};
+  const api = {createDeviceStage, createRoomStage, sampleFeminineFigure, projectPoint, makeCamera};
   if (typeof module === "object") module.exports = api;
   else root.OpticalStage = api;
 })(globalThis);

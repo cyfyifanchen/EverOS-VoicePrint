@@ -159,9 +159,14 @@ function renderCase() {
   $("#scene").textContent = config.code;
   $("#question").textContent = t(traces[scene]["001"].search.request.query, config.question);
   const max = Math.max(...track.wave, 1);
-  $(".wave").replaceChildren(...track.wave.map(value => {
+  // Downsample 96 peaks to 48 razor-crisp Leica bars for the compact Spotlight Island player
+  const bars48 = [];
+  for (let i = 0; i < track.wave.length; i += 2) {
+    bars48.push(Math.max(track.wave[i], track.wave[i + 1] ?? 0));
+  }
+  $(".wave").replaceChildren(...bars48.map(value => {
     const bar = element("i", "");
-    bar.style.height = (2 + Math.round(21 * Math.sqrt(value / max))) + "px";
+    bar.style.height = (2 + Math.round(12 * Math.sqrt(value / max))) + "px";
     return bar;
   }));
   $("#length").textContent = track.seconds.toFixed(1) + " s";
@@ -195,16 +200,17 @@ function renderCase() {
   $("#source").textContent = content ? "“" + content.quote + "”" : "";
   $("#evidence").hidden = !winner;
   $("#swap").textContent = t("换 ", "Try ") + (clip === 0 ? "Jules" : "Maya") + t(" 提问 →", " →");
+  $("#swap").hidden = Boolean(winner);
   $("#compare").hidden = !winner;
   $("#resultLabel").title = t("原话经排版整理，展开检索依据可查看原始结果。", "Formatted from the recorded summary. See the raw search result below.");
   $("#tryDevice").textContent = t(...config.action);
   $("#tryDevice").hidden = !winner;
   $("#swap").classList.toggle("primary", !winner);
-  $("#notice").textContent = t("浏览器用合成录音的特征匹配声纹。记忆来自 EverOS 开源版运行记录，设备动作仅为模拟。", "The browser matches synthetic voice features. EverOS results are recorded. Device actions are simulated.");
+  $("#notice").textContent = t("合成语音声纹匹配 · EverOS 1.8.0 记录 · 拖动旋转 · 双击复位", "Synthetic voice matching · Recorded EverOS 1.8.0 trace · Drag to orbit");
   const next = Object.keys(cases)[(Object.keys(cases).indexOf(scene) + 1) % Object.keys(cases).length];
   const nextLabel = $('nav a[href="#' + next + '"] span')?.textContent || $('nav a[href="#' + next + '"]').textContent;
   $("#extend").href = "#" + next;
-  $("#extend").textContent = t("下一个场景 · ", "Next · ") + nextLabel + " →";
+  $("#extend").textContent = nextLabel + " →";
   inspect();
   $("#loading").hidden = true;
   $("#content").hidden = false;

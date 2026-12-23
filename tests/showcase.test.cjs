@@ -208,10 +208,21 @@ test("release media declares the MP3 type and forwards source errors to the play
   assert.equal(audio.dataset.failed, "true");
 });
 
-test("shared optical stage camera projects focal targets onto canvas center", () => {
-  const {makeCamera, projectPoint} = require("../web/optical-stage.js");
-  const cam = makeCamera(1200, 800, [0, 1.2, 0], 7.0, 0.33, 0.29, 0.66, 0);
+test("shared optical stage camera projects focal targets and samples feminine silhouettes", () => {
+  const {makeCamera, projectPoint, sampleFeminineFigure} = require("../web/optical-stage.js");
+  const cam = makeCamera(1200, 800, [0, 1.2, 0], 7.0, 0.33, 0.29, 0.66, 0, 0);
   const center = projectPoint(cam.vp, 0, 1.2, 0, 1200, 800);
   assert.ok(center && Math.abs(center[0] - 600) < 1 && Math.abs(center[1] - 400) < 1);
   assert.equal(projectPoint(cam.vp, cam.eye[0] - cam.fwd[0], cam.eye[1] - cam.fwd[1], cam.eye[2] - cam.fwd[2], 1200, 800), null);
+  for (const style of [0, 1, 2]) {
+    let count = 0, maxY = 0;
+    let seed = 42 + style;
+    const sr = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    sampleFeminineFigure(style, sr, (pt, norm) => {
+      assert.ok(pt.every(Number.isFinite) && norm.every(Number.isFinite));
+      if (pt[1] > maxY) maxY = pt[1];
+      count++;
+    });
+    assert.ok(count > 5000 && maxY > 1.72 && maxY < 1.80, `style ${style}: count=${count}, maxY=${maxY}`);
+  }
 });

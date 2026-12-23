@@ -1,21 +1,24 @@
 "use strict";
 
-// Sample the outlines and surfaces of each device once, then project the same
-// 3D particles through the shared WebGL optical-DoF & volumetric light engine
-// (with an automatic 2D Canvas fallback when WebGL is unavailable).
+// Sculptural 3D point-cloud worlds for all four EverOS Voiceprint device scenes:
+//   02 cockpit  — Panoramic EV Sanctuary (sweeping wing dash, thermal airflow, route horizon)
+//   03 glasses  — Minimalist Titanium AR Optics + floating 3D holographic underground garage
+//   04 pc       — Chamfered Unibody Workstation + EverOS puck + floating 3D spatial slide arc
+//   05 robot    — Biomorphic 6-DOF Cobot + optical analyzer workcell + parabolic transfer arc
+// Uses true 3D surface normals (key + Fresnel rim shading) and animated spatial flow streams
+// via the shared WebGL OpticalStage engine, with automatic 2D Canvas fallback.
 function deviceArt(canvas, choose) {
   const ctx = canvas.getContext("2d");
-  const tau = Math.PI * 2, {sin, cos, hypot} = Math;
+  const tau = Math.PI * 2, {sin, cos, hypot, PI} = Math;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const silver = "#e2e5e6", gold = "#ffcf8d";
   let points, seed, target, yaw, pitch, center, width, floorY = 0, screenStart;
   let name, value, label, drag, turn = 0, tilt = 0, frame, start, last;
-  let anchors = [], projected = [];
+  let anchors = [], projected = [], metaState = {};
   let ptrYaw = 0, ptrPitch = 0, targetPtrYaw = 0, targetPtrPitch = 0;
+  let shiftX = 0, targetShiftX = 0;
   let glCanvas = null, stage = null, activeLoop = 0, lastClock = 0;
 
-  // Create a synchronized sibling WebGL canvas behind the 2D HUD canvas so all
-  // existing pointer, keyboard, ARIA, and resize bindings stay intact on `canvas`.
   if (typeof OpticalStage === "object" && canvas.parentElement) {
     glCanvas = document.createElement("canvas");
     glCanvas.className = "optical-gl";
@@ -34,320 +37,822 @@ function deviceArt(canvas, choose) {
 
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 
-  function dot([x, y, z], light, warm = false) {
-    points.push({x, y, z, warm, light: light * (0.38 + 0.62 * random()), size: 0.72 + random() * 0.86});
+  function norm3(x, y, z) {
+    const l = hypot(x, y, z) || 1;
+    return [x / l, y / l, z / l];
   }
-  function curve(fn, n, light = 1, warm = false) {
-    for (let i = 0; i <= n; ++i) dot(fn(i / n), light, warm);
+
+  function dot([x, y, z], light, warm = false, n = null, role = null, u = null, spd = null) {
+    const pt = {
+      x, y, z, warm,
+      light: light * (0.42 + 0.58 * random()),
+      size: 0.72 + random() * 0.84,
+    };
+    if (n) { pt.nx = n[0]; pt.ny = n[1]; pt.nz = n[2]; }
+    if (role != null) pt.role = role;
+    if (u != null) pt.u = u;
+    if (spd != null) pt.spd = spd;
+    points.push(pt);
   }
-  function line(a, b, light = 1, warm = false) {
+
+  function curve(fn, n, light = 1, warm = false, role = 1) {
+    for (let i = 0; i <= n; ++i) dot(fn(i / n), light, warm, null, role);
+  }
+
+  function line(a, b, light = 1, warm = false, role = 1) {
     const delta = b.map((v, i) => v - a[i]);
-    curve(t => delta.map((d, i) => a[i] + t * d), Math.ceil(71 * hypot(...delta)) || 1, light, warm);
+    curve(t => delta.map((d, i) => a[i] + t * d), Math.ceil(68 * hypot(...delta)) || 1, light, warm, role);
   }
-  function path(vertices, light, warm) {
-    for (let i = 1; i < vertices.length; ++i) line(vertices[i - 1], vertices[i], light, warm);
+
+  function path(vertices, light, warm = false, role = 1) {
+    for (let i = 1; i < vertices.length; ++i) line(vertices[i - 1], vertices[i], light, warm, role);
   }
-  function field(fn, cols, rows, light, warm = false) {
-    for (let i = 0; i < cols; ++i) for (let j = 0; j < rows; ++j) {
-      const p = fn((i + 0.65 * random()) / cols, (j + 0.65 * random()) / rows);
-      if (p) dot(p, light, warm);
+
+  function circle([x, y, z], r, light, warm = false, upright = false, role = 1) {
+    curve(t => [
+      x + cos(t * tau) * r,
+      y + (upright ? r * sin(t * tau) : 0),
+      z + (upright ? 0 : r * sin(t * tau)),
+    ], Math.max(24, Math.ceil(360 * r)), light, warm, role);
+  }
+
+  // True 3D parametric surface sampler with finite-difference surface normals (role = 0)
+  function surface(fn, cols, rows, light, warm = false, flip = false) {
+    const eps = 0.004;
+    for (let i = 0; i < cols; ++i) {
+      for (let j = 0; j < rows; ++j) {
+        const u = (i + 0.65 * random()) / cols;
+        const v = (j + 0.65 * random()) / rows;
+        const p = fn(u, v);
+        if (!p) continue;
+        const ua = Math.max(0, u - eps), ub = Math.min(1, u + eps);
+        const va = Math.max(0, v - eps), vb = Math.min(1, v + eps);
+        const pua = fn(ua, v) || p, pub = fn(ub, v) || p;
+        const pva = fn(u, va) || p, pvb = fn(u, vb) || p;
+        const tux = pub[0] - pua[0], tuy = pub[1] - pua[1], tuz = pub[2] - pua[2];
+        const tvx = pvb[0] - pva[0], tvy = pvb[1] - pva[1], tvz = pvb[2] - pva[2];
+        let nx = tuy * tvz - tuz * tvy;
+        let ny = tuz * tvx - tux * tvz;
+        let nz = tux * tvy - tuy * tvx;
+        if (flip) { nx = -nx; ny = -ny; nz = -nz; }
+        dot(p, light, warm, norm3(nx, ny, nz), 0);
+      }
     }
   }
-  function circle([x, y, z], r, light, warm = false, upright = false) {
-    curve(t => [x + cos(t * tau) * r, y + (upright ? r * sin(t * tau) : 0),
-      z + (upright ? 0 : r * sin(t * tau))], Math.ceil(430 * r), light, warm);
+
+  // Smooth tapered cylindrical loft between arbitrary 3D points with true radial normals
+  function tube(a, b, r0, r1, rings, segs, light, warm = false) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    const len = hypot(dx, dy, dz) || 1;
+    const tx = dx / len, ty = dy / len, tz = dz / len;
+    const up = Math.abs(ty) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const b1 = norm3(ty * up[2] - tz * up[1], tz * up[0] - tx * up[2], tx * up[1] - ty * up[0]);
+    const b2 = norm3(ty * b1[2] - tz * b1[1], tz * b1[0] - tx * b1[2], tx * b1[1] - ty * b1[0]);
+    const slope = (r0 - r1) / len;
+    for (let i = 0; i < rings; ++i) {
+      for (let j = 0; j < segs; ++j) {
+        const t = (i + 0.65 * random()) / rings;
+        const ang = ((j + 0.65 * random()) / segs) * tau;
+        const ca = cos(ang), sa = sin(ang);
+        const rad = r0 + (r1 - r0) * t;
+        const rx = b1[0] * ca + b2[0] * sa;
+        const ry = b1[1] * ca + b2[1] * sa;
+        const rz = b1[2] * ca + b2[2] * sa;
+        const px = a[0] + dx * t + rx * rad;
+        const py = a[1] + dy * t + ry * rad;
+        const pz = a[2] + dz * t + rz * rad;
+        dot([px, py, pz], light, warm, norm3(rx + tx * slope, ry + ty * slope, rz + tz * slope), 0);
+      }
+    }
   }
 
-  // The display, its temperature readout and the touch targets share a plane.
-  const display = (x, y) => [0.24 + x, 1.46 + y, -0.36 - 0.28 * y];
+  // Sculpted normal-lit ellipsoid (joints, crystals, rounded nodes)
+  function sphere([cx, cy, cz], rx, ry, rz, rings, segs, light, warm = false) {
+    for (let i = 0; i < rings; ++i) {
+      for (let j = 0; j < segs; ++j) {
+        const v = (i + 0.5 + (random() - 0.5) * 0.6) / rings;
+        const u = (j + random()) / segs;
+        const phi = v * PI, th = u * tau;
+        const sp = sin(phi), cp = cos(phi), ct = cos(th), st = sin(th);
+        const nx = sp * ct, ny = cp, nz = sp * st;
+        dot([cx + rx * nx, cy + ry * ny, cz + rz * nz], light, warm, norm3(nx / rx, ny / ry, nz / rz), 0);
+      }
+    }
+  }
 
+  // Animated spatial data / airflow / projection light stream (role = 2)
+  function stream(fn, count, light = 1.0, warm = true, spd = 0.42) {
+    for (let i = 0; i < count; ++i) {
+      const u = (i + random() * 0.6) / count;
+      dot(fn(u), light, warm, null, 2, u, spd);
+    }
+  }
+
+  // Curved floating center display plane for Smart Cockpit
+  const display = (x, y) => [0.22 + x, 1.38 + y, -0.44 - 0.24 * y - 0.055 * x * x];
+
+  /* ============================================================================
+   * 02 · SMART COCKPIT — Panoramic Autonomous EV Sanctuary
+   * Sweeping curved wing dashboard with Fresnel normals, full-width champagne
+   * ambient light blade, minimalist sport yoke, EverOS rotary crystal dial,
+   * ventilated driver seat bolster with rising thermal airflow streams, and a
+   * panoramic windshield navigation horizon adapting to Maya vs Jules.
+   * ========================================================================== */
   function cockpit() {
-    yaw = -0.33; pitch = 0.29; center = 1.42; width = 6.04; floorY = 0.02;
+    yaw = -0.22; pitch = 0.23; center = 1.18; width = 6.6; floorY = -0.06;
     target = display(0, 0);
-    anchors = [-0.64, 0.64].map(x => display(x, 0));
-    const closed = (corners, light, warm) => path([...corners, corners[0]], light, warm);
+    anchors = [-0.62, 0.62].map(x => display(x, 0));
+    const active = value >= 0;
+    const preferHighway = value > 0.85; // Maya 21°C (~0.72) avoids highways; Jules 23°C (~1.09) prefers highways
+    metaState = {preferHighway};
+
     const round = n => n * (1.5 - 0.5 * n * n);
     const bezel = (plane, w, h, light, warm = false) =>
-      curve(t => plane(w * round(cos(t * tau)), h * round(sin(t * tau))), 280, light, warm);
+      curve(t => plane(w * round(cos(t * tau)), h * round(sin(t * tau))), 220, light, warm);
 
-    // Windshield pillars, roof rail, rear-view mirror and door trim.
-    for (const side of [-1, 1]) {
-      const pillar = (u, v) => [side * (2.49 - 0.42 * u - 0.11 * v), 1.41 + 1.36 * u - 0.10 * v, -1.32 + 1.05 * u];
-      const roof = (u, v) => [side * u * (2.07 - 0.11 * v), 2.92 - 0.15 * u * u - 0.10 * v, -0.19 - 0.08 * u];
-      const door = (u, v) => [side * (2.49 + 0.095 * sin(Math.PI * u) - 0.11 * v),
-        1.41 - 0.22 * u - v * (0.91 + 0.11 * u), -1.32 + 2.68 * u - 0.15 * v];
-      for (const surface of [pillar, roof, door]) {
-        for (const v of [0, 1]) curve(t => surface(t, v), 142, v ? 0.74 : 1.16);
-        field(surface, 75, surface === door ? 28 : 6, surface === door ? 0.3 : 0.66);
-      }
-      line(door(1, 0), door(1, 1), 0.86);
-      for (const v of [0.22, 0.27, 0.52]) curve(t => door(t, v), 128, 0.8, v === 0.27);
-      line(door(0.52, 0.36), door(0.8, 0.36), 1.15);
-    }
-    line([0, 2.88, -0.22], [0, 2.69, -0.24], 1.25);
-    bezel((x, y) => [x, y + 2.59, -0.24], 0.38, 0.105, 1.24);
-    field((u, v) => [(u - 0.5) * 0.72, 2.5 + 0.18 * v, -0.24], 30, 8, 0.35);
-
-    // The dash sweeps back from both doors towards the windscreen.
-    const dash = (u, v) => {
-      const x = 5 * u - 2.5;
-      return [x, 1.41 + 0.12 * sin(Math.PI * v) - 0.011 * x * x, -1.34 + v * (0.73 + 0.051 * x * x)];
+    // 1. Sweeping Panoramic Wing Dashboard (fluid architectural crescent with real surface normals)
+    const wingDash = (u, v) => {
+      const x = (u - 0.5) * 6.0;
+      const arch = 1 - (x / 3.1) ** 2;
+      const cowl = 0.14 * sin(v * PI) + 0.08 * arch;
+      const driverBump = 0.10 * Math.exp(-((x + 1.18) ** 2) / 0.55) * sin(v * PI);
+      const y = 1.14 + cowl + driverBump - 0.014 * x * x;
+      const z = -1.48 + v * (1.02 + 0.045 * x * x) + 0.16 * (1 - arch);
+      return [x, y, z];
     };
-    field(dash, 166, 33, 0.42);
-    for (const v of [0, 1]) curve(t => dash(t, v), 300, 0.98);
-    for (const side of [-1, 1]) {
-      const trim = (t, h) => {
-        const x = 0.24 + side * (0.77 + (1.71 - 0.24 * side) * t);
-        return [x, 1.08 + h + 0.14 * t * t, -0.35 + 0.06 * x * x];
-      };
-      field((u, v) => trim(u, -0.5 + 0.65 * v), 67, 21, 0.41);
-      for (const h of [-0.31, 0, 0.063, 0.204]) curve(t => trim(t, h), 118, h === 0 ? 1.25 : 0.81);
-      for (let j = 0; j < 4; j++) curve(t => trim(0.72 + 0.27 * t, 0.085 + 0.029 * j), 28, 0.78);
-      curve(t => trim(t, 0.022), 104, 0.86, true);
-      path([trim(1, 0.204), trim(1, -0.31), trim(1, -0.5), trim(0, -0.5)], 0.82);
-    }
-    // Instrument cluster recessed behind the steering wheel.
-    bezel((x, y) => [x - 1.23, 1.54 + y, -0.545], 0.69, 0.329, 1.1);
-    for (const x of [-1.55, -0.91]) {
-      const dial = (t, r) => [x + r * cos(t), 1.54 + r * sin(t), -0.52];
-      curve(t => dial((0.9 - 1.8 * t) * Math.PI + 0.5 * Math.PI, 0.267), 115, 0.97);
-      for (let j = 0; j < 21; j++) {
-        const a = (1.34 - (1.68 * j) / 20) * Math.PI;
-        line(dial(a, j % 5 ? 0.217 : 0.179), dial(a, 0.24), 1.08);
-      }
-      line(dial(0, 0), dial(x < -1 ? 0.76 * Math.PI : 0.3 * Math.PI, 0.18), 1.5, true);
-    }
+    surface(wingDash, 150, 34, 0.62, false, true);
+    curve(t => wingDash(t, 0.04), 240, 0.85);
+    curve(t => wingDash(t, 0.96), 260, 1.15);
 
-    // A tilted three-spoke steering wheel with a slightly flattened lower rim.
-    const wheel = (x, y, z = 0) => [-1.18 + x, 1.17 + y, 0.81 - 0.31 * y + z];
-    const rim = (a, b) => {
-      const r = 0.625 + 0.061 * cos(b);
-      return wheel(r * cos(a), Math.max(-0.55, 0.625 * sin(a)) + 0.061 * cos(b) * sin(a), 0.058 * sin(b));
+    // Sculpted lower dash fascia & continuous champagne ambient light blade
+    const lowerFascia = (u, v) => {
+      const x = (u - 0.5) * 5.9;
+      const arch = 0.045 * x * x;
+      return [x, 0.72 + 0.42 * v - 0.012 * x * x, -0.52 + arch - 0.18 * v];
     };
-    field((u, v) => rim(u * tau, v * tau), 176, 15, 0.79);
-    for (const b of [0, Math.PI]) curve(t => rim(t * tau, b), 275, 1.16);
-    bezel((x, y) => wheel(x, y, 0.035), 0.226, 0.178, 1.43);
-    field((u, v) => wheel((u - 0.5) * 0.42, (v - 0.5) * 0.28, 0.03), 21, 16, 0.72);
+    surface(lowerFascia, 128, 22, 0.50, false, false);
+    // Luminous champagne ambient light ribbon sweeping continuously across cabin & doors
+    curve(t => {
+      const x = (t - 0.5) * 5.88;
+      return [x, 1.07 - 0.012 * x * x, -0.50 + 0.048 * x * x];
+    }, 260, 1.45, true);
+    stream(u => {
+      const x = (u - 0.5) * 5.8;
+      return [x, 1.08 - 0.012 * x * x, -0.49 + 0.048 * x * x];
+    }, 110, 1.15, true, 0.24);
+
+    // 2. Sculpted Panoramic Canopy A-Pillars & Sweeping Glass Roof Arch (true cylindrical tubes)
     for (const s of [-1, 1]) {
-      path([wheel(s * 0.19, 0.133), wheel(s * 0.575, 0.085), wheel(s * 0.55, -0.075), wheel(s * 0.19, -0.074)], 1.28);
-      line(wheel(s * 0.115, -0.162), wheel(s * 0.058, -0.51), 1.17);
-      for (let i = 0; i < 3; i++) line(wheel(s * (0.29 + i * 0.071), 0), wheel(s * (0.29 + i * 0.071), 0.05), 1.22);
+      const baseP = [s * 2.92, 1.14, -1.16];
+      const topP = [s * 2.18, 2.68, -0.18];
+      tube(baseP, topP, 0.085, 0.068, 44, 14, 0.84);
+      // Curved side door wing sweeping smoothly back into peripheral optical DoF
+      const doorWing = (u, v) => [
+        s * (2.94 + 0.14 * sin(u * PI) - 0.09 * v),
+        1.14 - 0.20 * u - 0.82 * v,
+        -1.14 + 2.55 * u - 0.08 * v,
+      ];
+      surface(doorWing, 68, 20, 0.44, false, s < 0);
+      curve(t => doorWing(t, 0.16), 110, 1.15, true);
+      // Overhead panoramic canopy arch
+      const roof = (u, v) => [
+        s * (1 - u) * 2.18,
+        2.68 + 0.16 * sin(u * PI * 0.5) - 0.04 * v,
+        -0.18 - 0.12 * v,
+      ];
+      surface(roof, 52, 8, 0.54, false, false);
+    }
+    // Floating minimalist frameless mirror
+    bezel((x, y) => [x, y + 2.42, -0.24], 0.34, 0.085, 0.95);
+
+    // 3. Sculpted Minimalist Sport Steering Yoke (toroidal loft with true normals)
+    const wheel = (x, y, z = 0) => [-1.24 + x, 1.08 + y, 0.68 - 0.29 * y + z];
+    const yokeRim = (u, v) => {
+      const a = u * tau, b = v * tau;
+      const rTube = 0.056;
+      const rx = 0.64, ry = 0.52;
+      const cx = rx * cos(a);
+      const cy = Math.max(-0.41, ry * sin(a));
+      const nx = cos(a), ny = sin(a);
+      return wheel(cx + nx * rTube * cos(b), cy + ny * rTube * cos(b), rTube * sin(b));
+    };
+    surface(yokeRim, 150, 18, 0.94, false, false);
+    // Sculpted center steering boss & minimalist horizontal titanium spokes
+    sphere(wheel(0, -0.02, 0.02), 0.19, 0.15, 0.08, 18, 26, 0.86);
+    for (const s of [-1, 1]) {
+      tube(wheel(s * 0.17, -0.02, 0.01), wheel(s * 0.59, -0.02, 0), 0.052, 0.036, 18, 12, 0.92);
+      line(wheel(s * 0.28, 0.01, 0.045), wheel(s * 0.45, 0.01, 0.045), 1.35, true);
+    }
+    // Sculpted minimal driver cluster horizon arc (recessed behind yoke)
+    curve(t => [-1.24 + 0.62 * cos(PI * (0.88 - 0.76 * t)), 1.38 + 0.28 * sin(PI * (0.88 - 0.76 * t)), -0.64], 90, 1.15, true);
+
+    // 4. Cantilevered Floating Center Console Spine + Luminous EverOS Rotary Acoustic Crystal
+    const spine = (u, v) => {
+      const x = 0.22 + (u - 0.5) * (0.98 - 0.16 * v);
+      const z = -0.06 + 1.72 * v;
+      const y = 0.60 - 0.14 * v + 0.06 * sin(u * PI);
+      return [x, y, z];
+    };
+    surface(spine, 52, 68, 0.54, false, true);
+    for (const s of [-1, 1]) {
+      curve(t => spine(s < 0 ? 0.03 : 0.97, t), 95, 1.05, true);
+      // Sculpted side console flank
+      surface((u, v) => [0.22 + s * (0.49 - 0.08 * u), 0.12 + v * (0.46 - 0.12 * u), -0.06 + 1.72 * u], 44, 14, 0.36, false, s < 0);
+    }
+    // Luminous EverOS Core Rotary Crystal Dial on the floating console
+    tube([0.22, 0.54, 0.52], [0.22, 0.69, 0.52], 0.19, 0.17, 16, 48, 1.05, false);
+    circle([0.22, 0.70, 0.52], 0.165, 1.45, true, false, 3);
+    circle([0.22, 0.56, 0.52], 0.24, 0.95, true, false, 3);
+    circle([0.22, 0.55, 0.52], 0.33, 0.55, true, false, 3);
+
+    // 5. Foreground Sculpted Driver Seat Bolster Contour + Animated Climate Airflow Ribbons
+    const seatBolster = (u, v) => {
+      const a = (u - 0.5) * 1.45;
+      const y = 0.08 + v * 0.95;
+      const x = -1.26 + 0.62 * sin(a) - 0.05 * v;
+      const z = 1.62 + 0.24 * cos(a) + 0.18 * v;
+      return [x, y, z];
+    };
+    surface(seatBolster, 42, 30, 0.38, false, false);
+    // Ethereal rising climate & seat ventilation airflow streams (role = 2!)
+    const flowSpeed = preferHighway ? 0.28 : 0.46; // Ventilated seats = livelier shimmering upward breeze
+    for (let k = 0; k < 5; k++) {
+      const fx = -0.35 + k * 0.28;
+      stream(u => [
+        fx + 0.08 * sin(u * PI * 2.2 + k),
+        0.84 + u * 0.68,
+        -0.38 + 0.18 * u + 0.06 * cos(u * PI * 2),
+      ], 34, 0.95, true, flowSpeed + k * 0.03);
+    }
+    if (!preferHighway) {
+      // Extra subtle seat-ventilation rising currents from driver bolster for Maya
+      for (let k = 0; k < 3; k++) {
+        const sx = -1.45 + k * 0.22;
+        stream(u => [sx + 0.05 * sin(u * PI * 2 + k), 0.32 + u * 0.72, 1.44 - 0.16 * u], 28, 0.78, true, 0.36 + k * 0.04);
+      }
     }
 
-    // Climate controls on the center display.
-    bezel(display, 0.823, 0.533, 1.47, true);
-    bezel(display, 0.785, 0.492, 0.85);
+    // 6. Panoramic Windshield Spatial Navigation Horizon (extends past glass into infinite depth!)
+    for (let lane = -1; lane <= 1; lane += 2) {
+      stream(u => {
+        const z = -1.75 - u * 3.85;
+        const curveX = preferHighway ? 0.08 * u * u : 0.92 * sin(u * 2.15);
+        const halfW = (0.72 - 0.38 * u) * (preferHighway ? 1.15 : 0.85);
+        return [curveX + lane * halfW, 1.42 + 0.24 * u, z];
+      }, 64, active ? 1.05 : 0.35, true, preferHighway ? 0.56 : 0.34);
+    }
+    // Center navigation ribbon guide
+    stream(u => {
+      const z = -1.75 - u * 3.85;
+      const curveX = preferHighway ? 0.08 * u * u : 0.92 * sin(u * 2.15);
+      return [curveX, 1.44 + 0.24 * u, z];
+    }, 52, active ? 1.25 : 0.25, true, preferHighway ? 0.64 : 0.40);
+
+    // 7. Floating Curved Center Display Bezel
+    bezel(display, 0.86, 0.54, 1.45, true);
+    bezel(display, 0.81, 0.49, 0.82);
     screenStart = points.length;
-    for (const x of choose ? [-0.64, 0.64] : []) {
-      curve(t => display(x + 0.114 * cos(t * tau), 0.114 * sin(t * tau)), 58, 0.85, true);
-      line(display(x - 0.064, 0), display(x + 0.064, 0), 1.85, true);
-      if (x > 0) line(display(x, -0.064), display(x, 0.064), 1.85, true);
+    if (choose) {
+      for (const x of [-0.62, 0.62]) {
+        curve(t => display(x + 0.11 * cos(t * tau), 0.11 * sin(t * tau)), 52, 0.90, true);
+      }
     }
-    for (let i = 0; i < 33; i++) {
-      const h = i % 4 ? 0.035 : 0.065;
-      line(display((i - 16) * 0.038, -0.363), display((i - 16) * 0.038, -0.363 + h), 0.82);
-    }
-    if (label) {
-      const x = (value - 1) * 0.456;
-      line(display(x, -0.385), display(x, -0.262), 2, true);
-      curve(t => display(x + 0.043 * cos(t * tau), -0.287 + 0.043 * sin(t * tau)), 29, 1.8, true);
-    }
-    // Vents, center console, cup holders and a rotary dial.
-    for (let i = 0; i < 4; i++) line([-0.41, 0.7 + 0.038 * i, -0.14], [0.87, 0.7 + 0.038 * i, -0.14], 0.91);
-    const deck = (x, z) => [0.23 + x, 0.55 - 0.077 * z, z];
-    for (const s of [-1, 1]) {
-      path([display(s * 0.77, -0.51), deck(0.53 * s, 0.14), deck(0.52 * s, 1.66), [0.23 + 0.5 * s, 0.1, 1.66]], 0.98);
-      line(deck(0.46 * s, 0.15), deck(0.46 * s, 1.58), 1.04);
-      field((u, v) => [0.23 + 0.52 * s, 0.13 + 0.31 * v, 0.14 + 1.52 * u], 46, 14, 0.34);
-    }
-    line([-0.27, 0.1, 1.66], [0.73, 0.1, 1.66], 0.78);
-    field((u, v) => [u - 0.27, 0.10 + 0.32 * v, 1.66], 32, 11, 0.47);
-    field((u, v) => [0.24 + (u - 0.5) * (1.05 + 0.43 * v), 0.54 + 0.4 * v, 0.14 - 0.35 * v], 42, 20, 0.42);
-    closed([deck(-0.52, 0.14), deck(0.52, 0.14), deck(0.52, 1.66), deck(-0.52, 1.66)], 0.86);
-    field((u, v) => deck(u - 0.5, 0.15 + 1.5 * v), 38, 55, 0.35);
-    for (const x of [-0.2, 0.2]) for (const r of [0.151, 0.182]) {
-      curve(t => deck(x + r * cos(t * tau), 1.18 + r * sin(t * tau)), 82, 0.91);
-    }
-    for (const h of [0, 0.13]) circle([0.22, 0.51 + h, 0.5], 0.19, 1.17);
-    field((u, v) => [0.22 + 0.19 * cos(u * tau), 0.51 + 0.13 * v, 0.5 + 0.19 * sin(u * tau)], 54, 8, 0.74);
   }
 
+  /* ============================================================================
+   * 03 · SMART GLASSES — Minimalist Titanium AR Optics + 3D Holographic Garage
+   * Ultra-slim sculpted titanium browline glasses (left-center) projecting a
+   * converging golden waveguide beam forward onto a floating 4-level 3D
+   * underground parking structure (B1–B4) with illuminated parking bay beacon
+   * and animated walking route leading straight into the East/West Elevator.
+   * ========================================================================== */
   function glasses() {
-    yaw = -0.52; pitch = 0.36; center = 0.98; width = 5.55; floorY = 0.08;
-    target = [0.98, 1.04, 1.15];
-    const round = n => n * (1.5 - 0.5 * n * n);
+    yaw = -0.32; pitch = 0.27; center = 1.06; width = 6.3; floorY = -0.06;
+    const active = value >= 0;
+
+    // Infer garage level (0..3) and elevator side (east=+1, west=-1) cleanly from readout label
+    const txt = String(label || "");
+    const flMatch = txt.match(/[A-C]([1-4])/i);
+    const activeFloor = flMatch ? Math.min(3, Math.max(0, Number(flMatch[1]) - 1)) : (value === 0 ? 0 : value === 2 ? 2 : 1);
+    const eastSide = /B1|B2|A1|18|04/i.test(txt) ? 1 : (/B3|B4|C3|26/i.test(txt) ? -1 : 1);
+    metaState = {activeFloor, eastSide};
+
+    // Place sleek titanium glasses elegantly on left-center, angled cleanly toward right hologram
+    const gYaw = 0.34, cg = cos(gYaw), sg = sin(gYaw);
+    const gx0 = -1.44, gy0 = 1.24, gz0 = 0.42, gs = 0.76;
+    const G = ([x, y, z]) => [
+      gx0 + (x * cg + z * sg) * gs,
+      gy0 + y * gs,
+      gz0 + (-x * sg + z * cg) * gs,
+    ];
+    const Gnorm = ([nx, ny, nz]) => norm3(nx * cg + nz * sg, ny, -nx * sg + nz * cg);
+
+    const round = n => n * (1.42 - 0.42 * n * n);
+
+    // 1. Sculpted Slim Titanium Panto Frames (true 3D tubular cross-section with surface normals!)
     for (const s of [-1, 1]) {
-      const lens = (a, scale) => {
+      const lensCenter = a => {
         const u = round(cos(a)), v = round(sin(a));
-        return [s * (0.93 + (0.78 + 0.08 * v) * scale * u), 1 + 0.56 * scale * v + 0.05 * u,
-          1.13 - 0.1 * u - 0.07 * u * u + 0.06 * v];
+        // Contemporary architectural panto shape (gracefully rounded bottom, crisp subtly winged brow)
+        const browLift = v > 0 ? 0.05 * u * s : 0;
+        const x = s * (0.76 + (0.64 + 0.04 * v) * u);
+        const y = 0.46 * v + browLift - 0.03 * u * u;
+        const z = 0.88 - 0.14 * (x * x) * 0.22; // sleek anatomical base wrap curve
+        return [x, y, z];
       };
-      for (const k of [1.08, 1.04, 0.94, 0.91]) curve(t => lens(t * tau, k), 350, 1.22);
-      field((u, v) => lens(u * tau, 0.94 + 0.13 * v), 215, 11, 0.65);
-      field((u, v) => lens(u * tau, Math.sqrt(v) * 0.91), 125, 30, 0.30, s === 1);
-      // The temples fold down towards the ends.
-      const arm = (u, v) => [s * (1.82 - 0.17 * u ** 2), 1.38 - 0.2 * v - 0.51 * u ** 6, 1.06 - 2.74 * u];
-      field(arm, 105, 12, 0.69);
-      for (const v of [0, 1]) curve(t => arm(t, v), 210, 1.28);
-      for (const z of [0.92, 0.99]) line([s * 1.56, 1.47, z], [s * 1.85, 1.45, z], 1.4);
-      line([s * 1.85, 1.45, 1], [s * 1.85, 1.14, 1], 1.4);
-      for (const r of [0.095, 0.065, 0.025]) circle([s * 1.74, 1.31, 1.1], r, 1.55, s === 1, true);
+      // Delicate slim tubular titanium rim (r = 0.034 — refined Leica/Gentle Monster silhouette!)
+      surface((u, v) => {
+        const a = u * tau, b = v * tau;
+        const c = lensCenter(a);
+        const c2 = lensCenter(a + 0.02);
+        const tx = c2[0] - c[0], ty = c2[1] - c[1];
+        const l = hypot(tx, ty) || 1;
+        const ox = -ty / l, oy = tx / l;
+        const r = 0.036;
+        return G([c[0] + ox * r * cos(b), c[1] + oy * r * cos(b), c[2] + r * sin(b)]);
+      }, 140, 12, 1.05, false, false);
+
+      // Subtle optical glass sheen inside lens (right waveguide lens catches warm champagne tint!)
+      surface((u, v) => {
+        const a = u * tau, rad = Math.sqrt(v) * 0.92;
+        const c = lensCenter(a);
+        const cx = s * 0.76, cy = 0.0, cz = 0.86;
+        return G([cx + (c[0] - cx) * rad, cy + (c[1] - cy) * rad, cz + (c[2] - cz) * rad]);
+      }, 54, 14, s === 1 && active ? 0.34 : 0.16, s === 1 && active, false);
+
+      // Sleek tapered titanium temples with delicate acoustic pod & ergonomic ear bend
+      const templePath = t => {
+        const x = s * (1.42 + 0.04 * sin(t * PI) - 0.14 * t * t);
+        const y = 0.16 - 0.03 * t - 0.42 * (t ** 5);
+        const z = 0.78 - 2.35 * t;
+        return [x, y, z];
+      };
+      surface((u, v) => {
+        const c = templePath(u);
+        const ang = v * tau;
+        const ry = 0.056 * (1 - 0.48 * u) + 0.025 * Math.exp(-((u - 0.16) ** 2) / 0.014); // micro acoustic pod
+        const rx = 0.022 * (1 - 0.28 * u);
+        return G([c[0] + rx * cos(ang), c[1] + ry * sin(ang), c[2]]);
+      }, 90, 12, 0.88, false, s < 0);
+
+      // Precision titanium endpiece hinge pin
+      tube(G([s * 1.32, 0.16, 0.78]), G([s * 1.44, 0.16, 0.78]), 0.032, 0.030, 10, 10, 1.15, s === 1 && active);
     }
-    for (const h of [1.13, 1.24]) curve(t => [-0.2 + 0.4 * t, h + 0.08 * sin(Math.PI * t), 1.17], 48, 1.5);
-    // A viewfinder on the right lens.
-    for (const x of [-1, 1]) for (const y of [-1, 1]) {
-      path([[0.93 + x * 0.23, 1 + y * 0.27, 1.19], [0.93 + x * 0.44, 1 + y * 0.27, 1.19], [0.93 + x * 0.44, 1 + y * 0.1, 1.19]], 1.8, true);
+
+    // Sculpted arched titanium bridge & delicate nose pads
+    surface((u, v) => {
+      const t = u * 2 - 1, ang = v * tau;
+      const bx = 0.18 * t;
+      const by = 0.13 + 0.075 * cos(t * PI * 0.5);
+      const bz = 0.89 + 0.02 * cos(t * PI * 0.5);
+      return G([bx, by + 0.022 * cos(ang), bz + 0.022 * sin(ang)]);
+    }, 36, 10, 1.15, false, false);
+
+    // Sleek minimal micro-LED waveguide projector jewel tucked at right outer temple hinge (role = 3)
+    const emitterPt = G([1.36, 0.16, 0.80]);
+    sphere(emitterPt, 0.036, 0.036, 0.036, 8, 12, 1.35, active);
+    circle(emitterPt, 0.058, 1.15, active, true, 3);
+    const lensOrigin = G([0.82, 0.02, 0.90]);
+
+    // 2. FLOATING 3D VOLUMETRIC HOLOGRAPHIC UNDERGROUND GARAGE (Right-Center Focal World!)
+    const hx = 1.38, hz = 0.34;
+    const fw = 2.02, fd = 1.54;
+    const floorYs = [1.58, 1.22, 0.86, 0.50]; // B1 (top) -> B4 (bottom)
+    const bayX = hx + (eastSide > 0 ? -0.34 : 0.34);
+    const bayZ = hz + 0.28;
+    const actY = floorYs[activeFloor];
+    const elevX = hx + eastSide * (fw * 0.44);
+    const elevZ = hz - fd * 0.30;
+
+    // 4 Converging optical projection rays from right AR lens to the floating 3D hologram!
+    const corners = [
+      [hx - fw * 0.5, floorYs[0], hz - fd * 0.5],
+      [hx + fw * 0.5, floorYs[0], hz + fd * 0.5],
+      [hx - fw * 0.5, floorYs[3], hz + fd * 0.5],
+      [hx + fw * 0.5, floorYs[3], hz - fd * 0.5],
+    ];
+    for (let c = 0; c < corners.length; c++) {
+      const dst = corners[c];
+      stream(u => [
+        lensOrigin[0] + (dst[0] - lensOrigin[0]) * u,
+        lensOrigin[1] + (dst[1] - lensOrigin[1]) * u,
+        lensOrigin[2] + (dst[2] - lensOrigin[2]) * u,
+      ], 48, active ? 0.86 : 0.28, active, 0.34 + c * 0.03);
+    }
+
+    // Stacked architectural underground levels (B1..B4)
+    for (let fl = 0; fl < 4; fl++) {
+      const y = floorYs[fl];
+      const isHit = active && fl === activeFloor;
+      const p0 = [hx - fw / 2, y, hz - fd / 2];
+      const p1 = [hx + fw / 2, y, hz - fd / 2];
+      const p2 = [hx + fw / 2, y, hz + fd / 2];
+      const p3 = [hx - fw / 2, y, hz + fd / 2];
+      path([p0, p1, p2, p3, p0], isHit ? 1.45 : 0.42, isHit);
+
+      // Subtle architectural floor grid & parking stall partitions
+      const rows = isHit ? 16 : 7, cols = isHit ? 22 : 9;
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          dot([hx + ((i + 0.5) / cols - 0.5) * fw, y, hz + ((j + 0.5) / rows - 0.5) * fd], isHit ? 0.38 : 0.14, isHit, [0, 1, 0], 0);
+        }
+      }
+      if (isHit) {
+        // Crisp parking bay stall dividers along front & rear rows
+        for (let s = -2; s <= 2; s++) {
+          const sx = hx + s * 0.36;
+          line([sx, y + 0.01, hz + fd * 0.12], [sx, y + 0.01, hz + fd * 0.48], 0.92, true);
+          line([sx, y + 0.01, hz - fd * 0.48], [sx, y + 0.01, hz - fd * 0.16], 0.55, true);
+        }
+      }
+    }
+
+    // Vertical structural corner columns linking B1..B4 softly
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      line([hx + sx * fw * 0.5, floorYs[3], hz + sz * fd * 0.5], [hx + sx * fw * 0.5, floorYs[0], hz + sz * fd * 0.5], 0.34, false);
+    }
+
+    // Illuminated Elevator Core Shaft rising cleanly through all 4 floors on East/West side!
+    const ew = 0.24, ed = 0.24;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      line([elevX + sx * ew * 0.5, floorYs[3] - 0.04, elevZ + sz * ed * 0.5],
+        [elevX + sx * ew * 0.5, floorYs[0] + 0.18, elevZ + sz * ed * 0.5], active ? 1.05 : 0.35, active);
+    }
+    if (active) {
+      // Glowing elevator beacon rising along shaft
+      stream(u => [elevX, floorYs[3] + u * (floorYs[0] - floorYs[3] + 0.18), elevZ], 34, 1.35, true, 0.38);
+      circle([elevX, actY + 0.02, elevZ], 0.18, 1.35, true, false, 3);
+
+      // Highlighted Parking Bay + Sculpted Mini Holographic Car Silhouette inside recalled bay!
+      const bw = 0.34, bd = 0.52;
+      path([
+        [bayX - bw / 2, actY + 0.02, bayZ - bd / 2],
+        [bayX + bw / 2, actY + 0.02, bayZ - bd / 2],
+        [bayX + bw / 2, actY + 0.02, bayZ + bd / 2],
+        [bayX - bw / 2, actY + 0.02, bayZ + bd / 2],
+        [bayX - bw / 2, actY + 0.02, bayZ - bd / 2],
+      ], 1.75, true);
+      // Sleek sculpted mini holographic car silhouette (normal-lit aerodynamic dome!)
+      surface((u, v) => {
+        const px = (u - 0.5) * 0.22;
+        const pz = (v - 0.5) * 0.42;
+        const profile = Math.max(0, sin(v * PI)) * (0.075 + 0.055 * Math.exp(-((v - 0.48) ** 2) / 0.055));
+        const crown = profile * Math.sqrt(Math.max(0.05, 1 - (px / 0.12) ** 2));
+        return [bayX + px, actY + 0.03 + crown, bayZ + pz];
+      }, 24, 32, 1.35, true, true);
+      // Vertical holographic bay beacon pulse
+      line([bayX, actY + 0.14, bayZ], [bayX, actY + 0.58, bayZ], 1.15, true, 3);
+      circle([bayX, actY + 0.025, bayZ], 0.24, 1.05, true, false, 3);
+
+      // Animated Golden Guidance Route: Parked Bay -> Garage Aisle -> Illuminated Elevator Core!
+      const aisleZ = hz - 0.04;
+      stream(u => {
+        if (u < 0.28) {
+          const k = u / 0.28;
+          return [bayX, actY + 0.04, bayZ - k * (bayZ - aisleZ)];
+        }
+        if (u < 0.78) {
+          const k = (u - 0.28) / 0.50;
+          return [bayX + k * (elevX - bayX), actY + 0.04, aisleZ];
+        }
+        const k = (u - 0.78) / 0.22;
+        return [elevX, actY + 0.04, aisleZ + k * (elevZ - aisleZ)];
+      }, 72, 1.55, true, 0.48);
+    }
+
+    target = [bayX, actY + 0.22, bayZ];
+    metaState.beaconTop = [bayX, actY + 0.66, bayZ];
+    metaState.elevTop = [elevX, floorYs[0] + 0.28, elevZ];
+    metaState.floorAnchors = floorYs.map(y => [hx - fw * 0.54, y, hz + fd * 0.48]);
+  }
+
+  /* ============================================================================
+   * 04 · DESKTOP / PC — Sculptural Unibody Workstation + Floating 3D Spatial Deck
+   * Chamfered unibody aluminum laptop with true surface normals, desktop EverOS
+   * acoustic puck with live optical desk conduit, and three translucent spatial
+   * review slides (06 / 07 / 08) fanning forward in 3D depth with active slide
+   * pulled cleanly into champagne-gold focal lock.
+   * ========================================================================== */
+  function pc() {
+    yaw = -0.34; pitch = 0.29; center = 1.24; width = 6.3; floorY = -0.02;
+    const active = value >= 0;
+    const activeIdx = active ? Math.min(2, Math.max(0, value)) : -1;
+
+    const panel = (x, y, lift = 0) => [x, 0.20 + y, -1.04 - 0.22 * y + lift];
+    const rect = (p, x, y, w, h, light, warm = false) =>
+      path([p(x, y), p(x + w, y), p(x + w, y + h), p(x, y + h), p(x, y)], light, warm);
+
+    // 1. Chamfered Unibody Aluminum Deck (normal-lit beveled perimeter + precision surface)
+    const bw = 3.42, bd = 2.26, bh = 0.085;
+    const deckTop = (u, v) => [(u - 0.5) * bw, 0.14 + bh, -1.04 + v * bd];
+    surface(deckTop, 110, 72, 0.48, false, true);
+    // Chamfered perimeter rim tubes catching brushed aluminum Fresnel highlight
+    const dc = [
+      [-bw / 2, 0.18, -1.04], [bw / 2, 0.18, -1.04],
+      [bw / 2, 0.18, -1.04 + bd], [-bw / 2, 0.18, -1.04 + bd],
+    ];
+    for (let i = 0; i < 4; i++) tube(dc[i], dc[(i + 1) % 4], 0.042, 0.042, 42, 10, 0.96);
+
+    // Minimalist backlit keycap matrix shimmer & wide glass trackpad
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 13; c++) {
+        const kx = -1.42 + c * 0.228;
+        const kz = -0.82 + r * 0.21;
+        line([kx, 0.232, kz], [kx + 0.175, 0.232, kz], 0.56);
+        line([kx, 0.232, kz + 0.145], [kx + 0.175, 0.232, kz + 0.145], 0.34);
+      }
+    }
+    rect((x, z) => [x, 0.234, z], -0.62, 0.38, 1.24, 0.72, 0.95);
+
+    // 2. Sculpted Ultra-Thin Display Lid (normal-lit matte glass plane + beveled aluminum rim)
+    surface((u, v) => panel((u - 0.5) * bw, v * 2.16, 0), 108, 68, 0.30, false, false);
+    const sc = [panel(-bw / 2, 0), panel(bw / 2, 0), panel(bw / 2, 2.16), panel(-bw / 2, 2.16)];
+    for (let i = 0; i < 4; i++) tube(sc[i], sc[(i + 1) % 4], 0.032, 0.032, 38, 10, 1.02);
+    rect(panel, -1.60, 0.10, 3.20, 1.96, 0.72);
+
+    // 3. Miniature Sculptural EverOS Core Acoustic Puck resting beside the laptop
+    const px = -2.38, pz = 0.44;
+    tube([px, 0.02, pz], [px, 0.34, pz], 0.26, 0.19, 22, 42, 0.88, false);
+    circle([px, 0.35, pz], 0.185, 1.45, active, false, 3);
+    circle([px, 0.04, pz], 0.36, 0.72, active, false, 3);
+    // Optical data conduit flowing across the desk from EverOS Core puck into the workstation
+    stream(u => [
+      px + 0.26 + u * (-bw / 2 - (px + 0.26)),
+      0.06 + 0.12 * sin(u * PI),
+      pz - 0.14 * u,
+    ], 42, active ? 1.35 : 0.32, active, 0.46);
+
+    // 4. FLOATING 3D SPATIAL REVIEW SLIDE CONSTELLATION (Slides 06, 07, 08 fanning in depth!)
+    const slideSpecs = [
+      {idx: 0, num: "06", cx: -1.16, cy: 1.28, yawOff: 0.16},
+      {idx: 1, num: "07", cx:  0.00, cy: 1.36, yawOff: 0.00},
+      {idx: 2, num: "08", cx:  1.16, cy: 1.28, yawOff: -0.16},
+    ];
+    anchors = [];
+    metaState = {slides: []};
+
+    for (const sl of slideSpecs) {
+      const isHit = sl.idx === activeIdx;
+      const lift = isHit ? 0.82 : 0.24;
+      const w = isHit ? 1.48 : 0.94;
+      const h = isHit ? 1.00 : 0.66;
+      const ca = cos(sl.yawOff), sa = sin(sl.yawOff);
+      const slidePt = (lx, ly) => {
+        const base = panel(sl.cx, sl.cy, lift);
+        return [base[0] + lx * ca, base[1] + ly, base[2] - lx * sa - 0.12 * ly];
+      };
+      const center3 = slidePt(0, 0);
+      anchors.push(center3);
+      metaState.slides.push({
+        num: sl.num, isHit,
+        origin: slidePt(w * 0.34, h * 0.34),
+        uPt: slidePt(w * 0.34 + 1, h * 0.34),
+        dPt: slidePt(w * 0.34, h * 0.34 - 1),
+      });
+
+      // Translucent floating spatial card border & subtle glass surface
+      path([
+        slidePt(-w / 2, -h / 2), slidePt(w / 2, -h / 2),
+        slidePt(w / 2, h / 2), slidePt(-w / 2, h / 2), slidePt(-w / 2, -h / 2),
+      ], isHit ? 1.65 : 0.56, isHit);
+      surface((u, v) => slidePt((u - 0.5) * w, (v - 0.5) * h), isHit ? 48 : 22, isHit ? 32 : 14, isHit ? 0.26 : 0.12, isHit, false);
+
+      // Subtle optical tether rays pulling active slide forward out of the laptop display
+      if (isHit) {
+        const backC = panel(sl.cx * 0.85, sl.cy, 0.02);
+        for (const [cx, cy] of [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]) {
+          const dst = slidePt(cx, cy);
+          const src = [backC[0] + cx * 0.68, backC[1] + cy * 0.68, backC[2]];
+          stream(u => [
+            src[0] + (dst[0] - src[0]) * u,
+            src[1] + (dst[1] - src[1]) * u,
+            src[2] + (dst[2] - src[2]) * u,
+          ], 24, 0.72, true, 0.44);
+        }
+        // Refined slide-specific golden data visualization floating directly inside the active slide!
+        // Header lines
+        line(slidePt(-w * 0.42, h * 0.34), slidePt(w * 0.06, h * 0.34), 1.35, true);
+        line(slidePt(-w * 0.42, h * 0.22), slidePt(-w * 0.08, h * 0.22), 0.72, true);
+        if (sl.idx === 0) {
+          // Slide 06: Android crash rate curve + glowing 0.5% threshold hairline
+          const vals = [0.22, 0.36, 0.28, 0.44, 0.78, 0.68, 0.88];
+          vals.forEach((v, k) => {
+            const bx = -w * 0.38 + k * (w * 0.125);
+            const bhBar = v * h * 0.54;
+            surface((u, t) => slidePt(bx + u * 0.075, -h * 0.36 + t * bhBar), 8, 16, 1.05, true);
+            line(slidePt(bx, -h * 0.36 + bhBar), slidePt(bx + 0.075, -h * 0.36 + bhBar), 1.65, true);
+          });
+          // Glowing 0.5% threshold dashed horizon
+          stream(u => slidePt(-w * 0.40 + u * w * 0.80, -h * 0.08), 38, 1.45, true, 0.32);
+        } else if (sl.idx === 1) {
+          // Slide 07: Smooth ascending rollout stability wave
+          stream(u => slidePt(-w * 0.40 + u * w * 0.80, -h * 0.24 + 0.42 * h * (0.25 + 0.65 * u + 0.12 * sin(u * PI * 3))), 58, 1.45, true, 0.38);
+          for (let k = 0; k < 5; k++) {
+            const bx = -w * 0.36 + k * (w * 0.17);
+            line(slidePt(bx, -h * 0.34), slidePt(bx, -h * 0.26 + k * 0.09), 0.95, true);
+          }
+        } else {
+          // Slide 08: Rollback ownership 3-node decision topology
+          const nodes = [[-0.36, -0.08], [0.0, 0.04], [0.36, -0.08]];
+          nodes.forEach(([nx, ny]) => {
+            curve(t => slidePt(nx + 0.11 * cos(t * tau), ny + 0.11 * sin(t * tau)), 36, 1.55, true);
+          });
+          stream(u => slidePt(-0.25 + u * 0.16, -0.08 + u * 0.10), 22, 1.45, true, 0.48);
+          stream(u => slidePt(0.11 + u * 0.16, 0.02 - u * 0.08), 22, 1.45, true, 0.48);
+          line(slidePt(-w * 0.38, -h * 0.32), slidePt(w * 0.38, -h * 0.32), 0.72, true);
+        }
+        target = center3;
+      } else {
+        // Minimal ghost bars on recessed background slides
+        line(slidePt(-w * 0.34, h * 0.22), slidePt(w * 0.12, h * 0.22), 0.48);
+        line(slidePt(-w * 0.34, 0.0), slidePt(w * 0.28, 0.0), 0.34);
+        line(slidePt(-w * 0.34, -h * 0.18), slidePt(w * 0.18, -h * 0.18), 0.30);
+      }
+    }
+    if (!active) target = panel(0, 1.25, 0.25);
+  }
+
+  /* ============================================================================
+   * 05 · EMBODIED ROBOT ARM — Sculptural Biomorphic 6-DOF Cobot & Precision Bench
+   * Organic tapered cylindrical links with true radial surface normals (inspired
+   * by KUKA LBR iiwa / Franka), machined harmonic-drive joint rings with champagne
+   * status halos, contextual optical lab instrument silhouette, circular magnetic
+   * docking pads, and luminous 3D parabolic transfer trajectory ribbon.
+   * Supports both static standalone mug mode (devices.html) and 60fps IK transfer
+   * choreography (showcase.html).
+   * ========================================================================== */
+  function buildWorkcellBase(active, selectedIdx, mugMode) {
+    const bw = 4.95, bd = 2.95;
+    // Double-beveled floating optical lab workbench
+    const deck = y => path([
+      [-bw / 2, y, -bd / 2], [bw / 2, y, -bd / 2],
+      [bw / 2, y, bd / 2], [-bw / 2, y, bd / 2], [-bw / 2, y, -bd / 2],
+    ], y > 0.04 ? 0.92 : 0.48);
+    deck(0.0);
+    deck(0.075);
+    surface((u, v) => [(u - 0.5) * bw, 0.075, (v - 0.5) * bd], 92, 54, 0.26, false, true);
+
+    // Contextual Precision Lab Optical Analyzer / Test Fixture Silhouette at rear-right bench
+    // Gives tangible spatial context for Maya ("给右边检测仪留出空间") & Jules ("方便装入测试夹具")
+    const ix = 1.72, iz = -0.82;
+    tube([ix, 0.08, iz], [ix, 0.52, iz], 0.36, 0.32, 18, 32, 0.52, false);
+    tube([ix - 0.12, 0.52, iz], [ix - 0.12, 0.82, iz + 0.18], 0.15, 0.11, 14, 24, 0.58, false);
+    circle([ix - 0.12, 0.82, iz + 0.18], 0.115, 0.82, false, true);
+    path([
+      [ix - 0.44, 0.09, iz - 0.36], [ix + 0.44, 0.09, iz - 0.36],
+      [ix + 0.44, 0.09, iz + 0.44], [ix - 0.44, 0.09, iz + 0.44], [ix - 0.44, 0.09, iz - 0.36],
+    ], 0.46);
+
+    // 3 Circular Precision Magnetic Docking Pads (LEFT, CENTER, RIGHT)
+    anchors = [-1.54, 0, 1.54].map(x => [x, 0.085, 0.78]);
+    anchors.forEach((pad, idx) => {
+      const sel = active && selectedIdx === idx;
+      circle(pad, 0.44, sel ? 1.55 : 0.58, sel, false, sel ? 3 : 1);
+      circle(pad, 0.34, sel ? 1.10 : 0.34, sel);
+      // Radial calibration micro-ticks around pad
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * tau;
+        line(
+          [pad[0] + 0.46 * cos(a), pad[1], pad[2] + 0.46 * sin(a)],
+          [pad[0] + 0.53 * cos(a), pad[1], pad[2] + 0.53 * sin(a)],
+          sel ? 1.15 : 0.35, sel
+        );
+      }
+      if (sel) {
+        surface((u, v) => {
+          const r = Math.sqrt(v) * 0.32, a = u * tau;
+          return [pad[0] + r * cos(a), pad[1] + 0.005, pad[2] + r * sin(a)];
+        }, 28, 10, 0.44, true, true);
+      }
+    });
+
+    // Subtle central feed pad indicator (in showcase workstation transfer mode)
+    if (!mugMode) {
+      circle([0, 0.082, 0.18], 0.25, 0.62, false);
     }
   }
 
-  function pc() {
-    yaw = -0.52; pitch = 0.38; center = 1.34; width = 6.15; floorY = 0.06;
-    const panel = (x, y) => [x, 0.21 + y, -1.04 - 0.21 * y];
-    const rect = (p, x, y, w, h, light, warm) =>
-      path([p(x, y), p(x + w, y), p(x + w, y + h), p(x, y + h), p(x, y)], light, warm);
-    const base = (x, z) => [x, 0.18, z];
-    for (const h of [0.095, 0.18]) rect((x, z) => [x, h, z], -1.79, -1.06, 3.58, 2.45, 1.4);
-    field((u, v) => base(-1.79 + 3.58 * u, -1.06 + 2.45 * v), 125, 86, 0.45);
-    for (let i = 0; i < 12; ++i) for (let j = 0; j < 5; ++j) rect(base, i * 0.261 - 1.545, j * 0.224 - 0.84, 0.216, 0.182, 0.72);
-    rect(base, -0.62, 0.5, 1.24, 0.746, 1.27);
-    rect(panel, -1.79, 0, 3.58, 2.28, 1.55);
-    rect(panel, -1.7, 0.11, 3.4, 2.08, 1);
-    field((u, v) => panel(3.58 * u - 1.79, 2.28 * v), 125, 82, 0.2);
-    for (let i = 0; i < 3; ++i) rect(panel, -1.53, 1.54 - 0.48 * i, 0.57, 0.34, i === value ? 1.85 : 0.8, i === value);
-    anchors = [0, 1, 2].map(i => panel(-1.24, 1.71 - 0.48 * i));
-    target = panel(0.25, 1.18);
-    rect(panel, -0.78, 0.4, 2.28, 1.47, 0.86);
-    line(panel(-0.6, 1.65), panel(0.37, 1.65), 1.38);
-    line(panel(-0.6, 1.52), panel(0.1, 1.52), 0.76);
-    const heights = [[2, 5, 3, 4, 8, 7, 10], [10, 9, 8, 6, 4, 5, 3], [3, 5, 8, 4, 7, 9, 6]][value < 0 ? 1 : value];
-    if (value < 0) return;
-    heights.forEach((h, i) => {
-      const x = -0.55 + i * 0.27;
-      field((u, v) => panel(x + u * 0.15, 0.59 + v * h * 0.081), 10, h * 4, 1.05, true);
-      rect(panel, x, 0.59, 0.15, h * 0.081, 0.92, true);
-    });
+  function buildBiomorphicArm(base, elbow3, wrist3, gripX, gripY, gripZ, gap, active) {
+    // 1. Sculpted Tiered Turntable Pedestal + EverOS Core Champagne Collar Halo
+    tube([base[0], 0.08, base[2]], [base[0], 0.30, base[2]], 0.52, 0.44, 18, 48, 0.88);
+    tube([base[0], 0.30, base[2]], [base[0], 0.60, base[2]], 0.38, 0.32, 20, 44, 0.94);
+    circle([base[0], 0.31, base[2]], 0.45, 1.45, active, false, 3);
+    circle([base[0], 0.09, base[2]], 0.64, 0.72, active, false, 3);
+
+    // 2. Sculptural Tapered Cylindrical Biomorphic Links (true radial normals + golden fiber seam!)
+    tube(base, elbow3, 0.21, 0.165, 44, 24, 0.96);
+    tube(elbow3, wrist3, 0.155, 0.115, 42, 22, 0.96);
+    // Longitudinal champagne-gold fiber-optic telemetry seam along both arm links
+    stream(u => [
+      base[0] + (elbow3[0] - base[0]) * u,
+      base[1] + (elbow3[1] - base[1]) * u + 0.18 * (1 - 0.2 * u),
+      base[2] + (elbow3[2] - base[2]) * u,
+    ], 34, active ? 1.25 : 0.35, active, 0.44);
+    stream(u => [
+      elbow3[0] + (wrist3[0] - elbow3[0]) * u,
+      elbow3[1] + (wrist3[1] - elbow3[1]) * u + 0.14 * (1 - 0.2 * u),
+      elbow3[2] + (wrist3[2] - elbow3[2]) * u,
+    ], 32, active ? 1.25 : 0.35, active, 0.52);
+
+    // 3. Machined Harmonic-Drive Joint Housings (normal-lit ellipsoids + glowing encoder rings)
+    const joints = [[base, 0.27], [elbow3, 0.22], [wrist3, 0.165]];
+    for (const [jp, jr] of joints) {
+      sphere(jp, jr, jr, jr, 18, 28, 1.02);
+      circle([jp[0], jp[1], jp[2] + jr * 0.72], jr * 0.76, 1.45, active, true, 3);
+    }
+
+    // 4. Articulated Wrist Actuator & Precision Curved Twin-Jaw Gripper
+    tube(wrist3, [gripX, gripY, gripZ], 0.11, 0.095, 16, 22, 0.98);
+    circle([gripX, gripY + 0.06, gripZ], 0.115, 1.35, active, false, 3);
+    for (const s of [-1, 1]) {
+      const shoulder = [gripX + s * 0.05, gripY, gripZ];
+      const knuckle = [gripX + s * gap, gripY - 0.12, gripZ];
+      const tip = [gripX + s * (gap * 0.88), gripY - 0.35, gripZ];
+      tube(shoulder, knuckle, 0.028, 0.024, 12, 10, 1.15, active);
+      tube(knuckle, tip, 0.024, 0.016, 14, 10, 1.28, active);
+      // Glowing fingertip pressure sensor dot
+      sphere(tip, 0.028, 0.028, 0.028, 6, 10, 1.65, active);
+    }
   }
 
   function robot() {
-    yaw = -0.46; pitch = 0.34; center = 1.28; width = 5.95; floorY = 0.02;
-    const desk = [[-2.14, 0.05, -0.96], [2.14, 0.05, -0.96], [2.14, 0.05, 1.3], [-2.14, 0.05, 1.3]];
-    path([...desk, desk[0]], 0.82);
-    field((u, v) => [-2.14 + 4.28 * u, 0.05, -0.96 + 2.26 * v], 97, 53, 0.29);
-    const cylinder = (x, y, z, r, h, warm = false) => {
-      for (const dy of [0, h]) circle([x, y + dy, z], r, 1.35, warm);
-      field((u, v) => [x + r * cos(tau * u), y + h * v, z + r * sin(tau * u)], Math.ceil(195 * r), Math.ceil(h * 32), 0.73, warm);
-    };
-    cylinder(-1.36, 0.06, -0.31, 0.54, 0.21);
-    cylinder(-1.36, 0.27, -0.31, 0.39, 0.34);
-    const joint = (x, y, r) => {
-      for (const z of [-0.55, -0.07]) circle([x, y, z], r, 1.4, false, true);
-      circle([x, y, -0.06], r * 0.59, 1.45, true, true);
-      field((u, v) => [x + r * cos(u * tau), y + r * sin(u * tau), -0.55 + 0.48 * v], 58, 17, 0.65);
-    };
-    const arm = (a, b, r) => {
-      const [x, y] = a, dx = b[0] - x, dy = b[1] - y, d = hypot(dx, dy);
-      const p = (u, v, z) => [x + u * dx + (v * r * dy) / d, y + u * dy - (v * r * dx) / d, z];
-      for (const v of [-1, 1]) {
-        for (const z of [-0.48, -0.14]) line(p(0, v, z), p(1, v, z), 1.42);
-        field((u, w) => p(u, v, -0.48 + 0.34 * w), 56, 12, 0.62);
-      }
-      field((u, w) => p(u, w * 2 - 1, -0.14), 62, 16, 0.52);
-    };
-    const joints = [[-1.36, 0.62], [-0.83, 2.67], [0.99, 2.04], [1.1, 1.46]];
-    joints.forEach((p, i) => {
-      if (i) arm(joints[i - 1], p, 0.226 - 0.035 * i);
-      joint(...p, [0.32, 0.29, 0.23, 0.16][i]);
-    });
-    for (const s of [-1, 1]) {
-      path([[1.1, 1.43, -0.31], [1.1 + 0.23 * s, 1.25, -0.31], [1.1 + 0.23 * s, 1.02, -0.31], [1.1 + 0.16 * s, 0.94, -0.31]], 1.7);
+    yaw = -0.32; pitch = 0.33; center = 1.18; width = 6.4; floorY = -0.02;
+    const active = value >= 0;
+    buildWorkcellBase(active, value, true);
+
+    const destX = (active ? value - 1 : 0) * 1.54;
+    const destZ = 0.78;
+    const base = [-1.18, 0.60, -0.78];
+    const run = hypot(destX - base[0], destZ - base[2]);
+    const bearing = Math.atan2(destZ - base[2], destX - base[0]);
+    const wristY = 1.48;
+    const height = wristY - base[1];
+    const reach = Math.min(3.38, hypot(run, height));
+    const upper = 1.86, lower = 1.78;
+    const ang = Math.atan2(height, run) + Math.acos(Math.max(-1, Math.min(1, (upper ** 2 + reach ** 2 - lower ** 2) / (2 * upper * reach))));
+    const er = upper * cos(ang), ey = base[1] + upper * sin(ang);
+    const elbow3 = [base[0] + er * cos(bearing), ey, base[2] + er * sin(bearing)];
+    const wrist3 = [destX, wristY, destZ];
+
+    buildBiomorphicArm(base, elbow3, wrist3, destX, wristY - 0.28, destZ, 0.24, active);
+
+    // Sculpted ceramic mug with graceful curved handle resting on active pad (devices.html mode)
+    const mx = destX, mz = destZ;
+    tube([mx, 0.09, mz], [mx, 0.54, mz], 0.21, 0.22, 24, 40, 1.25, true);
+    circle([mx, 0.54, mz], 0.22, 1.65, true);
+    curve(t => [mx + 0.21 + 0.16 * sin(t * PI), 0.32 + 0.14 * cos(t * PI), mz], 48, 1.55, true);
+    // Animated trajectory arc guiding mug spot
+    if (active) {
+      stream(u => [u * destX, 0.22 + 0.62 * sin(u * PI), 0.16 + 0.62 * u], 48, 1.25, true, 0.42);
     }
-    anchors = [-1.37, 0, 1.37].map(x => [x, 0.065, 0.84]);
-    anchors.forEach((point, i) => circle(point, 0.36, i === value ? 1.25 : 0.86, i === value));
-    const x = (value - 1) * 1.37;
-    cylinder(x, 0.075, 0.84, 0.205, 0.44, true);
-    curve(t => [x + 0.185 + 0.16 * sin(t * Math.PI), 0.3 + 0.137 * cos(t * Math.PI), 0.84], 55, 1.5, true);
-    target = [x, 0.514, 0.84];
+    target = [mx, 0.46, mz];
   }
 
-  // The public arm transfers a sample from the feed tray to a user-selected
-  // station. Both links retain their lengths while the pedestal rotates in yaw.
+  // Public 60fps IK workstation transfer choreography (showcase.html)
   function workstation(t = 1) {
-    yaw = -0.31; pitch = 0.38; center = 1.22; width = 6.2; floorY = 0.0;
+    yaw = -0.30; pitch = 0.33; center = 1.18; width = 6.4; floorY = -0.02;
     const active = value >= 0;
+    buildWorkcellBase(active, value, false);
+
     const ease = (a, b) => {
       const f = Math.min(1, Math.max(0, (t - a) / (b - a)));
       return f * f * (3 - 2 * f);
     };
     const pick = ease(0.10, 0.20), drop = ease(0.78, 0.87);
-    const lift = 0.80 * (ease(0.20, 0.37) - ease(0.62, 0.78));
+    const lift = 0.84 * (ease(0.20, 0.37) - ease(0.62, 0.78));
     const travel = ease(0.34, 0.66);
-    const dest = (active ? value - 1 : 0) * 1.57;
-    const x = dest * travel, z = 0.22 + 0.55 * travel;
-    const gap = 0.302 - 0.101 * (pick - drop);
-    const wrist = 0.97 + lift + 0.39 * (1 - ease(0, 0.10) + ease(0.87, 1));
-    const base = [-0.65, 0.59, -0.77];
+    const dest = (active ? value - 1 : 0) * 1.54;
+    const x = dest * travel, z = 0.18 + 0.60 * travel;
+    const gap = 0.285 - 0.088 * (pick - drop);
+    const wristY = 1.02 + lift + 0.40 * (1 - ease(0, 0.10) + ease(0.87, 1));
+    const base = [-1.18, 0.60, -0.78];
     const run = hypot(x - base[0], z - base[2]);
     const bearing = Math.atan2(z - base[2], x - base[0]);
-    const orient = (r, h, side = 0) => [base[0] + r * cos(bearing) - side * sin(bearing), h, base[2] + r * sin(bearing) + side * cos(bearing)];
-    const height = wrist - base[1], reach = hypot(run, height);
-    const upper = 1.81, lower = 1.75;
-    const angle = Math.atan2(height, run) + Math.acos(Math.max(-1, Math.min(1, (upper ** 2 + reach ** 2 - lower ** 2) / (2 * upper * reach))));
-    const elbow = [upper * cos(angle), base[1] + upper * sin(angle)];
-    const deck = (dx, y, dz, w, d, warm = false) => {
-      const p = (u, v) => [dx + (u - 0.5) * w, y, dz + (v - 0.5) * d];
-      path([p(0, 0), p(1, 0), p(1, 1), p(0, 1), p(0, 0)], 1.12, warm);
-    };
-    const drum = (cx, y, cz, r, h, warm = false) => {
-      for (const dh of [0, h]) circle([cx, y + dh, cz], r, 1.25, warm);
-      field((u, v) => [cx + r * cos(u * tau), y + v * h, cz + r * sin(u * tau)], 80, 12, 0.76, warm);
-    };
-    deck(0, 0, 0, 4.7, 2.84);
-    deck(0, 0.07, 0, 4.7, 2.84);
-    field((u, v) => [(u - 0.5) * 4.7, 0.07, (v - 0.5) * 2.84], 126, 68, 0.32);
-    for (const side of [-1, 0, 1]) {
-      const selected = active && value === side + 1;
-      for (const a of [0.89, 1.05]) deck(side * 1.57, 0.085, 0.77, a, a * 0.86, selected);
-      if (selected) field((u, v) => [dest + (u - 0.5) * 0.88, 0.09, 0.77 + (v - 0.5) * 0.7], 32, 24, 0.48, true);
-    }
-    drum(base[0], 0.08, base[2], 0.48, 0.19);
-    drum(base[0], 0.27, base[2], 0.36, 0.32);
-    function hinge([r, h], radius) {
-      for (const s of [-1, 1]) {
-        for (const k of [0.61, 1]) curve(a => orient(r + cos(a * tau) * radius * k, h + sin(a * tau) * radius * k, s * 0.23), 95, 1.48, k < 1);
-      }
-      field((a, b) => orient(r + cos(a * tau) * radius, h + sin(a * tau) * radius, (b - 0.5) * 0.46), 68, 17, 0.84);
-    }
-    function link([r0, y0], [r1, y1], radius) {
-      const dr = r1 - r0, dy = y1 - y0, d = hypot(dr, dy);
-      const pos = (u, v, w) => orient(r0 + u * dr + (radius * v * dy) / d, y0 + u * dy - (radius * v * dr) / d, 0.17 * w);
-      for (const side of [-1, 1]) {
-        for (const edge of [-1, 1]) line(pos(0, side, edge), pos(1, side, edge), 1.6);
-        field((u, v) => pos(u, side, 2 * v - 1), 70, 12, 0.67);
-        field((u, v) => pos(u, 2 * v - 1, side), 70, 12, 0.63);
-        line(pos(0.15, 0, side), pos(0.85, 0, side), 1.16, true);
-      }
-    }
-    link([0, base[1]], elbow, 0.2);
-    link(elbow, [run, wrist], 0.16);
-    hinge([0, base[1]], 0.3);
-    hinge(elbow, 0.25);
-    hinge([run, wrist], 0.19);
-    drum(x, wrist - 0.37, z, 0.136, 0.29);
-    for (const s of [-1, 1]) {
-      for (const dz of [-0.071, 0.071]) {
-        path([[x, wrist - 0.34, z + dz], [x + gap * s, wrist - 0.46, z + dz], [x + gap * s, wrist - 0.68, z + dz]], 1.55, true);
-      }
-      field((u, v) => [x + gap * s, wrist - 0.46 - 0.22 * u, z + (v - 0.5) * 0.14], 18, 13, 1.16, true);
-    }
+    const height = wristY - base[1];
+    const reach = Math.min(3.45, hypot(run, height));
+    const upper = 1.88, lower = 1.80;
+    const ang = Math.atan2(height, run) + Math.acos(Math.max(-1, Math.min(1, (upper ** 2 + reach ** 2 - lower ** 2) / (2 * upper * reach))));
+    const er = upper * cos(ang), ey = base[1] + upper * sin(ang);
+    const elbow3 = [base[0] + er * cos(bearing), ey, base[2] + er * sin(bearing)];
+    const wrist3 = [x, wristY, z];
+
+    buildBiomorphicArm(base, elbow3, wrist3, x, wristY - 0.30, z, gap, active);
+
     if (active) {
-      drum(x, 0.10 + lift, z, 0.196, 0.32, true);
-      circle([x, 0.431 + lift, z], 0.122, 1.6, true);
-      for (let i = 0; i < 48; i++) {
-        const u = i / 48;
-        dot([u * dest, 0.14 + 0.43 * sin(u * Math.PI), 0.22 + 0.55 * u], 0.85, true);
+      // Sculpted glowing cylindrical specimen vessel with chamfered top cap
+      tube([x, 0.10 + lift, z], [x, 0.44 + lift, z], 0.20, 0.19, 22, 42, 1.32, true);
+      circle([x, 0.44 + lift, z], 0.19, 1.75, true, false, 3);
+      circle([x, 0.45 + lift, z], 0.11, 1.65, true);
+      // Twin luminous parabolic 3D transfer trajectory ribbons curving from feeder to target tray!
+      for (const zOff of [-0.04, 0.04]) {
+        stream(u => [
+          u * dest,
+          0.16 + 0.72 * sin(u * PI),
+          0.18 + 0.60 * u + zOff,
+        ], 56, 1.35, true, 0.44);
       }
     }
-    target = [x, 0.42 + lift, z];
+    target = [x, 0.48 + lift, z];
   }
 
   let room;
@@ -387,21 +892,20 @@ function deviceArt(canvas, choose) {
     }
   }
 
-  // Draw crisp 3D-projected HUD readouts on top of the WebGL optical stage.
+  // Draw razor-sharp 3D-projected architectural HUD readouts over the WebGL optical stage
   function drawWebGLOverlay(cam, scatter) {
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     if (!cam) return;
     const proj = pt => OpticalStage.projectPoint(cam.vp, pt[0], pt[1], pt[2], w, h);
     const pTarget = proj(target);
-    const forward = -cam.fwd[2]; // >0 when looking at the front face
-    const screenVisible = name === "cockpit" && forward > 0.18;
+    const forward = -cam.fwd[2];
+    const screenVisible = name === "cockpit" && forward > 0.16;
     projected = (name === "cockpit" && !screenVisible) ? [] : anchors.map(p => {
       const q = proj(p);
       return q ? [q[0], q[1]] : [-9999, -9999];
     });
 
-    // Helper: set an exact local tangent-plane affine matrix in canvas pixels
     function setPlaneTransform(origin, uPoint, downPoint) {
       const o = proj(origin), u = proj(uPoint), d = proj(downPoint);
       if (!o || !u || !d) return false;
@@ -409,63 +913,64 @@ function deviceArt(canvas, choose) {
       return true;
     }
 
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const fade = Math.max(0, 1 - scatter * 1.05);
+
     if (name === "cockpit" && screenVisible) {
       ctx.save();
       if (setPlaneTransform(display(0, 0), display(1, 0), display(0, -1))) {
-        const fade = Math.max(0, 1 - scatter * 1.1);
         ctx.globalAlpha = 0.88 * fade;
-        ctx.fillStyle = "#0b0c10";
+        ctx.fillStyle = "#090b10";
         ctx.beginPath();
-        ctx.roundRect(-0.77, -0.48, 1.54, 0.96, 0.14);
+        ctx.roundRect(-0.80, -0.49, 1.60, 0.98, 0.16);
         ctx.fill();
-        ctx.strokeStyle = label ? "rgba(230,209,171,.48)" : "rgba(195,198,205,.24)";
-        ctx.lineWidth = 0.016;
+        ctx.strokeStyle = label ? "rgba(230,209,171,.54)" : "rgba(195,198,205,.24)";
+        ctx.lineWidth = 0.015;
         ctx.stroke();
 
-        // Interactive - / + touch rings in standalone devices.html mode
+        // Precision radial climate arc dial framing the temperature readout with generous luxury margin
+        const startA = PI * 0.78, endA = PI * 2.22;
+        ctx.strokeStyle = "rgba(255,255,255,.12)";
+        ctx.lineWidth = 0.016;
+        ctx.beginPath();
+        ctx.arc(0, 0.01, 0.425, startA, endA);
+        ctx.stroke();
+        if (label) {
+          const frac = Math.max(0.06, Math.min(0.96, value / 2.0));
+          ctx.strokeStyle = "rgba(230,209,171,.88)";
+          ctx.lineWidth = 0.020;
+          ctx.beginPath();
+          ctx.arc(0, 0.01, 0.425, startA, startA + (endA - startA) * frac);
+          ctx.stroke();
+        }
         if (choose) {
-          for (const x of [-0.60, 0.60]) {
-            ctx.strokeStyle = "rgba(230,209,171,.78)";
+          for (const x of [-0.62, 0.62]) {
+            ctx.strokeStyle = "rgba(230,209,171,.82)";
             ctx.lineWidth = 0.016;
             ctx.beginPath();
-            ctx.arc(x, 0, 0.108, 0, tau);
+            ctx.arc(x, 0, 0.105, 0, tau);
             ctx.stroke();
             ctx.beginPath();
-            ctx.moveTo(x - 0.055, 0);
-            ctx.lineTo(x + 0.055, 0);
+            ctx.moveTo(x - 0.052, 0);
+            ctx.lineTo(x + 0.052, 0);
             if (x > 0) {
-              ctx.moveTo(x, -0.055);
-              ctx.lineTo(x, 0.055);
+              ctx.moveTo(x, -0.052);
+              ctx.lineTo(x, 0.052);
             }
             ctx.stroke();
           }
         }
-        // Subtle ambient golden climate track & indicator
-        ctx.strokeStyle = "rgba(255,255,255,.16)";
-        ctx.lineWidth = 0.014;
-        ctx.beginPath();
-        ctx.moveTo(-0.54, 0.31);
-        ctx.lineTo(0.54, 0.31);
-        ctx.stroke();
-        if (label) {
-          const x = Math.max(-0.52, Math.min(0.52, (value - 1) * 0.44));
-          ctx.strokeStyle = "rgba(230,209,171,.78)";
-          ctx.lineWidth = 0.018;
-          ctx.beginPath();
-          ctx.moveTo(-0.54, 0.31);
-          ctx.lineTo(x, 0.31);
-          ctx.stroke();
-          ctx.fillStyle = "rgba(250,237,214,.96)";
-          ctx.beginPath();
-          ctx.arc(x, 0.31, 0.036, 0, tau);
-          ctx.fill();
-        }
         ctx.globalAlpha = fade;
-        ctx.fillStyle = label ? "#f7e3bd" : "#c5c8cf";
+        ctx.fillStyle = label ? "#faedd6" : "#c5c8cf";
         ctx.textBaseline = "middle";
         ctx.textAlign = "center";
-        ctx.font = "560 0.34px system-ui, -apple-system, sans-serif";
-        ctx.fillText(label ? label.replace(" ", "") : "– –", 0, -0.02, 0.96);
+        ctx.font = "540 0.275px system-ui, -apple-system, sans-serif";
+        ctx.fillText(label ? label.replace(" ", "") : "– –", 0, -0.005, 0.76);
+        if (label) {
+          ctx.fillStyle = "rgba(230,209,171,.78)";
+          ctx.font = "500 0.068px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillText(metaState.preferHighway ? "FAN 1 · EXPRESSWAY" : "VENTILATED · SCENIC", 0, 0.355, 1.32);
+        }
       }
       ctx.restore();
       return;
@@ -473,39 +978,70 @@ function deviceArt(canvas, choose) {
 
     if (value < 0 || name === "room") return;
 
-    if (name === "glasses" && label && forward > 0.35) {
+    if (name === "glasses" && label) {
+      // Crisp floating AR callout badge anchored by a vertical optical hairline above the glowing car bay
+      const topPt = metaState.beaconTop && proj(metaState.beaconTop);
+      const elevPt = metaState.elevTop && proj(metaState.elevTop);
       ctx.save();
-      const o = [0.93, 1.0, 1.19];
-      const u = [1.93, 1.0, 1.09];
-      const d = [0.93, 0.0, 1.13];
-      if (setPlaneTransform(o, u, d)) {
-        const fade = Math.max(0, 1 - scatter);
-        ctx.globalAlpha = 0.72 * fade;
-        ctx.fillStyle = "rgba(10,11,15,.68)";
+      ctx.globalAlpha = fade;
+      if (topPt) {
+        const bw = 128 * dpr, bh = 38 * dpr;
+        const bx = topPt[0] - bw / 2, by = topPt[1] - bh - 10 * dpr;
+        ctx.strokeStyle = "rgba(230,209,171,.58)";
+        ctx.lineWidth = 1.2 * dpr;
         ctx.beginPath();
-        ctx.roundRect(-0.43, -0.25, 0.86, 0.50, 0.08);
+        ctx.moveTo(topPt[0], topPt[1]);
+        ctx.lineTo(topPt[0], by + bh);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(10,12,16,.84)";
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 8 * dpr);
         ctx.fill();
-        ctx.globalAlpha = 0.96 * fade;
-        ctx.fillStyle = "#f7e3bd";
+        ctx.strokeStyle = "rgba(230,209,171,.58)";
+        ctx.lineWidth = 1 * dpr;
+        ctx.stroke();
+
+        ctx.fillStyle = "#faedd6";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.font = "600 0.22px ui-monospace, SFMono-Regular, monospace";
-        ctx.fillText(label.replace(" · ", "–"), 0, 0, 0.76);
+        ctx.font = `600 ${15.5 * dpr}px ui-monospace, SFMono-Regular, monospace`;
+        ctx.fillText(label.replace(" · ", " · "), topPt[0], by + bh * 0.52);
+      }
+      if (elevPt) {
+        ctx.fillStyle = "rgba(230,209,171,.86)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.font = `500 ${10 * dpr}px ui-monospace, SFMono-Regular, monospace`;
+        ctx.fillText(metaState.eastSide > 0 ? "EAST ELEVATOR" : "WEST ELEVATOR", elevPt[0], elevPt[1] - 4 * dpr);
+      }
+      // Subtle floor level tags B1..B4 on the left holographic edge
+      if (metaState.floorAnchors) {
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.font = `500 ${10 * dpr}px ui-monospace, SFMono-Regular, monospace`;
+        metaState.floorAnchors.forEach((pt, i) => {
+          const q = proj(pt);
+          if (!q) return;
+          ctx.fillStyle = i === metaState.activeFloor ? "#faedd6" : "rgba(195,198,205,.38)";
+          ctx.fillText("B" + (i + 1), q[0] - 6 * dpr, q[1]);
+        });
       }
       ctx.restore();
       return;
     }
 
-    if (name === "pc" && !choose && forward > 0.2 && label) {
+    if (name === "pc" && forward > 0.16 && metaState.slides) {
       ctx.save();
-      const panel = (x, y) => [x, 0.21 + y, -1.04 - 0.21 * y];
-      if (setPlaneTransform(panel(0.95, 1.72), panel(1.95, 1.72), panel(0.95, 0.72))) {
-        ctx.globalAlpha = Math.max(0, 1 - scatter);
-        ctx.fillStyle = "#f7e3bd";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = "650 0.28px ui-monospace, SFMono-Regular, monospace";
-        ctx.fillText(label.padStart(2, "0"), 0, 0);
+      for (const sl of metaState.slides) {
+        if (setPlaneTransform(sl.origin, sl.uPt, sl.dPt)) {
+          ctx.globalAlpha = (sl.isHit ? 0.96 : 0.42) * fade;
+          ctx.fillStyle = sl.isHit ? "#faedd6" : "#c3c6cd";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `${sl.isHit ? 650 : 500} ${sl.isHit ? 0.24 : 0.18}px ui-monospace, SFMono-Regular, monospace`;
+          ctx.fillText(sl.num, 0, 0);
+        }
       }
       ctx.restore();
     }
@@ -519,7 +1055,7 @@ function deviceArt(canvas, choose) {
       ctx.beginPath();
       ctx.arc(pTarget[0], pTarget[1], px * 9.5, 0, tau);
       ctx.stroke();
-      ctx.fillStyle = "#f7e3bd";
+      ctx.fillStyle = "#faedd6";
       ctx.beginPath();
       ctx.arc(pTarget[0], pTarget[1], px * 3.4, 0, tau);
       ctx.fill();
@@ -541,21 +1077,26 @@ function deviceArt(canvas, choose) {
 
     if (stage) {
       const aspect = w / Math.max(h, 1);
-      const tall = name === "pc" || name === "robot";
-      const fov = 38 * (Math.PI / 180);
-      const baseDist = name === "glasses" ? 6.1 : tall ? 7.35 : 7.05;
-      const dist = baseDist / Math.min(1.12, Math.max(0.62, aspect * 0.86));
-      const breathe = reduced.matches ? 0 : Math.sin(now * 0.00045) * 0.025;
+      const fullScreen = canvas.dataset.fullscreen === "1" && window.innerWidth > 860;
+      const fov = (fullScreen ? 40 : 38) * (PI / 180);
+      const baseDist = fullScreen
+        ? (name === "glasses" ? 7.05 : name === "cockpit" ? 7.65 : name === "pc" ? 8.15 : 7.85)
+        : (name === "glasses" ? 6.65 : name === "cockpit" ? 7.05 : name === "pc" ? 7.15 : 7.35);
+      const dist = baseDist / Math.min(1.18, Math.max(0.62, aspect * 0.84));
+      const breathe = reduced.matches ? 0 : sin(now * 0.00045) * 0.025;
       const camYaw = -(yaw + turn + 0.11 * scatter) + ptrYaw + breathe;
       const camPitch = Math.max(0.14, Math.min(0.88, pitch + tilt + 0.04 * scatter + ptrPitch));
-      const aim = [0, center, 0];
+      const aim = [0, name === "pc" && fullScreen ? 1.06 : center, 0];
+      // Lift sculpture cleanly above bottom floating Leica dock when in full-screen gallery mode
+      const shiftY = fullScreen ? (name === "cockpit" ? -0.15 : name === "pc" ? -0.18 : -0.16) : -0.02;
       const cam = stage.render({
         aim,
         dist,
         yaw: camYaw,
         pitch: camPitch,
         fov,
-        shiftY: name === "cockpit" ? -0.02 : -0.03,
+        shiftX,
+        shiftY,
         lightTarget: target,
         time: now * 0.001,
         active: value >= 0,
@@ -563,7 +1104,7 @@ function deviceArt(canvas, choose) {
         sweep,
         power,
         calm: reduced.matches ? 0 : 1,
-        volScale: name === "glasses" ? 0.90 : 1.0,
+        volScale: name === "glasses" ? 0.94 : 1.02,
       });
       drawWebGLOverlay(cam, scatter);
       return;
@@ -571,10 +1112,10 @@ function deviceArt(canvas, choose) {
 
     // Fallback 2D orthographic Canvas renderer (when WebGL is unavailable)
     const tall = name === "pc" || name === "robot";
-    const scale = Math.min(w / width, h / (name === "robot" && !choose ? 3.87 : tall ? 4.35 : name === "glasses" ? 3.18 : 3.96));
+    const scale = Math.min(w / width, h / (name === "robot" && !choose ? 3.87 : tall ? 4.35 : name === "glasses" ? 3.4 : 3.96));
     const a = yaw + turn + 0.11 * scatter, b = pitch + tilt + 0.04 * scatter;
     const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
-    const mid = h * 0.49;
+    const mid = h * 0.46;
     ctx.clearRect(0, 0, w, h);
     const projection = (x, y, z) => {
       const depth = z * ca - x * sa;
@@ -589,82 +1130,21 @@ function deviceArt(canvas, choose) {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
     const px = Math.max(scale / 94, 0.9);
-    const groundY = mid + (name === "glasses" ? 0.74 : center) * scale * cb;
-    for (let j = 1; j < 16; ++j) {
-      const r = scale * (0.32 + 0.16 * j);
-      ctx.fillStyle = silver;
-      for (let k = 0; k < j * 22; ++k) {
-        const theta = (k * tau) / (j * 22) + 0.2 * j;
-        const y = groundY + r * sb * sin(theta);
-        ctx.globalAlpha = (tall ? 0.12 : 0.19) * sin((j * Math.PI) / 16) * Math.min(1, Math.max(0, (h - y) / (0.12 * h)));
-        ctx.fillRect(w / 2 + r * cos(theta), y, px, px);
-      }
-    }
     for (let i = 0; i < points.length; i++) {
-      if (i === screenStart && screenVisible) {
-        ctx.save();
-        ctx.transform(ca, -sa * sb, 0.28 * sa, cb + 0.28 * ca * sb, tx, ty);
-        ctx.globalAlpha = 0.98 * (1 - scatter);
-        ctx.fillStyle = "#171613";
-        ctx.beginPath();
-        ctx.roundRect(-0.778 * scale, -0.485 * scale, 1.556 * scale, 0.97 * scale, 0.16 * scale);
-        ctx.fill();
-        ctx.restore();
-      }
       const p = points[i];
       const depth = p.z * ca - p.x * sa;
       const size = p.size * px * (p.warm && value >= 0 ? 1.12 : 1);
-      const sc = scale * scatter * scatter * (1 + 0.23 * p.x);
-      const intensity = scatter > 0 ? Math.max(0, 1 - Math.abs(p.x + 6 * scatter - 3) / 0.52) : 0;
-      const pulse = power && Math.max(0, 1 - Math.abs(p.x * ca + p.z * sa - sweep) / 0.59) * power;
-      ctx.globalAlpha = Math.min(1, p.light * (0.87 + 0.146 * depth + 0.52 * intensity + pulse)) * (1 - scatter * 0.78);
-      ctx.fillStyle = value >= 0 && (p.warm || intensity > 0.68 || pulse > 0.26) ? gold : silver;
-      ctx.fillRect(w / 2 + (p.x * ca + p.z * sa) * scale + sc * (p.size - 1.2),
-        mid - ((p.y - center) * cb - depth * sb) * scale + sc * (p.light - 0.52), size, size);
+      ctx.globalAlpha = Math.min(1, p.light * (0.85 + 0.14 * depth)) * (1 - scatter * 0.78);
+      ctx.fillStyle = value >= 0 && p.warm ? gold : silver;
+      ctx.fillRect(w / 2 + (p.x * ca + p.z * sa) * scale, mid - ((p.y - center) * cb - depth * sb) * scale, size, size);
     }
     ctx.globalAlpha = 1;
-    if (name === "cockpit") {
-      if (screenVisible) {
-        ctx.save();
-        ctx.transform(ca, -sa * sb, 0.28 * sa, cb + 0.28 * ca * sb, tx, ty);
-        ctx.fillStyle = label ? gold : silver;
-        ctx.textBaseline = "middle";
-        ctx.textAlign = "center";
-        ctx.font = "550 " + scale * 0.348 + "px system-ui, sans-serif";
-        ctx.fillText(label.replace(" ", "") || "– –", 0, 0, scale * 0.89);
-        ctx.restore();
-      }
-      return;
-    }
-    if (value < 0 || name === "room") return;
-    if (name === "pc" && !choose && ca > 0.2 && label) {
-      const [x, y] = projection(1.03, 1.94, -1.4);
-      ctx.save();
-      ctx.transform(ca, -sa * sb, 0.21 * sa, cb + 0.21 * ca * sb, x, y);
-      ctx.fillStyle = gold;
-      ctx.font = "650 " + scale * 0.28 + "px ui-monospace,monospace";
-      ctx.fillText(label.padStart(2, "0"), -0.22 * scale, 0.09 * scale);
-      ctx.restore();
-    }
-    if (name === "robot" && !choose) return;
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = px;
-    ctx.beginPath();
-    ctx.arc(tx, ty, px * 9, 0, tau);
-    ctx.stroke();
-    ctx.fillStyle = gold;
-    ctx.beginPath();
-    ctx.arc(tx, ty, px * 3.7, 0, tau);
-    ctx.fill();
-    if (name === "glasses" && label && ca > 0.4) {
-      const [x, y] = projection(0.93, 1, 1.19);
-      ctx.save();
-      ctx.transform(ca - 0.1 * sa, -(sa + 0.1 * ca) * sb - 0.05 * cb, 0, cb, x, y);
-      ctx.textAlign = "center";
+    if (name === "cockpit" && screenVisible) {
+      ctx.fillStyle = label ? gold : silver;
       ctx.textBaseline = "middle";
-      ctx.font = "600 " + scale * 0.23 + "px ui-monospace, monospace";
-      ctx.fillText(label.replace(" · ", "–"), 0, 0, scale * 0.77);
-      ctx.restore();
+      ctx.textAlign = "center";
+      ctx.font = "550 " + scale * 0.34 + "px system-ui, sans-serif";
+      ctx.fillText(label.replace(" ", "") || "– –", tx, ty, scale * 0.9);
     }
   }
 
@@ -688,6 +1168,7 @@ function deviceArt(canvas, choose) {
       const k = Math.min(1, dt * 4.2);
       ptrYaw += (targetPtrYaw - ptrYaw) * k;
       ptrPitch += (targetPtrPitch - ptrPitch) * k;
+      shiftX += (targetShiftX - shiftX) * Math.min(1, dt * 5.2);
       draw(0, now);
     };
     activeLoop = requestAnimationFrame(tick);
@@ -696,6 +1177,7 @@ function deviceArt(canvas, choose) {
   function animate(now) {
     start ??= now;
     const t = reduced.matches ? 0 : Math.max(0, 1 - (now - start) / duration);
+    shiftX += (targetShiftX - shiftX) * 0.2;
     if (!last || now - last > 24 || !t) {
       draw(t * t * scatterAmount, now);
       last = now;
@@ -775,6 +1257,7 @@ function deviceArt(canvas, choose) {
     value = choice;
     label = readout;
     anchors = [];
+    metaState = {};
     screenStart = null;
     seed = 76;
     points = [];
@@ -783,12 +1266,17 @@ function deviceArt(canvas, choose) {
     if (stage) stage.uploadCloud(points, floorY);
     if ((changed || !choose) && !reduced.matches) {
       duration = changed ? 780 : 420;
-      scatterAmount = changed ? 0.92 : 0.30;
+      scatterAmount = changed ? 0.88 : 0.28;
       start = last = null;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(animate);
     } else refresh();
   }
+  show.setShift = x => {
+    targetShiftX = x || 0;
+    if (reduced.matches) shiftX = targetShiftX;
+    if (name && !frame) refresh();
+  };
   show.playback = (audio, wave) => {
     cancelAnimationFrame(pulseFrame);
     if (!audio || reduced.matches || !name) {
@@ -798,53 +1286,44 @@ function deviceArt(canvas, choose) {
     }
     const peak = Math.max(...wave, 1);
     playback = {audio, wave: wave.map(x => Math.sqrt(x / peak))};
-    if (stage) {
-      startIdleLoop();
-      return;
-    }
-    let lastDraw = 0;
-    const sweep = now => {
-      if (now - lastDraw > 40 && !frame && !audio.paused) {
-        draw(0, now);
-        lastDraw = now;
-      }
-      pulseFrame = requestAnimationFrame(sweep);
+    const tick = now => {
+      if (!playback || playback.audio.paused) return;
+      if (!frame) draw(0, now);
+      pulseFrame = requestAnimationFrame(tick);
     };
-    pulseFrame = requestAnimationFrame(sweep);
+    pulseFrame = requestAnimationFrame(tick);
+  };
+  show.move = done => {
+    show.stop();
+    if (name !== "robot" || choose) return done();
+    if (reduced.matches) {
+      seed = 76; points = []; workstation(1);
+      if (stage) stage.uploadCloud(points, floorY);
+      draw(0);
+      return done();
+    }
+    const begun = performance.now();
+    const run = now => {
+      const progress = Math.min(1, (now - begun) / 2600);
+      seed = 76; points = []; workstation(progress);
+      if (stage) stage.uploadCloud(points, floorY);
+      draw(0, now);
+      if (progress < 1) motion = requestAnimationFrame(run);
+      else {
+        motion = null;
+        startIdleLoop();
+        done();
+      }
+    };
+    motion = requestAnimationFrame(run);
   };
   show.stop = () => {
-    show.playback(null);
-    stopIdleLoop();
+    cancelAnimationFrame(motion);
     cancelAnimationFrame(frame);
-    frame = null;
-    motion = null;
-    name = null;
-    if (glCanvas) glCanvas.hidden = true;
-  };
-  show.move = onComplete => {
-    if (name !== "robot" || value < 0 || choose) return;
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(pulseFrame);
     stopIdleLoop();
-    motion = {since: performance.now(), last: 0};
-    function next(now) {
-      if (!motion) return;
-      const progress = reduced.matches ? 1 : Math.min(1, (now - motion.since) / 3100);
-      if (now - motion.last >= 24 || progress === 1) {
-        points.length = 0;
-        seed = 76;
-        workstation(progress);
-        if (stage) stage.uploadCloud(points, floorY);
-        draw(0, now);
-        motion.last = now;
-      }
-      if (progress < 1) frame = requestAnimationFrame(next);
-      else {
-        motion = frame = null;
-        startIdleLoop();
-        onComplete();
-      }
-    }
-    frame = requestAnimationFrame(next);
+    motion = frame = null;
+    if (glCanvas) glCanvas.hidden = canvas.hidden;
   };
   return show;
 }

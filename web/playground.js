@@ -489,48 +489,38 @@ function buildParticles() {
       push(
         [c[0] + x * FIG, y * FIG, c[2] + z * FIG],
         [c[0] + Math.cos(a) * d, 0.01, c[2] + Math.sin(a) * d],
-        0, s, r(), 0.01 + r() * 0.015, rotate(normal)
+        0, s, r(), 0.0095 + r() * 0.0135, rotate(normal)
       );
     };
-    const loft = (sections, side = 1) => {
-      for (let j = 1; j < sections.length; j++) {
-        const [y, rx, rz, x, z] = sections[j - 1], [y1, rx1, rz1, x1, z1] = sections[j];
-        const dy = y1 - y, dx = rx1 - rx, dz = rz1 - rz;
-        const n = Math.ceil(20000 * (rx + rz + rx1 + rz1) * 0.25 * Math.hypot(dy, dx, dz));
-        for (let i = 0; i < n; i++) {
-          const tt = r(), a = r() * 6.2832, u = Math.cos(a), v = Math.sin(a);
-          const width = rx + dx * tt, depth = rz + dz * tt, grain = (r() - 0.5) * 0.013;
-          const nx = u / width, nz = v / depth;
-          const ny = -(nx * (x1 - x + dx * u) + nz * (z1 - z + dz * v)) / dy;
-          add(
-            [side * (x + (x1 - x) * tt + (width + grain) * u), y + dy * tt, z + (z1 - z) * tt + (depth + grain) * v],
-            [side * nx, ny, nz]
-          );
+    if (typeof OpticalStage === "object" && OpticalStage.sampleFeminineFigure) {
+      OpticalStage.sampleFeminineFigure(s, r, add);
+    } else {
+      const loft = (sections, side = 1) => {
+        for (let j = 1; j < sections.length; j++) {
+          const [y, rx, rz, x, z] = sections[j - 1], [y1, rx1, rz1, x1, z1] = sections[j];
+          const dy = y1 - y, dx = rx1 - rx, dz = rz1 - rz;
+          const n = Math.ceil(20000 * (rx + rz + rx1 + rz1) * 0.25 * Math.hypot(dy, dx, dz));
+          for (let i = 0; i < n; i++) {
+            const tt = r(), a = r() * 6.2832, u = Math.cos(a), v = Math.sin(a);
+            const width = rx + dx * tt, depth = rz + dz * tt, grain = (r() - 0.5) * 0.013;
+            const nx = u / width, nz = v / depth;
+            const ny = -(nx * (x1 - x + dx * u) + nz * (z1 - z + dz * v)) / dy;
+            add(
+              [side * (x + (x1 - x) * tt + (width + grain) * u), y + dy * tt, z + (z1 - z) * tt + (depth + grain) * v],
+              [side * nx, ny, nz]
+            );
+          }
         }
-      }
-    };
-    loft([
-      [0.76,0.11,0.062,0,0], [0.84,0.17,0.115,0,-0.01], [0.97,0.145,0.10,0,0],
-      [1.13,0.17,0.115,0,0], [1.26,0.208,0.132,0,0], [1.355,0.224,0.103,0,-0.008],
-      [1.39,0.16,0.093,0,0], [1.43,0.07,0.072,0,0.012], [1.5,0.06,0.066,0,0.022]
-    ]);
-    loft([
-      [1.465,0.04,0.055,0,0.058], [1.515,0.086,0.106,0,0.036], [1.62,0.108,0.128,0,0.022],
-      [1.69,0.092,0.109,0,0.018], [1.727,0.056,0.066,0,0.016], [1.74,0.006,0.006,0,0.015]
-    ]);
-    for (const m of [-1, 1]) {
-      const step = m * 0.052;
+      };
       loft([
-        [0.68,0.018,0.025,0.248,0.08], [0.75,0.03,0.049,0.247,0.07], [0.82,0.031,0.036,0.255,0.056],
-        [0.97,0.05,0.056,0.267,0.012], [1.04,0.044,0.052,0.267,-0.015], [1.19,0.056,0.067,0.248,-0.015],
-        [1.31,0.065,0.08,0.22,-0.01], [1.365,0.032,0.048,0.206,-0.008]
-      ], m);
+        [0.76,0.11,0.062,0,0], [0.84,0.17,0.115,0,-0.01], [0.97,0.145,0.10,0,0],
+        [1.13,0.17,0.115,0,0], [1.26,0.208,0.132,0,0], [1.355,0.224,0.103,0,-0.008],
+        [1.39,0.16,0.093,0,0], [1.43,0.07,0.072,0,0.012], [1.5,0.06,0.066,0,0.022]
+      ]);
       loft([
-        [0.007,0.057,0.122,0.122,0.064+step], [0.046,0.054,0.114,0.122,0.06+step],
-        [0.098,0.037,0.045,0.12,step], [0.285,0.06,0.07,0.114,step-0.018],
-        [0.44,0.057,0.063,0.11,0.025+step*0.6], [0.61,0.074,0.089,0.104,0.01+step*0.32],
-        [0.815,0.085,0.10,0.089,-0.008]
-      ], m);
+        [1.465,0.04,0.055,0,0.058], [1.515,0.086,0.106,0,0.036], [1.62,0.108,0.128,0,0.022],
+        [1.69,0.092,0.109,0,0.018], [1.727,0.056,0.066,0,0.016], [1.74,0.006,0.006,0,0.015]
+      ]);
     }
     // Subtle magnetic micro-sand breathing off the sculptural silhouette (kind 11)
     for (let i = 0; i < 220; i++) {
