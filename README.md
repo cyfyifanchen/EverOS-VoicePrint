@@ -11,41 +11,39 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/"><strong>在线体验 ↗</strong></a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html"><strong>五大全屏场景 ↗</strong></a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
-  <a href="#同一个人四种设备">设备演示</a> &nbsp;·&nbsp;
+  <a href="#即刻复用模块">即刻复用</a> &nbsp;·&nbsp;
   <a href="#一次发布交接">项目交接</a> &nbsp;·&nbsp;
-  <a href="#两个人的咖啡偏好">声纹录入</a> &nbsp;·&nbsp;
   <a href="#数据流向">数据流向</a> &nbsp;·&nbsp;
   <a href="docs/gallery.md">演示集</a>
 </p>
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v2.webp" width="960" alt="林月、周言、小满站在全屏粒子声场中，当前说话人亮起浅金色。">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v3.webp" width="960" alt="林月、周言、小满站在全屏光学粒子声场中，当前说话人亮起香槟金色光雾。">
   </a>
 </p>
 
-[**进入粒子语音房**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) · [四设备](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) · [五场景回放](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html)
+[**进入 3D 粒子语音房**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) · [**五大全屏端侧场景**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html) · [发布交接单](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=zh) · [离线四设备](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)
 
 点击「三人轮问同一句」，看看林月、周言和小满各自喜欢喝什么。自动演示用合成录音的特征比对声纹，展示 [EverOS 运行记录](web/room-traces.json)。亲自录音和键盘输入的内容只保留在当前页面。可选转写可能把音频发送给浏览器的语音服务商。
 
 预设回答由开源 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 提前合成，中文用 Serena，英文用 Aiden。播放时只加载短音频。要朗读自己的文字，可点「本地合成」下载约 370 MB 的 [Kokoro 语音模型和运行库](docs/showcase.md#spoken-replies)。文字在浏览器里合成，无需 TTS 服务密钥。
 
-## 换个人问同一句话
+## 五大全屏端侧记忆场景
 
-在[五场景回放](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html)里，先播放 Maya 的提问，再切换到 Jules。两个人共用一套设备，每个人只调出自己留下的记录。选**未登记访客**，页面会清除上一个人的结果并跳过检索。
+在[五场景全屏体验](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html)里，每个硬件按真实世界的交互模态接入 EverOS，而强行套声纹的冗余步骤全部去掉：多人共用设备走声纹隔离，个人穿戴走第一视角视频关键帧，个人电脑走跨会话工作区上下文。按数字键 `1–5` 快速切场景，`Space` 播放，拖动 3D 画布自动淡化界面。
 
-| 进入场景 | 同一个问题 | Maya · 001 | Jules · 002 |
-| --- | --- | --- | --- |
-| [**声纹识别**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#release) | 上次会上，我负责跟进什么？ | 跟进 Android 崩溃率 | 对比全新安装和覆盖升级 |
-| [**智能座舱**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#drive) | 还记得我的驾驶设置吗？ | 21 °C，避开高速 | 23 °C，高速优先 |
-| [**智能眼镜**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#glasses) | 我的车停在哪个车位？ | B2 层 18 号，东侧电梯 | B3 层 26 号，西侧电梯 |
-| [**电脑**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#pc) | 上次的评审文稿，我看到哪一页了？ | 第 6 页，核对崩溃率 | 第 8 页，确认回滚负责人 |
-| [**机械臂**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#robot) | 我的样件应该放在哪个交接区？ | 左侧，给检测仪留空间 | 右侧，方便装入夹具 |
+| 进入全屏场景 | 真实感知模态 | 演示路径与记忆闭环 |
+| --- | --- | --- |
+| [**01 声纹识别**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#release) | 多人共麦 · Voiceprint | 同问「上次会上我负责跟进什么」→ Maya 找回 Android 崩溃率，Jules 找回安装路径对比，未登记访客直接跳过检索 |
+| [**02 智能座舱**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#drive) | 声纹 + 座舱状态 | 家人共用一辆车 → Maya 恢复 21 °C 座椅通风 + 景观避高速 HUD，Jules 恢复 23 °C 风量一档 + 高速优先 HUD |
+| [**03 智能眼镜**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#glasses) | 第一视角视频 · 多模态 | 无需声纹或手动拍照 → 09:14 驶入地库，09:16 视觉 OCR 锁定 `B2·18` + 东侧电梯写入 EverOS，14:30 投射 3D 步行路线（支持上传本地 MP4/WebM/照片） |
+| [**04 电脑**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#pc) | 屏幕文档 · 跨会话记忆 | 个人登录态无需声纹 → 昨日 18:40 停在第 6 页自动写入上下文，今日 09:30 重开直接拉出第 6 页焦点，支持直接点击 3D 幻灯片切换 |
+| [**05 具身机械臂**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#robot) | 声纹 + 空间动作记忆 | 共用工作台听声辨人 → 切换 Maya/Jules 或点击工作台左右托盘，机械臂现场按 60fps IK 轨迹把样件放到左侧交接区或右侧夹具侧 |
 
-打开**查看检索依据**，核对写入时的 `sender_id`、提取状态、检索时的 `user_id` 和返回原文。拖动粒子模型可旋转视角。
-
-还可以在设备里修改设置。试着调高温度、附上车位照片、把文稿翻到第 7 页，或让机械臂把样件送到中间。切换人物后再回来找回记录。手动模拟的数据按设备和人物保存在当前页面，刷新清空，不会改变回放或发送到 EverOS。
+打开左下角**查看检索依据**，核对写入时的 `sender_id`、提取状态、检索时的 `user_id` 和 EverOS 1.8.0 返回原文。点击右下角主按钮还可进入交互抽屉，自定义温度、导入第一视角视频/照片、切换幻灯片或演练机械臂落点（仅当前标签页生效，不上传任何服务器）。
 
 | 体验入口 | 实际执行的操作 |
 | --- | --- |
@@ -145,6 +143,30 @@ uv run scripts/capture_showcase.py --serve
 在 **EverOS offline** 模式下，可以录入声纹、转写对话、起草本地交接单。要检索过往记忆，请先[连接 EverOS](#数据流向)，再试试[两个人的咖啡偏好](#两个人的咖啡偏好)。
 
 [平台与测试范围](docs/guide.md#platforms) · [选择 Python 版本](docs/guide.md#setup) · [常见问题](docs/guide.md#troubleshooting)
+
+<br>
+
+## 即刻复用模块
+
+除了整套运行，仓库里的后端客户端和前端引擎都保持**极简解耦、零打包构建**，可以直接拷进你自己的项目里用：
+
+| 模块 | 依赖 | 做什么 | 直接怎么用 |
+| --- | --- | --- | --- |
+| [`server/everos.py`](server/everos.py) | `requests` | 生产级 EverOS v2 客户端，支持 Cloud 与自托管 `add / flush / search / working / knowledge` 及严格写回校验 | `client = EverOS(base_url, api_key, "/api/v2", "app", "proj")` 后直接调用 `client.add(...)` / `client.search(user_id, query)` |
+| [`server/voiceprint.py`](server/voiceprint.py) | `torch`, `torchaudio`, `3D-Speaker` | 本地 CAM++ 192 维声纹提取 + 能量门限 VAD（`speech_region`） | `vp = Voiceprint(repo_dir, model_id); emb = vp.embed(wav_16k)` |
+| [`web/voice-engine.js`](web/voice-engine.js) + [`web/memory.js`](web/memory.js) | **零依赖**（纯 JS） | 浏览器端声学特征提取 + 带阈值与领先幅度（margin）的余弦匹配与所有权校验 | `VoiceprintEngine.extractVoiceprint(pcm, sr)` → `SpeakerMemory.match(emb, profiles)` |
+| [`web/optical-stage.js`](web/optical-stage.js) + [`web/device-art.js`](web/device-art.js) | **零依赖**（原生 WebGL） | 体积光柱 + 光学景深散景 + 法线高光粒子引擎（3 人语音房与 4 大设备雕塑） | 引入脚本后调用 `OpticalStage.createRoomStage(canvas, labelsEl)` 或 `deviceArt(canvas, onPick)` |
+| [`web/pov-video.js`](web/pov-video.js) | **零依赖**（Canvas 2D） | 第一视角车库视频流 + OCR 锁定动效 + 本地 MP4/WebM/图片切换播放器 | `PovVideo.createPovPlayer(canvas, {video, img})` |
+
+```python
+# 5 行代码把 EverOS 按说话人隔离记忆接入你自己的 Python 服务
+from server.everos import EverOS
+
+everos = EverOS("http://127.0.0.1:8000", "", "/api/v2", "my_app", "default")
+everos.add("room__001", "001", "Maya", "空调 21 度，导航避开高速。", 1765876200000)
+everos.flush("room__001")
+hits = everos.search("001", "我的驾驶设置是什么？", top_k=3)
+```
 
 <br>
 

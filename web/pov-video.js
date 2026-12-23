@@ -13,7 +13,7 @@
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let progress = 1.0; // 0..0.38 approach (09:14), 0.38..0.72 capture (09:16), 0.72..1.0 recall (14:30)
     let playing = false;
-    let raf = 0, lastNow = 0;
+    let raf = 0, lastNow = 0, playDuration = 5.4;
     let levelLabel = "B2", bayLabel = "18", east = true, english = false;
     let onProgress = null, onEnd = null;
     let customUrl = null, customKind = null;
@@ -249,7 +249,7 @@
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - lastNow) / 1000 || 0.016);
       lastNow = now;
-      progress = Math.min(1, progress + dt / 5.4);
+      progress = Math.min(1, progress + dt / playDuration);
       drawFrame(progress, now);
       onProgress?.(progress);
       if (progress >= 1) {
@@ -266,8 +266,9 @@
       raf = 0;
     }
 
-    function play(cbProgress, cbEnd) {
+    function play(cbProgress, cbEnd, durationSec = 5.4) {
       stop();
+      playDuration = durationSec || 5.4;
       onProgress = cbProgress;
       onEnd = cbEnd;
       if (customUrl && customKind === "video" && els.video) {

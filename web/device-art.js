@@ -7,13 +7,14 @@
 //   05 robot    — Biomorphic 6-DOF Cobot + optical analyzer workcell + parabolic transfer arc
 // Uses true 3D surface normals (key + Fresnel rim shading) and animated spatial flow streams
 // via the shared WebGL OpticalStage engine, with automatic 2D Canvas fallback.
-function deviceArt(canvas, choose) {
+function deviceArt(canvas, choose, opts = {}) {
   const ctx = canvas.getContext("2d");
   const tau = Math.PI * 2, {sin, cos, hypot, PI} = Math;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const silver = "#e2e5e6", gold = "#ffcf8d";
+  const onPick = opts.onPick || null;
   let points, seed, target, yaw, pitch, center, width, floorY = 0, screenStart;
-  let name, value, label, drag, turn = 0, tilt = 0, frame, start, last;
+  let name, value, label, sceneMode = "", langEn = false, drag, turn = 0, tilt = 0, frame, start, last;
   let anchors = [], projected = [], metaState = {};
   let ptrYaw = 0, ptrPitch = 0, targetPtrYaw = 0, targetPtrPitch = 0;
   let shiftX = 0, targetShiftX = 0;
@@ -297,21 +298,31 @@ function deviceArt(canvas, choose) {
       }
     }
 
-    // 6. Panoramic Windshield Spatial Navigation Horizon (extends past glass into infinite depth!)
+    // 6. Panoramic Windshield AR-HUD Spatial Navigation Horizon (lifted clearly through glass!)
     for (let lane = -1; lane <= 1; lane += 2) {
       stream(u => {
-        const z = -1.75 - u * 3.85;
-        const curveX = preferHighway ? 0.08 * u * u : 0.92 * sin(u * 2.15);
-        const halfW = (0.72 - 0.38 * u) * (preferHighway ? 1.15 : 0.85);
-        return [curveX + lane * halfW, 1.42 + 0.24 * u, z];
-      }, 64, active ? 1.05 : 0.35, true, preferHighway ? 0.56 : 0.34);
+        const z = -1.62 - u * 4.15;
+        const curveX = preferHighway ? 0.04 * u : -0.18 + 1.12 * sin(u * 2.25);
+        const halfW = (0.86 - 0.50 * u) * (preferHighway ? 1.08 : 0.78);
+        return [curveX + lane * halfW, 1.62 + 0.58 * u, z];
+      }, 76, active ? 1.42 : 0.34, true, preferHighway ? 0.62 : 0.36);
     }
-    // Center navigation ribbon guide
+    // Luminous center AR-HUD route ribbon + gentle horizon chevron ticks
     stream(u => {
-      const z = -1.75 - u * 3.85;
-      const curveX = preferHighway ? 0.08 * u * u : 0.92 * sin(u * 2.15);
-      return [curveX, 1.44 + 0.24 * u, z];
-    }, 52, active ? 1.25 : 0.25, true, preferHighway ? 0.64 : 0.40);
+      const z = -1.62 - u * 4.15;
+      const curveX = preferHighway ? 0.04 * u : -0.18 + 1.12 * sin(u * 2.25);
+      return [curveX, 1.65 + 0.58 * u, z];
+    }, 64, active ? 1.66 : 0.25, true, preferHighway ? 0.68 : 0.42);
+    if (active) {
+      for (let k = 1; k <= 4; k++) {
+        const u = k * 0.21;
+        const z = -1.62 - u * 4.15;
+        const cx = preferHighway ? 0.04 * u : -0.18 + 1.12 * sin(u * 2.25);
+        const cy = 1.65 + 0.58 * u;
+        const cw = (0.28 - 0.14 * u) * (preferHighway ? 1.15 : 0.9);
+        path([[cx - cw, cy, z + 0.08], [cx, cy + 0.03, z - 0.06], [cx + cw, cy, z + 0.08]], 1.05, true);
+      }
+    }
 
     // 7. Floating Curved Center Display Bezel
     bezel(display, 0.86, 0.54, 1.45, true);
@@ -375,7 +386,7 @@ function deviceArt(canvas, choose) {
         const ox = -ty / l, oy = tx / l;
         const r = 0.036;
         return G([c[0] + ox * r * cos(b), c[1] + oy * r * cos(b), c[2] + r * sin(b)]);
-      }, 140, 12, 1.05, false, false);
+      }, 140, 12, 1.14, false, false);
 
       // Subtle optical glass sheen inside lens (right waveguide lens catches warm champagne tint!)
       surface((u, v) => {
@@ -383,7 +394,7 @@ function deviceArt(canvas, choose) {
         const c = lensCenter(a);
         const cx = s * 0.76, cy = 0.0, cz = 0.86;
         return G([cx + (c[0] - cx) * rad, cy + (c[1] - cy) * rad, cz + (c[2] - cz) * rad]);
-      }, 54, 14, s === 1 && active ? 0.34 : 0.16, s === 1 && active, false);
+      }, 54, 14, s === 1 && active ? 0.42 : 0.18, s === 1 && active, false);
 
       // Sleek tapered titanium temples with delicate acoustic pod & ergonomic ear bend
       const templePath = t => {
@@ -398,7 +409,7 @@ function deviceArt(canvas, choose) {
         const ry = 0.056 * (1 - 0.48 * u) + 0.025 * Math.exp(-((u - 0.16) ** 2) / 0.014); // micro acoustic pod
         const rx = 0.022 * (1 - 0.28 * u);
         return G([c[0] + rx * cos(ang), c[1] + ry * sin(ang), c[2]]);
-      }, 90, 12, 0.88, false, s < 0);
+      }, 90, 12, 0.98, false, s < 0);
 
       // Precision titanium endpiece hinge pin
       tube(G([s * 1.32, 0.16, 0.78]), G([s * 1.44, 0.16, 0.78]), 0.032, 0.030, 10, 10, 1.15, s === 1 && active);
@@ -438,11 +449,20 @@ function deviceArt(canvas, choose) {
     ];
     for (let c = 0; c < corners.length; c++) {
       const dst = corners[c];
+      line(lensOrigin, dst, active ? 0.46 : 0.16, active);
       stream(u => [
         lensOrigin[0] + (dst[0] - lensOrigin[0]) * u,
         lensOrigin[1] + (dst[1] - lensOrigin[1]) * u,
         lensOrigin[2] + (dst[2] - lensOrigin[2]) * u,
-      ], 48, active ? 0.86 : 0.28, active, 0.34 + c * 0.03);
+      ], 62, active ? 1.48 : 0.34, active, 0.36 + c * 0.03);
+    }
+    if (active) {
+      // Focal waveguide beam directly linking AR lens to the illuminated parked bay beacon
+      stream(u => [
+        lensOrigin[0] + (bayX - lensOrigin[0]) * u,
+        lensOrigin[1] + (actY + 0.12 - lensOrigin[1]) * u,
+        lensOrigin[2] + (bayZ - lensOrigin[2]) * u,
+      ], 54, 1.58, true, 0.48);
     }
 
     // Stacked architectural underground levels (B1..B4)
@@ -533,74 +553,67 @@ function deviceArt(canvas, choose) {
 
   /* ============================================================================
    * 04 · DESKTOP / PC — Sculptural Unibody Workstation + Floating 3D Spatial Deck
-   * Chamfered unibody aluminum laptop with true surface normals, desktop EverOS
-   * acoustic puck with live optical desk conduit, and three translucent spatial
-   * review slides (06 / 07 / 08) fanning forward in 3D depth with active slide
-   * pulled cleanly into champagne-gold focal lock.
+   * Pure personal workspace continuity (no voiceprint mic needed): chamfered
+   * unibody aluminum laptop with true surface normals and three translucent
+   * spatial review slides (06 / 07 / 08) fanning in 3D depth. Differentiates
+   * "write" capture (slide seated closer to screen with upward memory-save flow)
+   * from "recall" resume (active slide pulled boldly forward in golden focus).
    * ========================================================================== */
   function pc() {
-    yaw = -0.34; pitch = 0.29; center = 1.24; width = 6.3; floorY = -0.02;
+    yaw = -0.26; pitch = 0.28; center = 1.24; width = 6.0; floorY = -0.02;
     const active = value >= 0;
     const activeIdx = active ? Math.min(2, Math.max(0, value)) : -1;
+    const isWrite = sceneMode === "write";
 
     const panel = (x, y, lift = 0) => [x, 0.20 + y, -1.04 - 0.22 * y + lift];
     const rect = (p, x, y, w, h, light, warm = false) =>
       path([p(x, y), p(x + w, y), p(x + w, y + h), p(x, y + h), p(x, y)], light, warm);
 
     // 1. Chamfered Unibody Aluminum Deck (normal-lit beveled perimeter + precision surface)
-    const bw = 3.42, bd = 2.26, bh = 0.085;
+    const bw = 3.56, bd = 2.30, bh = 0.085;
     const deckTop = (u, v) => [(u - 0.5) * bw, 0.14 + bh, -1.04 + v * bd];
-    surface(deckTop, 110, 72, 0.48, false, true);
+    surface(deckTop, 114, 74, 0.58, false, true);
     // Chamfered perimeter rim tubes catching brushed aluminum Fresnel highlight
     const dc = [
       [-bw / 2, 0.18, -1.04], [bw / 2, 0.18, -1.04],
       [bw / 2, 0.18, -1.04 + bd], [-bw / 2, 0.18, -1.04 + bd],
     ];
-    for (let i = 0; i < 4; i++) tube(dc[i], dc[(i + 1) % 4], 0.042, 0.042, 42, 10, 0.96);
+    for (let i = 0; i < 4; i++) tube(dc[i], dc[(i + 1) % 4], 0.044, 0.044, 44, 10, 1.06);
 
     // Minimalist backlit keycap matrix shimmer & wide glass trackpad
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 13; c++) {
-        const kx = -1.42 + c * 0.228;
+        const kx = -1.46 + c * 0.234;
         const kz = -0.82 + r * 0.21;
-        line([kx, 0.232, kz], [kx + 0.175, 0.232, kz], 0.56);
-        line([kx, 0.232, kz + 0.145], [kx + 0.175, 0.232, kz + 0.145], 0.34);
+        line([kx, 0.232, kz], [kx + 0.178, 0.232, kz], 0.68);
+        line([kx, 0.232, kz + 0.145], [kx + 0.178, 0.232, kz + 0.145], 0.40);
       }
     }
-    rect((x, z) => [x, 0.234, z], -0.62, 0.38, 1.24, 0.72, 0.95);
+    rect((x, z) => [x, 0.234, z], -0.64, 0.38, 1.28, 0.72, 1.04);
 
     // 2. Sculpted Ultra-Thin Display Lid (normal-lit matte glass plane + beveled aluminum rim)
-    surface((u, v) => panel((u - 0.5) * bw, v * 2.16, 0), 108, 68, 0.30, false, false);
-    const sc = [panel(-bw / 2, 0), panel(bw / 2, 0), panel(bw / 2, 2.16), panel(-bw / 2, 2.16)];
-    for (let i = 0; i < 4; i++) tube(sc[i], sc[(i + 1) % 4], 0.032, 0.032, 38, 10, 1.02);
-    rect(panel, -1.60, 0.10, 3.20, 1.96, 0.72);
+    surface((u, v) => panel((u - 0.5) * bw, v * 2.22, 0), 112, 70, 0.34, false, false);
+    const sc = [panel(-bw / 2, 0), panel(bw / 2, 0), panel(bw / 2, 2.22), panel(-bw / 2, 2.22)];
+    for (let i = 0; i < 4; i++) tube(sc[i], sc[(i + 1) % 4], 0.034, 0.034, 40, 10, 1.12);
+    rect(panel, -1.66, 0.10, 3.32, 2.02, 0.80);
 
-    // 3. Miniature Sculptural EverOS Core Acoustic Puck resting beside the laptop
-    const px = -2.38, pz = 0.44;
-    tube([px, 0.02, pz], [px, 0.34, pz], 0.26, 0.19, 22, 42, 0.88, false);
-    circle([px, 0.35, pz], 0.185, 1.45, active, false, 3);
-    circle([px, 0.04, pz], 0.36, 0.72, active, false, 3);
-    // Optical data conduit flowing across the desk from EverOS Core puck into the workstation
-    stream(u => [
-      px + 0.26 + u * (-bw / 2 - (px + 0.26)),
-      0.06 + 0.12 * sin(u * PI),
-      pz - 0.14 * u,
-    ], 42, active ? 1.35 : 0.32, active, 0.46);
+    // Subtle workspace timeline rail along bottom edge of laptop screen
+    stream(u => panel(-1.42 + u * 2.84, 0.22, 0.04), 52, active ? 0.96 : 0.28, active, isWrite ? 0.32 : 0.48);
 
-    // 4. FLOATING 3D SPATIAL REVIEW SLIDE CONSTELLATION (Slides 06, 07, 08 fanning in depth!)
+    // 3. FLOATING 3D SPATIAL REVIEW SLIDE CONSTELLATION (Slides 06, 07, 08 fanning in depth!)
     const slideSpecs = [
-      {idx: 0, num: "06", cx: -1.16, cy: 1.28, yawOff: 0.16},
+      {idx: 0, num: "06", cx: -1.16, cy: 1.28, yawOff: 0.15},
       {idx: 1, num: "07", cx:  0.00, cy: 1.36, yawOff: 0.00},
-      {idx: 2, num: "08", cx:  1.16, cy: 1.28, yawOff: -0.16},
+      {idx: 2, num: "08", cx:  1.16, cy: 1.28, yawOff: -0.15},
     ];
     anchors = [];
     metaState = {slides: []};
 
     for (const sl of slideSpecs) {
       const isHit = sl.idx === activeIdx;
-      const lift = isHit ? 0.82 : 0.24;
-      const w = isHit ? 1.48 : 0.94;
-      const h = isHit ? 1.00 : 0.66;
+      const lift = isHit ? (isWrite ? 0.38 : 0.88) : 0.20;
+      const w = isHit ? (isWrite ? 1.34 : 1.52) : 0.94;
+      const h = isHit ? (isWrite ? 0.90 : 1.02) : 0.66;
       const ca = cos(sl.yawOff), sa = sin(sl.yawOff);
       const slidePt = (lx, ly) => {
         const base = panel(sl.cx, sl.cy, lift);
@@ -619,20 +632,27 @@ function deviceArt(canvas, choose) {
       path([
         slidePt(-w / 2, -h / 2), slidePt(w / 2, -h / 2),
         slidePt(w / 2, h / 2), slidePt(-w / 2, h / 2), slidePt(-w / 2, -h / 2),
-      ], isHit ? 1.65 : 0.56, isHit);
-      surface((u, v) => slidePt((u - 0.5) * w, (v - 0.5) * h), isHit ? 48 : 22, isHit ? 32 : 14, isHit ? 0.26 : 0.12, isHit, false);
+      ], isHit ? 1.65 : 0.62, isHit);
+      surface((u, v) => slidePt((u - 0.5) * w, (v - 0.5) * h), isHit ? 48 : 22, isHit ? 32 : 14, isHit ? 0.28 : 0.13, isHit, false);
 
-      // Subtle optical tether rays pulling active slide forward out of the laptop display
+      // Write mode: upward session-save streams into EverOS memory; Recall mode: forward focus tethers!
       if (isHit) {
-        const backC = panel(sl.cx * 0.85, sl.cy, 0.02);
-        for (const [cx, cy] of [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]) {
-          const dst = slidePt(cx, cy);
-          const src = [backC[0] + cx * 0.68, backC[1] + cy * 0.68, backC[2]];
-          stream(u => [
-            src[0] + (dst[0] - src[0]) * u,
-            src[1] + (dst[1] - src[1]) * u,
-            src[2] + (dst[2] - src[2]) * u,
-          ], 24, 0.72, true, 0.44);
+        if (isWrite) {
+          for (let k = -2; k <= 2; k++) {
+            const topP = slidePt(k * w * 0.16, h * 0.5);
+            stream(u => [topP[0], topP[1] + u * 0.68, topP[2] - u * 0.18], 26, 1.35, true, 0.52 + Math.abs(k) * 0.04);
+          }
+        } else {
+          const backC = panel(sl.cx * 0.85, sl.cy, 0.02);
+          for (const [cx, cy] of [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]) {
+            const dst = slidePt(cx, cy);
+            const src = [backC[0] + cx * 0.68, backC[1] + cy * 0.68, backC[2]];
+            stream(u => [
+              src[0] + (dst[0] - src[0]) * u,
+              src[1] + (dst[1] - src[1]) * u,
+              src[2] + (dst[2] - src[2]) * u,
+            ], 28, 1.05, true, 0.44);
+          }
         }
         // Refined slide-specific golden data visualization floating directly inside the active slide!
         // Header lines
@@ -700,13 +720,23 @@ function deviceArt(canvas, choose) {
     // Contextual Precision Lab Optical Analyzer / Test Fixture Silhouette at rear-right bench
     // Gives tangible spatial context for Maya ("给右边检测仪留出空间") & Jules ("方便装入测试夹具")
     const ix = 1.72, iz = -0.82;
-    tube([ix, 0.08, iz], [ix, 0.52, iz], 0.36, 0.32, 18, 32, 0.52, false);
-    tube([ix - 0.12, 0.52, iz], [ix - 0.12, 0.82, iz + 0.18], 0.15, 0.11, 14, 24, 0.58, false);
-    circle([ix - 0.12, 0.82, iz + 0.18], 0.115, 0.82, false, true);
+    tube([ix, 0.08, iz], [ix, 0.54, iz], 0.36, 0.32, 20, 36, 0.84, false);
+    tube([ix - 0.12, 0.54, iz], [ix - 0.12, 0.86, iz + 0.18], 0.15, 0.11, 16, 26, 0.90, false);
+    circle([ix - 0.12, 0.86, iz + 0.18], 0.118, 1.24, false, true);
+    circle([ix, 0.54, iz], 0.325, 0.92, active && selectedIdx === 2, false, 3);
     path([
-      [ix - 0.44, 0.09, iz - 0.36], [ix + 0.44, 0.09, iz - 0.36],
-      [ix + 0.44, 0.09, iz + 0.44], [ix - 0.44, 0.09, iz + 0.44], [ix - 0.44, 0.09, iz - 0.36],
-    ], 0.46);
+      [ix - 0.46, 0.09, iz - 0.38], [ix + 0.46, 0.09, iz - 0.38],
+      [ix + 0.46, 0.09, iz + 0.44], [ix - 0.46, 0.09, iz + 0.44], [ix - 0.46, 0.09, iz - 0.38],
+    ], 0.78);
+    metaState = {
+      selectedIdx,
+      analyzerTop: [ix - 0.12, 1.02, iz + 0.18],
+      padLabels: [
+        [-1.54, 0.16, 0.18],
+        [0, 0.16, 0.18],
+        [1.54, 0.16, 0.18],
+      ],
+    };
 
     // 3 Circular Precision Magnetic Docking Pads (LEFT, CENTER, RIGHT)
     anchors = [-1.54, 0, 1.54].map(x => [x, 0.085, 0.78]);
@@ -849,12 +879,17 @@ function deviceArt(canvas, choose) {
       circle([x, 0.44 + lift, z], 0.19, 1.75, true, false, 3);
       circle([x, 0.45 + lift, z], 0.11, 1.65, true);
       // Twin luminous parabolic 3D transfer trajectory ribbons curving from feeder to target tray!
-      for (const zOff of [-0.04, 0.04]) {
+      for (const zOff of [-0.035, 0.035]) {
+        curve(u => [
+          u * dest,
+          0.16 + 0.72 * sin(u * PI),
+          0.18 + 0.60 * u + zOff,
+        ], 60, 0.48, true);
         stream(u => [
           u * dest,
           0.16 + 0.72 * sin(u * PI),
           0.18 + 0.60 * u + zOff,
-        ], 56, 1.35, true, 0.44);
+        ], 68, 1.68, true, 0.46);
       }
     }
     target = [x, 0.48 + lift, z];
@@ -972,9 +1007,12 @@ function deviceArt(canvas, choose) {
         ctx.font = "540 0.275px system-ui, -apple-system, sans-serif";
         ctx.fillText(label ? label.replace(" ", "") : "– –", 0, -0.005, 0.76);
         if (label) {
-          ctx.fillStyle = "rgba(230,209,171,.78)";
-          ctx.font = "500 0.068px ui-monospace, SFMono-Regular, monospace";
-          ctx.fillText(metaState.preferHighway ? "FAN 1 · EXPRESSWAY" : "VENTILATED · SCENIC", 0, 0.355, 1.32);
+          ctx.fillStyle = "rgba(230,209,171,.82)";
+          ctx.font = "500 0.066px ui-monospace, SFMono-Regular, system-ui, sans-serif";
+          const sub = langEn
+            ? (metaState.preferHighway ? "FAN 1 · EXPRESSWAY" : "VENTILATED · SCENIC")
+            : (metaState.preferHighway ? "风量一档 · 高速优先" : "座椅通风 · 避开高速");
+          ctx.fillText(sub, 0, 0.355, 1.36);
         }
       }
       ctx.restore();
@@ -1014,11 +1052,14 @@ function deviceArt(canvas, choose) {
         ctx.fillText(label.replace(" · ", " · "), topPt[0], by + bh * 0.52);
       }
       if (elevPt) {
-        ctx.fillStyle = "rgba(230,209,171,.86)";
+        ctx.fillStyle = "rgba(230,209,171,.88)";
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.font = `500 ${10 * dpr}px ui-monospace, SFMono-Regular, monospace`;
-        ctx.fillText(metaState.eastSide > 0 ? "EAST ELEVATOR" : "WEST ELEVATOR", elevPt[0], elevPt[1] - 4 * dpr);
+        ctx.font = `500 ${10 * dpr}px ui-monospace, SFMono-Regular, system-ui, sans-serif`;
+        const elevLabel = langEn
+          ? (metaState.eastSide > 0 ? "EAST ELEVATOR" : "WEST ELEVATOR")
+          : (metaState.eastSide > 0 ? "东侧电梯" : "西侧电梯");
+        ctx.fillText(elevLabel, elevPt[0], elevPt[1] - 4 * dpr);
       }
       // Subtle floor level tags B1..B4 on the left holographic edge
       if (metaState.floorAnchors) {
@@ -1047,6 +1088,33 @@ function deviceArt(canvas, choose) {
           ctx.font = `${sl.isHit ? 650 : 500} ${sl.isHit ? 0.24 : 0.18}px ui-monospace, SFMono-Regular, monospace`;
           ctx.fillText(sl.num, 0, 0);
         }
+      }
+      ctx.restore();
+    }
+
+    // Refined architectural workbench markers for Embodied Robot Arm showcase
+    if (name === "robot" && !choose && metaState.padLabels) {
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.font = `500 ${9.5 * dpr}px ui-monospace, SFMono-Regular, system-ui, sans-serif`;
+      const padNames = langEn
+        ? ["LEFT TRAY", "CENTER", "RIGHT FIXTURE"]
+        : ["左侧交接区", "中区", "右侧夹具侧"];
+      metaState.padLabels.forEach((pt, idx) => {
+        if (idx === 1 && metaState.selectedIdx !== 1) return;
+        const q = proj(pt);
+        if (!q) return;
+        const sel = metaState.selectedIdx === idx;
+        ctx.fillStyle = sel ? "#faedd6" : "rgba(195,198,205,.48)";
+        ctx.fillText(padNames[idx], q[0], q[1] - 6 * dpr);
+      });
+      const anPt = metaState.analyzerTop && proj(metaState.analyzerTop);
+      if (anPt) {
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = "rgba(195,198,205,.56)";
+        ctx.fillText(langEn ? "OPTICAL ANALYZER" : "右侧检测仪", anPt[0], anPt[1] - 4 * dpr);
       }
       ctx.restore();
     }
@@ -1085,9 +1153,9 @@ function deviceArt(canvas, choose) {
       const fullScreen = canvas.dataset.fullscreen === "1" && window.innerWidth > 860;
       const fov = (fullScreen ? 40 : 38) * (PI / 180);
       const baseDist = fullScreen
-        ? (name === "glasses" ? 7.45 : name === "cockpit" ? 7.65 : name === "pc" ? 8.15 : 7.85)
-        : (name === "glasses" ? 6.65 : name === "cockpit" ? 7.05 : name === "pc" ? 7.15 : 7.35);
-      const dist = baseDist / Math.min(1.18, Math.max(0.62, aspect * 0.84));
+        ? (name === "glasses" ? 7.45 : name === "cockpit" ? 7.65 : name === "pc" ? 7.55 : 7.85)
+        : (name === "glasses" ? 7.35 : name === "cockpit" ? 7.15 : name === "pc" ? 7.05 : 7.45);
+      const dist = baseDist / Math.min(1.18, Math.max(fullScreen ? 0.62 : 0.56, aspect * (fullScreen ? 0.84 : 0.78)));
       const breathe = reduced.matches ? 0 : sin(now * 0.00045) * 0.025;
       const camYaw = -(yaw + turn + 0.11 * scatter) + ptrYaw + breathe;
       const camPitch = Math.max(0.14, Math.min(0.88, pitch + tilt + 0.04 * scatter + ptrPitch));
@@ -1219,30 +1287,52 @@ function deviceArt(canvas, choose) {
   });
 
   const clamp = (n, bound) => Math.max(-bound, Math.min(bound, n));
-  canvas.onpointerdown = e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId);
-    drag = {x: e.clientX, y: e.clientY, turn, tilt};
-  };
-  canvas.onpointermove = e => {
-    if (drag && canvas.hasPointerCapture(e.pointerId)) {
-      turn = drag.turn + (e.clientX - drag.x) * 0.009;
-      tilt = clamp(drag.tilt + (e.clientY - drag.y) * 0.004, 0.29);
-      refresh();
-    }
-  };
-  canvas.onpointerup = e => {
-    if (!choose || !drag || !e.isPrimary || hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) return;
+  function hitIndex(e) {
+    if ((!choose && !onPick) || !projected.length) return -1;
     const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return -1;
     const distances = projected.map(([x, y]) =>
       hypot((x * r.width) / canvas.width + r.x - e.clientX, (y * r.height) / canvas.height + r.y - e.clientY));
     const best = Math.min(...distances);
-    if (name === "cockpit") {
-      const button = distances.indexOf(best);
-      if (best < Math.max(17, r.width * 0.055)) choose(Math.min(2, Math.max(0, value + (button ? 1 : -1))));
-    } else if (best < Math.max(18, r.width * 0.088)) choose(distances.indexOf(best));
+    const limit = name === "cockpit" ? Math.max(17, r.width * 0.055) : Math.max(24, r.width * 0.088);
+    return best < limit ? distances.indexOf(best) : -1;
+  }
+  canvas.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = {x: e.clientX, y: e.clientY, turn, tilt, moved: false};
   };
-  canvas.onlostpointercapture = () => { drag = null; };
+  canvas.onpointermove = e => {
+    if (drag && canvas.hasPointerCapture(e.pointerId)) {
+      if (!drag.moved && hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) {
+        drag.moved = true;
+        document.body.classList.add("is-orbiting");
+      }
+      turn = drag.turn + (e.clientX - drag.x) * 0.009;
+      tilt = clamp(drag.tilt + (e.clientY - drag.y) * 0.004, 0.29);
+      refresh();
+    } else if (onPick && (name === "pc" || name === "robot")) {
+      canvas.style.cursor = hitIndex(e) >= 0 ? "pointer" : "";
+    }
+  };
+  canvas.onpointerup = e => {
+    const wasDrag = drag;
+    drag = null;
+    document.body.classList.remove("is-orbiting");
+    if (!wasDrag || !e.isPrimary || hypot(e.clientX - wasDrag.x, e.clientY - wasDrag.y) > 5) return;
+    const idx = hitIndex(e);
+    if (idx < 0) return;
+    if (choose) {
+      if (name === "cockpit") choose(Math.min(2, Math.max(0, value + (idx ? 1 : -1))));
+      else choose(idx);
+    } else if (onPick && (name === "pc" || name === "robot")) {
+      onPick(name, idx);
+    }
+  };
+  canvas.onlostpointercapture = () => {
+    drag = null;
+    document.body.classList.remove("is-orbiting");
+  };
   canvas.onkeydown = e => {
     if (e.key === "ArrowLeft") turn -= 0.15;
     else if (e.key === "ArrowRight") turn += 0.15;
@@ -1253,14 +1343,16 @@ function deviceArt(canvas, choose) {
   };
   canvas.ondblclick = () => { turn = tilt = 0; refresh(); };
 
-  function show(device, choice, readout) {
-    if (name === device && value === choice && label === readout) return;
+  function show(device, choice, readout, mode = "") {
+    if (name === device && value === choice && label === readout && sceneMode === mode) return;
     const changed = name !== device;
     if (changed) turn = tilt = 0;
     show.stop();
     name = device;
     value = choice;
     label = readout;
+    sceneMode = mode || "";
+    canvas.style.cursor = "";
     anchors = [];
     metaState = {};
     screenStart = null;
@@ -1277,6 +1369,12 @@ function deviceArt(canvas, choose) {
       frame = requestAnimationFrame(animate);
     } else refresh();
   }
+  show.setLang = isEn => {
+    const next = Boolean(isEn);
+    if (langEn === next) return;
+    langEn = next;
+    if (name && !frame) refresh();
+  };
   show.setShift = x => {
     targetShiftX = x || 0;
     if (reduced.matches) shiftX = targetShiftX;
@@ -1331,6 +1429,8 @@ function deviceArt(canvas, choose) {
     cancelAnimationFrame(pulseFrame);
     stopIdleLoop();
     motion = frame = null;
+    drag = null;
+    document.body.classList.remove("is-orbiting");
     if (glCanvas) glCanvas.hidden = canvas.hidden;
   };
   return show;

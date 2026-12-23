@@ -14,7 +14,7 @@ const I18N = {
     stepReply: "语音回答",
     navShowcase: "五场景 ↗",
     navDevices: "四设备 ↗",
-    navHandoff: "交接 ↗",
+    navHandoff: "交接单 ↗",
     btnLocalFull: "本地完整版 ↗",
     modeRemember: "记住 Remember",
     modeAsk: "提问 Ask",
@@ -985,16 +985,26 @@ function initGL() {
 
   cv.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0) return;
-    G.drag = {x: e.clientX, y: e.clientY, yaw: G.yaw, pitch: G.pitch};
+    G.drag = {x: e.clientX, y: e.clientY, yaw: G.yaw, pitch: G.pitch, moved: false};
     cv.setPointerCapture(e.pointerId);
     cv.classList.add("drag");
   });
   cv.addEventListener("pointermove", e => {
     if (!e.isPrimary || !G.drag) return;
+    if (!G.drag.moved && Math.hypot(e.clientX - G.drag.x, e.clientY - G.drag.y) > 4) {
+      G.drag.moved = true;
+      document.body.classList.add("is-orbiting");
+    }
     G.yaw = G.drag.yaw - (e.clientX - G.drag.x) * 0.006;
     G.pitch = Math.max(16 * DEG, Math.min(76 * DEG, G.drag.pitch + (e.clientY - G.drag.y) * 0.004));
   });
-  cv.addEventListener("lostpointercapture", () => { G.drag = null; cv.classList.remove("drag"); });
+  const endDrag = () => {
+    G.drag = null;
+    cv.classList.remove("drag");
+    document.body.classList.remove("is-orbiting");
+  };
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("lostpointercapture", endDrag);
   cv.addEventListener("dblclick", () => { G.yaw = 0; G.pitch = HOME_PITCH; G.drift = 0; G.targetPtrYaw = 0; G.targetPtrPitch = 0; });
 }
 
@@ -1817,6 +1827,7 @@ function applyLocale() {
   $("#langBtn").textContent = t().langBtn;
   $("#samplesLink").href = lang === "en" ? "showcase.html?lang=en" : "showcase.html";
   if ($("#navShowcaseLink")) $("#navShowcaseLink").href = lang === "en" ? "showcase.html?lang=en#drive" : "showcase.html#drive";
+  if ($("#navHandoffLink")) $("#navHandoffLink").href = lang === "en" ? "web/handoff.html?example=1&lang=en" : "web/handoff.html?example=1&lang=zh";
   document.querySelectorAll("[data-i18n]").forEach(node => {
     const key = node.dataset.i18n;
     if (typeof t()[key] === "string") node.textContent = t()[key];

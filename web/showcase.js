@@ -39,8 +39,8 @@ const translations = new Map([
     ["Right tray", "Next to the test fixture.", "Place my part in the right tray so I can load it directly into the fixture."]]
 ]);
 let scene, clip = 0, step = "search", samples, traces, result, draw;
-let audio, playing, timeout, warmup, queued;
-let povPlayer = null;
+let audio, playing, timeout, warmup, queued, robotMoveTimer;
+let povPlayer = null, povIntroDone = false;
 
 function ensurePovPlayer() {
   if (!povPlayer && typeof PovVideo === "object" && $("#povCanvas")) {
@@ -65,7 +65,7 @@ function prepareQuestion(track) {
     if (!audio && !document.hidden && !deviceTrial.active) {
       queued = AnswerVoice.mp3(media + track.file);
     }
-  }, 450);
+  }, 900);
 }
 function words(row) {
   const source = row.hit.summary;
@@ -78,12 +78,14 @@ function words(row) {
 function stopAudio() {
   clearTimeout(timeout);
   clearTimeout(warmup);
+  clearTimeout(robotMoveTimer);
   if (queued) {
     queued.replaceChildren();
     queued.load();
     queued = null;
   }
   if (povPlayer?.playing) povPlayer.stop();
+  $(".pov-monitor")?.classList.remove("is-playing");
   draw?.playback(null);
   setMeetingReplying(false);
   $("#play").removeAttribute("aria-busy");
@@ -97,11 +99,11 @@ function stopAudio() {
   pressed($("#play"), false);
   const isVideo = cases[scene]?.modality === "video";
   $("#play").setAttribute("aria-label", isVideo ? t("播放第一视角视频", "Play POV video") : t("播放提问", "Play question"));
-  $("#original").textContent = isVideo ? t("播放当时语音", "Play voice cue") : t("播放原话", "Play statement");
+  $("#original").textContent = isVideo ? t("听 14:30 提问", "Hear 14:30 ask") : t("播放原话", "Play statement");
   $$(".wave i").forEach(i => i.classList.remove("played"));
 }
 
-function playPovTimeline() {
+function playPovTimeline(durationSec = 5.4) {
   const player = ensurePovPlayer();
   if (!player) return;
   const same = playing === "pov";
@@ -109,6 +111,7 @@ function playPovTimeline() {
   if (same) return;
   playing = "pov";
   pressed($("#play"), true);
+  $(".pov-monitor")?.classList.add("is-playing");
   $("#play").setAttribute("aria-label", t("停止播放", "Stop playback"));
   const bars = $$(".wave i");
   let lastStage = -1;
@@ -125,10 +128,12 @@ function playPovTimeline() {
     () => {
       playing = null;
       pressed($("#play"), false);
+      $(".pov-monitor")?.classList.remove("is-playing");
       $("#play").setAttribute("aria-label", t("播放第一视角视频", "Play POV video"));
       clip = 2;
       applyVideoMomentUI(2, true);
-    }
+    },
+    durationSec
   );
 }
 
@@ -299,7 +304,10 @@ function applyVideoMomentUI(stageIdx, fromPlayback = false) {
     $("#answer").textContent = content.title;
     $("#detail").textContent = t("已自动抽取并写入：", "Extracted & stored: ") + content.detail;
     $("#when").textContent = t(...config.when);
-    $("#source").textContent = "“" + content.quote + "”";
+    $("#source").textContent = t(
+      "OCR 自动锁定柱标 B2·18 (0.98) 与东侧电梯导向牌 (0.96)，无需口述或手动拍照，关键帧结构化写入 EverOS。",
+      "OCR locked pillar B2·18 (0.98) and East Elevator sign (0.96) automatically from live POV video into EverOS."
+    );
     $("#evidence").hidden = false;
     if (!deviceTrial.active) paintScene(result.hit);
   } else {
@@ -316,14 +324,17 @@ function applyVideoMomentUI(stageIdx, fromPlayback = false) {
     $("#answer").textContent = content.title;
     $("#detail").textContent = content.detail;
     $("#when").textContent = t(...config.when);
-    $("#source").textContent = "“" + content.quote + "”";
+    $("#source").textContent = t(
+      "OCR 自动锁定柱标 B2·18 (0.98) 与东侧电梯导向牌 (0.96)，5 小时 14 分后一问即投射 3D 车库步行路线。",
+      "OCR locked pillar B2·18 (0.98) and East Elevator sign (0.96) at 09:16, recalling the 3D AR walking route 5h 14m later."
+    );
     $("#evidence").hidden = false;
     if (!deviceTrial.active) paintScene(result.hit);
   }
   inspect();
 }
 
-function renderCase() {
+function renderCase(animateAction = false) {
   stopAudio();
   const config = cases[scene];
   const modality = config.modality || "voiceprint";
@@ -376,11 +387,15 @@ function renderCase() {
     $("#swap").hidden = true;
     $("#compare").hidden = false;
     $("#compare").textContent = t("对比两次停车", "Compare trips");
-    $("#notice").textContent = t("程序合成第一视角视频流 · EverOS 1.8.0 记忆记录 · 支持上传本地视频/照片 · 拖动旋转", "Procedural POV video stream · Recorded EverOS 1.8.0 trace · Supports local video/photo · Drag to orbit");
+    $("#notice").textContent = t("程序合成第一视角视频流 · EverOS 1.8.0 记忆记录 · 点击右上角视频窗可重播 · 拖动旋转", "Procedural POV video stream · Recorded EverOS 1.8.0 trace · Click video monitor to replay · Drag to orbit");
     $("#loading").hidden = true;
     $("#content").hidden = false;
     applyVideoMomentUI(clip, false);
     if (deviceTrial.active) deviceTrial.render();
+    else if (!povIntroDone && !matchMedia("(prefers-reduced-motion: reduce)").matches && new URLSearchParams(location.search).get("static") !== "1") {
+      povIntroDone = true;
+      playPovTimeline(3.8);
+    }
     return;
   }
 
@@ -441,12 +456,12 @@ function renderCase() {
     $("#swap").hidden = true;
     $("#compare").hidden = false;
     $("#compare").textContent = t("对比两条任务", "Compare tasks");
-    $("#notice").textContent = t("跨会话工作流记忆 · EverOS 1.8.0 记录 · 拖动旋转 · 双击复位", "Cross-session workspace memory · Recorded EverOS 1.8.0 trace · Drag to orbit");
+    $("#notice").textContent = t("跨会话工作流记忆 · EverOS 1.8.0 记录 · 点 3D 幻灯片切换 · 拖动旋转", "Cross-session workspace memory · Recorded EverOS 1.8.0 trace · Click 3D slides · Drag to orbit");
     inspect();
     $("#loading").hidden = true;
     $("#content").hidden = false;
     if (deviceTrial.active) deviceTrial.render();
-    else paintScene(result.hit);
+    else paintScene(result.hit, moment.mode || "recall");
     return;
   }
 
@@ -505,12 +520,21 @@ function renderCase() {
   $("#tryDevice").textContent = t(...config.action);
   $("#tryDevice").hidden = !winner;
   $("#swap").classList.toggle("primary", !winner);
-  $("#notice").textContent = t("合成语音声纹匹配 · EverOS 1.8.0 记录 · 拖动旋转 · 双击复位", "Synthetic voice matching · Recorded EverOS 1.8.0 trace · Drag to orbit");
+  $("#notice").textContent = scene === "robot"
+    ? t("合成语音声纹匹配 · EverOS 1.8.0 记录 · 点工作台左右托盘或切说话人看机械臂交接 · 拖动旋转", "Synthetic voice matching · Recorded EverOS 1.8.0 trace · Click trays or switch voices to watch arm handoff")
+    : t("合成语音声纹匹配 · EverOS 1.8.0 记录 · 拖动旋转 · 双击复位", "Synthetic voice matching · Recorded EverOS 1.8.0 trace · Drag to orbit");
   inspect();
   $("#loading").hidden = true;
   $("#content").hidden = false;
   if (deviceTrial.active) deviceTrial.render();
-  else paintScene(hit);
+  else {
+    paintScene(hit);
+    if (scene === "robot" && winner && animateAction && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      robotMoveTimer = setTimeout(() => {
+        if (scene === "robot" && !deviceTrial.active) draw?.move?.(() => {});
+      }, 120);
+    }
+  }
 }
 
 function dialog(title, ...nodes) {
@@ -557,19 +581,45 @@ $("#local").onclick = () => {
 $("#tryDevice").onclick = () => {
   stopAudio();
   $("#audioStatus").hidden = true;
-  if (scene === "release") location.href = "web/handoff.html?example=1&source=showcase&speaker=" + result.hit.user_id + t("", "&lang=en");
+  if (scene === "release") location.href = "web/handoff.html?example=1&source=showcase&speaker=" + result.hit.user_id + t("&lang=zh", "&lang=en");
   else deviceTrial.enter();
 };
 $("#play").onclick = () => listen("question", samples[cases[scene].modality === "voiceprint" ? clip : (clip === 2 && scene === "pc" ? 1 : 0)][scene]);
-$("#povReplay")?.addEventListener("click", () => playPovTimeline());
-$("#original").onclick = () => listen("note", result.note);
-$("#swap").onclick = () => { clip = clip === 0 ? 1 : 0; renderCase(); };
+$("#povReplay")?.addEventListener("click", () => playPovTimeline(5.4));
+$(".pov-frame")?.addEventListener("click", () => playPovTimeline(5.4));
+$("#original").onclick = () => {
+  if (cases[scene]?.modality === "video") listen("note", samples[0].glasses);
+  else listen("note", result.note);
+};
+$("#swap").onclick = () => { clip = clip === 0 ? 1 : 0; renderCase(scene === "robot"); };
 $$("[data-step]").forEach(b => b.onclick = () => { step = b.dataset.step; inspect(); });
+
+// Keyboard demo shortcuts: 1-5 switch scenes, Space play/pause, Esc close drawers
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if ($("#dialog")?.open) return;
+  if (e.key >= "1" && e.key <= "5" && scene !== "studio") {
+    const keys = Object.keys(cases);
+    const target = keys[Number(e.key) - 1];
+    if (target && target !== scene) {
+      e.preventDefault();
+      location.hash = "#" + target;
+    }
+  } else if (e.key === " " && scene !== "studio" && !deviceTrial.active && tag !== "BUTTON" && tag !== "A" && tag !== "SUMMARY") {
+    e.preventDefault();
+    $("#play")?.click();
+  } else if (e.key === "Escape") {
+    if ($("#inspect")?.open) { $("#inspect").open = false; e.preventDefault(); }
+    else if (deviceTrial.active) { $("#leaveTrial")?.click(); e.preventDefault(); }
+  }
+});
 
 function route() {
   stopAudio();
   window.studio?.cancel();
-  const tab = location.hash.slice(1);
+  const tab = location.hash.slice(1).split("?")[0];
   const next = tab === "cockpit" ? "drive" : Object.hasOwn(cases, tab) || tab === "studio" ? tab : "release";
   if (next !== scene) {
     deviceTrial.exit();
@@ -597,7 +647,7 @@ function route() {
   $("#cases").hidden = scene === "studio";
   $("#sandbox").hidden = scene !== "studio";
   if (scene === "studio") window.studio.render();
-  else renderCase();
+  else renderCase(scene === "robot");
 }
 $("#language").onclick = () => {
   english = !english;

@@ -13,10 +13,10 @@ function buildParticles(){
   // Draw the floor first, then the figures and hub from back to front.
   const r = rnd(7);
   for (let rad = .55; rad < 4.5; rad += .2){
-    const n = Math.floor(6.2832 * rad / .084);
+    const n = Math.floor(6.2832 * rad / .076);
     for (let i = 0; i < n; i++){
       const a = (i + r() * .3) / n * 6.2832, p = [Math.cos(a) * rad, 0, Math.sin(a) * rad];
-      push(p, p, 1, 9, r(), .016 + r() * .012);
+      push(p, p, 1, 9, r(), .0095 + r() * .006);
     }
   }
   const groundCount = pos.length / 3;
@@ -25,74 +25,74 @@ function buildParticles(){
     const yaw = Math.atan2(-c[0], -c[2] - (c[2] > 0 ? 1.36 : 0));
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     const start = pos.length / 3;
-    for (let i = 0; i < 124; i++){
-      const a = i / 124 * 6.2832, p = [c[0] + Math.cos(a) * .62, .012, c[2] + Math.sin(a) * .62];
-      push(p, p, 2, s, i / 124, .019);
+    for (let i = 0; i < 148; i++){
+      const a = i / 148 * 6.2832, p = [c[0] + Math.cos(a) * .62, .012, c[2] + Math.sin(a) * .62];
+      push(p, p, 2, s, i / 148, .0115);
     }
-    for (let i = 0; i < 42; i++){
-      const t = .28 + i / 42 * .61, p = [c[0] * (1 - t), .015, c[2] * (1 - t)];
-      push(p, p, 4, s, i / 42, .019);
+    for (let i = 0; i < 52; i++){
+      const t = .28 + i / 52 * .61, p = [c[0] * (1 - t), .015, c[2] * (1 - t)];
+      push(p, p, 4, s, i / 52, .012);
     }
-    // Anchor a layer of grains to the ground around each figure's feet.
-    for (let i = 0; i < 510; i++){
+    // Anchor a layer of fine micro-grains to the ground around each figure's feet.
+    for (let i = 0; i < 480; i++){
       const a = r() * 6.2832, radius = .56 * Math.sqrt(r());
       const p = [c[0] + Math.cos(a) * radius, .004, c[2] + Math.sin(a) * radius];
-      push(p, p, 5, s, r(), .008 + r() * .012);
+      push(p, p, 5, s, r(), .006 + r() * .007);
     }
     const rotate = ([x, y, z]) => [x * cy + z * sy, y, -x * sy + z * cy];
     const add = (point, normal) => {
       const [x, y, z] = rotate(point), a = r() * 6.2832, d = Math.sqrt(r()) * .82;
       push([c[0] + x * FIG, y * FIG, c[2] + z * FIG], [c[0] + Math.cos(a) * d, .01, c[2] + Math.sin(a) * d],
-        0, s, r(), .01 + r() * .015, rotate(normal));
+        0, s, r(), .0068 + r() * .0080, rotate(normal));
     };
-    // Each layer specifies height, horizontal and depth radii, then x and z offsets.
-    // Sample along slopes between sections for smooth silhouettes and continuous side lighting.
-    const loft = (sections, side = 1) => {
-      for (let j = 1; j < sections.length; j++){
-        const [y, rx, rz, x, z] = sections[j - 1], [y1, rx1, rz1, x1, z1] = sections[j];
-        const dy = y1 - y, dx = rx1 - rx, dz = rz1 - rz;
-        const n = Math.ceil(20400 * (rx + rz + rx1 + rz1) * .25 * Math.hypot(dy, dx, dz));
-        for (let i = 0; i < n; i++){
-          const t = r(), a = r() * 6.2832, u = Math.cos(a), v = Math.sin(a);
-          const width = rx + dx * t, depth = rz + dz * t, grain = (r() - .5) * .013;
-          const nx = u / width, nz = v / depth;
-          const ny = -(nx * (x1 - x + dx * u) + nz * (z1 - z + dz * v)) / dy;
-          add([side * (x + (x1 - x) * t + (width + grain) * u), y + dy * t, z + (z1 - z) * t + (depth + grain) * v],
-            [side * nx, ny, nz]);
+    if (typeof OpticalStage === "object" && OpticalStage.sampleFeminineFigure){
+      OpticalStage.sampleFeminineFigure(s % 3, r, add);
+    } else {
+      const loft = (sections, side = 1) => {
+        for (let j = 1; j < sections.length; j++){
+          const [y, rx, rz, x, z] = sections[j - 1], [y1, rx1, rz1, x1, z1] = sections[j];
+          const dy = y1 - y, dx = rx1 - rx, dz = rz1 - rz;
+          const n = Math.ceil(24500 * (rx + rz + rx1 + rz1) * .25 * Math.hypot(dy, dx, dz));
+          for (let i = 0; i < n; i++){
+            const t = r(), a = r() * 6.2832, u = Math.cos(a), v = Math.sin(a);
+            const width = rx + dx * t, depth = rz + dz * t, grain = (r() - .5) * .010;
+            const nx = u / width, nz = v / depth;
+            const ny = -(nx * (x1 - x + dx * u) + nz * (z1 - z + dz * v)) / dy;
+            add([side * (x + (x1 - x) * t + (width + grain) * u), y + dy * t, z + (z1 - z) * t + (depth + grain) * v],
+              [side * nx, ny, nz]);
+          }
         }
+      };
+      // Sculptural feminine fallback silhouette when OpticalStage is not loaded
+      loft([
+        [.35,.23,.165,0,-.004], [.72,.18,.125,0,-.01], [.90,.165,.115,0,-.012],
+        [1.04,.102,.080,0,-.004], [1.23,.146,.118,0,.022], [1.355,.162,.082,0,-.006],
+        [1.43,.046,.048,0,.01], [1.505,.041,.045,0,.018]
+      ]);
+      loft([
+        [1.488,.03,.04,0,.052], [1.528,.066,.086,0,.032], [1.615,.084,.104,0,.016],
+        [1.682,.074,.092,0,.008], [1.72,.042,.054,0,.006], [1.734,.006,.006,0,.006]
+      ]);
+      for (const m of [-1, 1]){
+        const step = m * (c[2] > 0 ? -.036 : .036);
+        loft([
+          [.695,.014,.02,.185,.062], [.84,.023,.027,.196,.038],
+          [1.06,.032,.038,.202,-.016], [1.315,.044,.052,.166,-.008]
+        ], m);
+        loft([
+          [.006,.032,.082,.074,.044+step], [.105,.028,.034,.074,step],
+          [.255,.045,.05,.072,step-.014], [.39,.043,.048,.070,step*.6]
+        ], m);
       }
-    };
-    loft([
-      [.76,.11,.062,0,0], [.84,.17,.115,0,-.01], [.97,.145,.10,0,0],
-      [1.13,.17,.115,0,0], [1.26,.208,.132,0,0], [1.355,.224,.103,0,-.008],
-      [1.39,.16,.093,0,0], [1.43,.07,.072,0,.012], [1.5,.06,.066,0,.022]
-    ]);
-    loft([
-      [1.465,.04,.055,0,.058], [1.515,.086,.106,0,.036], [1.62,.108,.128,0,.022],
-      [1.69,.092,.109,0,.018], [1.727,.056,.066,0,.016], [1.74,.006,.006,0,.015]
-    ]);
-    for (const m of [-1, 1]){
-      const step = m * (c[2] > 0 ? -.052 : .052);
-      loft([
-        [.68,.018,.025,.248,.08], [.75,.03,.049,.247,.07], [.82,.031,.036,.255,.056],
-        [.97,.05,.056,.267,.012], [1.04,.044,.052,.267,-.015], [1.19,.056,.067,.248,-.015],
-        [1.31,.065,.08,.22,-.01], [1.365,.032,.048,.206,-.008]
-      ], m);
-      loft([
-        [.007,.057,.122,.122,.064+step], [.046,.054,.114,.122,.06+step],
-        [.098,.037,.045,.12,step], [.285,.06,.07,.114,step-.018],
-        [.44,.057,.063,.11,.025+step*.6], [.61,.074,.089,.104,.01+step*.32],
-        [.815,.085,.10,.089,-.008]
-      ], m);
     }
     layers.push({center: c, slot: s, start, count: pos.length / 3 - start});
   }
   // Central hub
   const start = pos.length / 3;
-  for (let i = 0; i < 1050; i++){
-    const a = r() * 6.2832, h = i < 860 ? r() : 1, rr = .22 * (1 - h * .35);
+  for (let i = 0; i < 1480; i++){
+    const a = r() * 6.2832, h = i < 1200 ? r() : 1, rr = .22 * (1 - h * .35);
     const p = [Math.cos(a) * rr, .02 + h * .46, Math.sin(a) * rr];
-    push(p, p, 3, 9, r(), .01 + r() * .008);
+    push(p, p, 3, 9, r(), .0070 + r() * .0050);
   }
   layers.push({center:[0,0,0], slot:-1, start, count:pos.length / 3 - start});
   return {pos: new Float32Array(pos), from: new Float32Array(from), meta: new Float32Array(meta), normals: new Float32Array(normals), groundCount, layers};
@@ -164,7 +164,9 @@ void main(){
 const FS = `precision mediump float; varying vec4 vCol;
 void main(){
   vec2 d = gl_PointCoord - .5;
-  float alpha = vCol.a * (1. - smoothstep(.035, .25, dot(d, d)));
+  float r2 = dot(d, d);
+  if (r2 > .25) discard;
+  float alpha = vCol.a * (1. - smoothstep(.015, .21, r2));
   gl_FragColor = vec4(vCol.rgb * alpha, alpha);
 }`;
 function mul(a, b){ const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++){ let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
@@ -191,7 +193,7 @@ function initGL(){
   bind("aPos", P.pos, 3); bind("aFrom", P.from, 3); bind("aMeta", P.meta, 4); bind("aNormal", P.normals, 3);
   const U = n => gl.getUniformLocation(pr, n);
   gl.uniform3fv(U("uCenter"), new Float32Array(CENTERS.flat()));
-  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0.052, 0.056, 0.064, 1);
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0.028, 0.032, 0.042, 1);
   Object.assign(G, {ok: true, gl, layers: P.layers, groundCount: P.groundCount, u: {vp: U("uVP"), eye: U("uEye"), t: U("uT"), px: U("uPx"), level: U("uLevel"), hear: U("uHear"), calm: U("uCalm"), form: U("uForm"), act: U("uAct")}});
   cv.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0) return;

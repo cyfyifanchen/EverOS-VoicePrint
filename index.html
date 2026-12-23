@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060709'/%3E%3Cg fill='%23e6d1ab'%3E%3Crect x='6' y='13' width='2.6' height='6' rx='1.3'/%3E%3Crect x='10.4' y='9' width='2.6' height='14' rx='1.3'/%3E%3Crect x='14.7' y='5' width='2.6' height='22' rx='1.3' fill='%23faedd6'/%3E%3Crect x='19' y='9.5' width='2.6' height='13' rx='1.3'/%3E%3Crect x='23.4' y='13' width='2.6' height='6' rx='1.3'/%3E%3C/g%3E%3C/svg%3E">
 <script>
   // Keep shared links working, including changes to the hash in an open tab.
   function routeRoomLinks() {
@@ -19,6 +19,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EverOS Voiceprint · 3D Voice Memory Flow</title>
 <meta name="description" content="One microphone, many voices. Step into the 3D particle room with your voice in 3 seconds, watch isolated EverOS memory recall, or deploy locally for CAM++ & FunASR.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EverOS Voiceprint · 3D 声纹与多模态端侧记忆">
+<meta property="og:description" content="一支麦克风，分清谁说了什么。零安装即刻体验 3D 粒子声场与五大全屏端侧记忆场景，一条命令本地部署 CAM++ + FunASR + EverOS。">
+<meta property="og:url" content="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
+<meta property="og:image" content="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/og-card-v1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="EverOS Voiceprint · 3D Voice & Multimodal Edge Memory">
+<meta name="twitter:description" content="One mic, many voices. Try the 3D optical particle voice room and 5 full-screen edge memory scenes live in your browser, or deploy locally with CAM++ & EverOS.">
+<meta name="twitter:image" content="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/og-card-v1.jpg">
 <style>
 :root{
   color-scheme:dark;
@@ -227,6 +238,7 @@ button:disabled{opacity:.38;cursor:default}
   justify-content:flex-end;
   align-items:center;
   padding:0 24px 12px;
+  transition:opacity .26s ease;
 }
 .dialogue{
   width:min(800px,100%);
@@ -369,6 +381,12 @@ button:disabled{opacity:.38;cursor:default}
   flex-direction:column;
   gap:10px;
   align-items:center;
+  transition:opacity .26s ease;
+}
+body.is-orbiting .mid,
+body.is-orbiting .dock{
+  opacity:.18;
+  pointer-events:none;
 }
 
 /* 3 open architectural acoustic trays (top specular edge, zero heavy 4-sided boxing) */
@@ -776,8 +794,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 
     <nav class="navright" aria-label="Links">
       <a class="navlink" href="showcase.html#drive" id="navShowcaseLink" data-i18n="navShowcase">五场景 ↗</a>
-      <a class="navlink" href="web/devices.html" id="navDevicesLink" data-i18n="navDevices">四设备 ↗</a>
-      <a class="navlink" href="web/handoff.html" data-i18n="navHandoff">交接 ↗</a>
+      <a class="navlink" href="web/handoff.html?example=1&lang=zh" id="navHandoffLink" data-i18n="navHandoff">交接单 ↗</a>
       <button class="deploy-pill" id="openSheetTop" type="button" data-i18n="btnLocalFull">本地完整版 ↗</button>
       <button class="langbtn" id="langBtn" type="button">EN</button>
     </nav>
@@ -899,7 +916,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 <script src="web/voice-engine.js?v=12"></script>
 <script src="web/memory.js"></script>
 <script src="web/answer-voice.js?v=3"></script>
-<script src="web/optical-stage.js?v=4"></script>
-<script src="web/playground.js?v=17"></script>
+<script src="web/optical-stage.js?v=5"></script>
+<script src="web/playground.js?v=18"></script>
 </body>
 </html>

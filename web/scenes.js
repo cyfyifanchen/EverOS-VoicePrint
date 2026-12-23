@@ -133,7 +133,7 @@ function meeting(speaker) {
 }
 
 // Only use the returned values to set readouts. Unmatched or pre-capture states stay neutral.
-function paintScene(hit) {
+function paintScene(hit, mode = "") {
   const voice = scene === "release";
   $("#art").hidden = voice;
   $("#meeting").hidden = !voice;
@@ -145,10 +145,26 @@ function paintScene(hit) {
     return meeting(hit?.user_id);
   }
   pauseMeeting();
-  if (!draw) draw = deviceArt(canvas, null);
+  if (!draw) {
+    draw = deviceArt(canvas, null, {
+      onPick(dev, idx) {
+        if (deviceTrial.active) return;
+        if (dev === "pc") {
+          if (idx === 0) { clip = 1; renderCase(); }
+          else if (idx === 2) { clip = 2; renderCase(); }
+          else { deviceTrial.enter(); }
+        } else if (dev === "robot") {
+          if (idx === 0) { clip = 0; renderCase(true); }
+          else if (idx === 2) { clip = 1; renderCase(true); }
+          else { deviceTrial.enter(); }
+        }
+      },
+    });
+  }
+  draw.setLang?.(english);
   const fields = hit ? SpeakerMemory.describe(hit.summary) : null;
   const choice = !fields ? -1 : scene === "pc" ? fields.page - 6 : scene === "robot" ? fields.zone :
     scene === "drive" ? (fields.degrees - 17) / 5.5 : 1;
   const readout = !fields ? "" : scene === "pc" ? String(fields.page) : fields.title;
-  draw(cases[scene].device, choice, readout);
+  draw(cases[scene].device, choice, readout, mode);
 }

@@ -312,7 +312,7 @@ const deviceTrial = (() => {
       result = SpeakerMemory.replay(samples, traces, scene, clip);
       openForSpeaker();
       $$("[data-clip]").forEach(btn => pressed(btn, Number(btn.dataset.clip) === clip));
-    } else renderCase();
+    } else renderCase(scene === "robot");
   }
   function toggle(on) {
     active = on;

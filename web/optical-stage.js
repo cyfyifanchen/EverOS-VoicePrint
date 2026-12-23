@@ -1155,15 +1155,24 @@ void main(){
 
     canvas.onpointerdown = e => {
       if (!e.isPrimary || e.button !== 0) return;
-      state.drag = {x: e.clientX, y: e.clientY, yaw: state.yaw, pitch: state.pitch};
+      state.drag = {x: e.clientX, y: e.clientY, yaw: state.yaw, pitch: state.pitch, moved: false};
       canvas.setPointerCapture(e.pointerId);
     };
     canvas.onpointermove = e => {
       if (!e.isPrimary || !state.drag) return;
+      if (!state.drag.moved && Math.hypot(e.clientX - state.drag.x, e.clientY - state.drag.y) > 4) {
+        state.drag.moved = true;
+        document.body.classList.add("is-orbiting");
+      }
       state.yaw = state.drag.yaw - (e.clientX - state.drag.x) * 0.006;
       state.pitch = Math.max(16 * DEG, Math.min(68 * DEG, state.drag.pitch + (e.clientY - state.drag.y) * 0.004));
     };
-    canvas.onlostpointercapture = () => { state.drag = null; };
+    const endOrbit = () => {
+      state.drag = null;
+      document.body.classList.remove("is-orbiting");
+    };
+    canvas.onpointerup = endOrbit;
+    canvas.onlostpointercapture = endOrbit;
     canvas.ondblclick = () => { state.yaw = 0; state.pitch = ROOM_HOME_PITCH; };
     canvas.onkeydown = e => {
       if (e.key === "Home") { state.yaw = 0; state.pitch = ROOM_HOME_PITCH; }
@@ -1315,6 +1324,8 @@ void main(){
       },
       pause() {
         state.paused = true;
+        state.drag = null;
+        document.body.classList.remove("is-orbiting");
         cancelAnimationFrame(state.raf);
       },
       resetCamera() {
