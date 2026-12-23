@@ -45,8 +45,8 @@ function deviceArt(canvas, choose) {
   function dot([x, y, z], light, warm = false, n = null, role = null, u = null, spd = null) {
     const pt = {
       x, y, z, warm,
-      light: light * (0.42 + 0.58 * random()),
-      size: 0.72 + random() * 0.84,
+      light: light * (0.48 + 0.52 * random()),
+      size: 0.58 + random() * 0.54,
     };
     if (n) { pt.nx = n[0]; pt.ny = n[1]; pt.nz = n[2]; }
     if (role != null) pt.role = role;
@@ -56,12 +56,13 @@ function deviceArt(canvas, choose) {
   }
 
   function curve(fn, n, light = 1, warm = false, role = 1) {
-    for (let i = 0; i <= n; ++i) dot(fn(i / n), light, warm, null, role);
+    const steps = Math.ceil(n * 1.32);
+    for (let i = 0; i <= steps; ++i) dot(fn(i / steps), light, warm, null, role);
   }
 
   function line(a, b, light = 1, warm = false, role = 1) {
     const delta = b.map((v, i) => v - a[i]);
-    curve(t => delta.map((d, i) => a[i] + t * d), Math.ceil(68 * hypot(...delta)) || 1, light, warm, role);
+    curve(t => delta.map((d, i) => a[i] + t * d), Math.ceil(74 * hypot(...delta)) || 1, light, warm, role);
   }
 
   function path(vertices, light, warm = false, role = 1) {
@@ -73,16 +74,17 @@ function deviceArt(canvas, choose) {
       x + cos(t * tau) * r,
       y + (upright ? r * sin(t * tau) : 0),
       z + (upright ? 0 : r * sin(t * tau)),
-    ], Math.max(24, Math.ceil(360 * r)), light, warm, role);
+    ], Math.max(32, Math.ceil(400 * r)), light, warm, role);
   }
 
   // True 3D parametric surface sampler with finite-difference surface normals (role = 0)
   function surface(fn, cols, rows, light, warm = false, flip = false) {
+    const cN = Math.ceil(cols * 1.24), rN = Math.ceil(rows * 1.24);
     const eps = 0.004;
-    for (let i = 0; i < cols; ++i) {
-      for (let j = 0; j < rows; ++j) {
-        const u = (i + 0.65 * random()) / cols;
-        const v = (j + 0.65 * random()) / rows;
+    for (let i = 0; i < cN; ++i) {
+      for (let j = 0; j < rN; ++j) {
+        const u = (i + 0.65 * random()) / cN;
+        const v = (j + 0.65 * random()) / rN;
         const p = fn(u, v);
         if (!p) continue;
         const ua = Math.max(0, u - eps), ub = Math.min(1, u + eps);
@@ -102,6 +104,7 @@ function deviceArt(canvas, choose) {
 
   // Smooth tapered cylindrical loft between arbitrary 3D points with true radial normals
   function tube(a, b, r0, r1, rings, segs, light, warm = false) {
+    const rgN = Math.ceil(rings * 1.28), sgN = Math.ceil(segs * 1.28);
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
     const len = hypot(dx, dy, dz) || 1;
     const tx = dx / len, ty = dy / len, tz = dz / len;
@@ -109,10 +112,10 @@ function deviceArt(canvas, choose) {
     const b1 = norm3(ty * up[2] - tz * up[1], tz * up[0] - tx * up[2], tx * up[1] - ty * up[0]);
     const b2 = norm3(ty * b1[2] - tz * b1[1], tz * b1[0] - tx * b1[2], tx * b1[1] - ty * b1[0]);
     const slope = (r0 - r1) / len;
-    for (let i = 0; i < rings; ++i) {
-      for (let j = 0; j < segs; ++j) {
-        const t = (i + 0.65 * random()) / rings;
-        const ang = ((j + 0.65 * random()) / segs) * tau;
+    for (let i = 0; i < rgN; ++i) {
+      for (let j = 0; j < sgN; ++j) {
+        const t = (i + 0.65 * random()) / rgN;
+        const ang = ((j + 0.65 * random()) / sgN) * tau;
         const ca = cos(ang), sa = sin(ang);
         const rad = r0 + (r1 - r0) * t;
         const rx = b1[0] * ca + b2[0] * sa;
@@ -128,10 +131,11 @@ function deviceArt(canvas, choose) {
 
   // Sculpted normal-lit ellipsoid (joints, crystals, rounded nodes)
   function sphere([cx, cy, cz], rx, ry, rz, rings, segs, light, warm = false) {
-    for (let i = 0; i < rings; ++i) {
-      for (let j = 0; j < segs; ++j) {
-        const v = (i + 0.5 + (random() - 0.5) * 0.6) / rings;
-        const u = (j + random()) / segs;
+    const rgN = Math.ceil(rings * 1.25), sgN = Math.ceil(segs * 1.25);
+    for (let i = 0; i < rgN; ++i) {
+      for (let j = 0; j < sgN; ++j) {
+        const v = (i + 0.5 + (random() - 0.5) * 0.6) / rgN;
+        const u = (j + random()) / sgN;
         const phi = v * PI, th = u * tau;
         const sp = sin(phi), cp = cos(phi), ct = cos(th), st = sin(th);
         const nx = sp * ct, ny = cp, nz = sp * st;
@@ -142,8 +146,9 @@ function deviceArt(canvas, choose) {
 
   // Animated spatial data / airflow / projection light stream (role = 2)
   function stream(fn, count, light = 1.0, warm = true, spd = 0.42) {
-    for (let i = 0; i < count; ++i) {
-      const u = (i + random() * 0.6) / count;
+    const n = Math.ceil(count * 1.35);
+    for (let i = 0; i < n; ++i) {
+      const u = (i + random() * 0.6) / n;
       dot(fn(u), light, warm, null, 2, u, spd);
     }
   }

@@ -275,20 +275,20 @@ void main(){
       float warmMix = clamp(warm * uActive + assemble * .55 + audioWave * .72, 0., 1.);
       vec3 baseCol = mix(slate, silver, .46 + .54 * uActive);
       col = mix(baseCol, mix(gold, bright, nearFocus * .32 + rim * .25 + audioWave * .35), warmMix);
-      col *= min(1.22, shade) * (.86 + .20 * nearFocus);
+      col *= min(1.26, shade) * (.88 + .22 * nearFocus);
       float backFade = mix(.34, 1., smoothstep(-.58, .12, facing));
-      a = clamp(light * backFade * (.76 + .22 * nearFocus + .34 * assemble + .48 * audioWave), 0., 1.) * (1. - sc * .66);
-      size *= 1. + .16 * warmMix + .14 * audioWave;
-      dofGain = mix(.12, .02, warm * uActive);
+      a = clamp(light * backFade * (.82 + .24 * nearFocus + .34 * assemble + .48 * audioWave), 0., 1.) * (1. - sc * .66);
+      size *= 1. + .08 * warmMix + .08 * audioWave;
+      dofGain = mix(.11, .018, warm * uActive);
     } else if (kind < 1.5) {
       // Precision architectural contour / bezel / holographic line
       float warmMix = clamp(warm * uActive + assemble * .58 + audioWave * .76, 0., 1.);
-      vec3 baseCol = mix(slate, silver, .42 + .58 * uActive);
-      col = mix(baseCol, mix(gold, bright, nearFocus * .38 + audioWave * .35), warmMix);
-      col *= min(1.25, .84 + .32 * nearFocus + .24 * glint + .22 * audioWave);
-      a = clamp(light * (.74 + .22 * nearFocus + .36 * assemble + .50 * audioWave), 0., 1.) * (1. - sc * .68);
-      size *= 1. + .18 * warmMix + .14 * audioWave;
-      dofGain = mix(.10, .015, warm * uActive);
+      vec3 baseCol = mix(slate, silver, .46 + .54 * uActive);
+      col = mix(baseCol, mix(gold, bright, nearFocus * .40 + audioWave * .35), warmMix);
+      col *= min(1.28, .88 + .32 * nearFocus + .24 * glint + .22 * audioWave);
+      a = clamp(light * (.80 + .24 * nearFocus + .36 * assemble + .50 * audioWave), 0., 1.) * (1. - sc * .68);
+      size *= 1. + .09 * warmMix + .08 * audioWave;
+      dofGain = mix(.09, .014, warm * uActive);
     } else if (kind < 2.5) {
       // Animated spatial flow pulse traveling along trajectory / airflow / projection ray
       float u = aSeed.z;
@@ -301,17 +301,17 @@ void main(){
       float warmMix = clamp(warm * uActive + pulse * .45 * uActive, 0., 1.);
       col = mix(vec3(.56, .62, .72), mix(gold, bright, pulse * .65), warmMix);
       p.y += uCalm * .014 * sin(uT * 2.8 + u * 12. + seed * 8.) * (.35 + .65 * uActive);
-      a = clamp(light * (.24 + .76 * pulse) * (.32 + .68 * uActive) * (1. + audioWave * .45), 0., 1.) * (1. - sc * .75);
-      size *= .88 + .58 * pulse * (.4 + .6 * uActive);
-      dofGain = .06;
+      a = clamp(light * (.26 + .76 * pulse) * (.34 + .66 * uActive) * (1. + audioWave * .45), 0., 1.) * (1. - sc * .75);
+      size *= .86 + .36 * pulse * (.4 + .6 * uActive);
+      dofGain = .055;
     } else {
       // Breathing EverOS Core / holographic beacon glow
       float breath = .78 + .22 * sin(uT * 2.6 + seed * 14.);
       p.y += uCalm * .012 * sin(uT * 2.4 + seed * 22.);
       col = mix(silver, mix(gold, bright, .45 + .35 * breath), clamp(warm * uActive + .25 * uActive, 0., 1.));
-      a = clamp(light * breath * (.55 + .45 * uActive + audioWave * .4), 0., 1.) * (1. - sc * .68);
-      size *= 1.05 + .25 * breath * uActive;
-      dofGain = .04;
+      a = clamp(light * breath * (.60 + .44 * uActive + audioWave * .4), 0., 1.) * (1. - sc * .68);
+      size *= 1.0 + .16 * breath * uActive;
+      dofGain = .035;
     }
   } else if (kind < 4.5) {
     // Acoustic concentric floor grid with gentle ripple under focal target
@@ -359,9 +359,9 @@ void main(){
   }
 
   float basePx = max(1., size * uPx / max(.4, gl_Position.w));
-  float bokehAdd = coc * (uPx * (kind > 5.5 ? .044 : (kind < 3.5 ? .012 : .025)));
-  float finalPx = clamp(basePx + bokehAdd, 1., uPx * .064);
-  float energyPow = kind < 3.5 ? 1.58 : .88;
+  float bokehAdd = coc * (uPx * (kind > 5.5 ? .036 : (kind < 3.5 ? .0085 : .020)));
+  float finalPx = clamp(basePx + bokehAdd, 1., uPx * .054);
+  float energyPow = kind < 3.5 ? 1.52 : .88;
   float energy = mix(1., pow(basePx / max(1., finalPx), energyPow), smoothstep(.04, .32, coc));
 
   gl_PointSize = finalPx;
@@ -376,8 +376,8 @@ void main(){
   vec2 d = gl_PointCoord - .5;
   float r2 = dot(d, d);
   if (r2 > .25) discard;
-  float sharp = 1. - smoothstep(.03, .24, r2);
-  float bokeh = exp(-r2 * 11.5) * .62 + pow(1. - r2 * 4., 2.2) * .38;
+  float sharp = 1. - smoothstep(.015, .21, r2);
+  float bokeh = exp(-r2 * 12.0) * .64 + pow(1. - r2 * 4., 2.2) * .36;
   float shape = mix(sharp, bokeh, vBlur);
   float alpha = vCol.a * shape;
   gl_FragColor = vec4(vCol.rgb * alpha, alpha);
@@ -393,19 +393,19 @@ void main(){
       seed.push(s1, s2, s3, s4);
     };
     // Expansive concentric acoustic floor rings stretching across full-screen obsidian void
-    for (let rad = 0.50; rad <= 5.8; rad += 0.24) {
-      const n = Math.floor((TAU * rad) / 0.105);
+    for (let rad = 0.50; rad <= 5.8; rad += 0.22) {
+      const n = Math.floor((TAU * rad) / 0.085);
       for (let i = 0; i < n; i++) {
         const a = ((i + r() * 0.25) / n) * TAU;
-        push([Math.cos(a) * rad, floorY, Math.sin(a) * rad], 4, 0.14 + r() * 0.10, 0, 0.015 + r() * 0.009, r(), 0, 0, 0);
+        push([Math.cos(a) * rad, floorY, Math.sin(a) * rad], 4, 0.16 + r() * 0.11, 0, 0.0095 + r() * 0.0055, r(), 0, 0, 0);
       }
     }
     // Deep background volumetric dust catching diagonal fluted light shafts
-    for (let i = 0; i < 560; i++) {
+    for (let i = 0; i < 620; i++) {
       const a = r() * TAU;
       const rad = 2.6 + Math.sqrt(r()) * 7.2;
       const y = floorY - 0.4 + r() * 6.4;
-      push([Math.cos(a) * rad, y, Math.sin(a) * rad - 0.8], 5, 0.14, 0, 0.014 + r() * 0.019, r(), 0.4 + r() * 0.8, r() * TAU, r());
+      push([Math.cos(a) * rad, y, Math.sin(a) * rad - 0.8], 5, 0.15, 0, 0.009 + r() * 0.011, r(), 0.4 + r() * 0.8, r() * TAU, r());
     }
     const bgCount = pos.length / 3;
     // Peripheral foreground Gaussian bokeh orbs (frame edges only, zero center clutter)
@@ -414,7 +414,7 @@ void main(){
       const x = side * (2.8 + r() * 3.4);
       const y = floorY + 0.2 + r() * 4.0;
       const z = 2.2 + r() * 2.8;
-      push([x, y, z], 6, 0.20, 0, 0.032 + r() * 0.028, r(), 0.35 + r() * 0.65, r() * TAU, r());
+      push([x, y, z], 6, 0.19, 0, 0.025 + r() * 0.020, r(), 0.35 + r() * 0.65, r() * TAU, r());
     }
     return {
       pos: new Float32Array(pos),
@@ -514,7 +514,7 @@ void main(){
         meta[i * 4] = kind;
         meta[i * 4 + 1] = pt.light;
         meta[i * 4 + 2] = pt.warm ? 1 : 0;
-        meta[i * 4 + 3] = 0.0155 * pt.size;
+        meta[i * 4 + 3] = 0.0096 * pt.size;
         seed[i * 4] = r();
         seed[i * 4 + 1] = r();
         seed[i * 4 + 2] = pt.u != null ? pt.u : r();
@@ -618,7 +618,7 @@ void main(){
   function sampleFeminineFigure(style, sr, add) {
     const loft = (sections, opts = {}) => {
       const side = opts.side ?? 1;
-      const density = opts.density ?? 17500;
+      const density = (opts.density ?? 17500) * 1.38;
       const angMin = opts.angMin ?? 0;
       const angMax = opts.angMax ?? TAU;
       const pleatFreq = opts.pleatFreq ?? 0;
@@ -962,20 +962,20 @@ void main(){
     };
     const r = rnd(19);
     // Expansive concentric acoustic floor rings
-    for (let rad = 0.56; rad < 6.4; rad += 0.22) {
-      const n = Math.floor((TAU * rad) / 0.088);
+    for (let rad = 0.56; rad < 6.4; rad += 0.20) {
+      const n = Math.floor((TAU * rad) / 0.072);
       for (let i = 0; i < n; i++) {
         const a = ((i + r() * 0.25) / n) * TAU;
         const p = [Math.cos(a) * rad, 0, Math.sin(a) * rad];
-        push(p, p, 1, 9, r(), 0.015 + r() * 0.011);
+        push(p, p, 1, 9, r(), 0.0095 + r() * 0.006);
       }
     }
     // Deep volumetric dust
-    for (let i = 0; i < 720; i++) {
+    for (let i = 0; i < 760; i++) {
       const a = r() * TAU;
       const rad = 2.6 + Math.sqrt(r()) * 8.2;
       const y = -0.3 + r() * 6.8;
-      push([Math.cos(a) * rad, y, Math.sin(a) * rad - 0.8], [r() * TAU, 0.35 + r() * 0.85, r()], 7, 9, r(), 0.015 + r() * 0.020);
+      push([Math.cos(a) * rad, y, Math.sin(a) * rad - 0.8], [r() * TAU, 0.35 + r() * 0.85, r()], 7, 9, r(), 0.0095 + r() * 0.012);
     }
     const groundCount = pos.length / 3;
 
@@ -987,42 +987,42 @@ void main(){
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
       const start = pos.length / 3;
 
-      for (let i = 0; i < 128; i++) {
-        const a = (i / 128) * TAU;
+      for (let i = 0; i < 160; i++) {
+        const a = (i / 160) * TAU;
         const p = [c[0] + Math.cos(a) * 0.64, 0.012, c[2] + Math.sin(a) * 0.64];
-        push(p, p, 2, s, i / 128, 0.018);
+        push(p, p, 2, s, i / 160, 0.0115);
       }
       // 3-strand straight floor optical conduit
       const dist = Math.hypot(c[0], c[2]);
       const rx = -c[2] / dist, rz = c[0] / dist;
       for (const lane of [-1, 0, 1]) {
-        const off = lane * 0.052;
+        const off = lane * 0.048;
         const laneW = lane === 0 ? 1.0 : 0.42;
-        for (let i = 0; i < 42; i++) {
-          const t = 0.25 + (i / 41) * 0.49;
+        for (let i = 0; i < 56; i++) {
+          const t = 0.25 + (i / 55) * 0.49;
           const px = c[0] * (1 - t) + rx * off;
           const pz = c[2] * (1 - t) + rz * off;
-          push([px, 0.018, pz], [laneW, 0, 0], 4, s, i / 41, lane === 0 ? 0.019 : 0.012);
+          push([px, 0.018, pz], [laneW, 0, 0], 4, s, i / 55, lane === 0 ? 0.012 : 0.008);
         }
       }
       // 4 planar acoustic wavefront crescents gliding flat on floor
       const fwdX = -c[0] / dist, fwdZ = -c[2] / dist;
       for (let w = 0; w < 4; w++) {
-        for (let i = 0; i < 26; i++) {
-          const ang = (i / 25) * 2 - 1;
-          push([c[0], 0.024, c[2]], [fwdX, fwdZ, ang], 6, s, w / 4, 0.019);
+        for (let i = 0; i < 36; i++) {
+          const ang = (i / 35) * 2 - 1;
+          push([c[0], 0.024, c[2]], [fwdX, fwdZ, ang], 6, s, w / 4, 0.0125);
         }
       }
       // Foot sand
-      for (let i = 0; i < 360; i++) {
+      for (let i = 0; i < 460; i++) {
         const a = sr() * TAU, rad = 0.56 * Math.sqrt(sr());
         const p = [c[0] + Math.cos(a) * rad, 0.004, c[2] + Math.sin(a) * rad];
-        push(p, p, 5, s, sr(), 0.008 + sr() * 0.011);
+        push(p, p, 5, s, sr(), 0.006 + sr() * 0.007);
       }
       const rot = ([x, y, z]) => [x * cy + z * sy, y, -x * sy + z * cy];
       const add = (pt, norm) => {
         const [x, y, z] = rot(pt);
-        push([c[0] + x * ROOM_FIG, y * ROOM_FIG, c[2] + z * ROOM_FIG], [c[0], 0.01, c[2]], 0, s, sr(), 0.0095 + sr() * 0.0135, rot(norm));
+        push([c[0] + x * ROOM_FIG, y * ROOM_FIG, c[2] + z * ROOM_FIG], [c[0], 0.01, c[2]], 0, s, sr(), 0.0068 + sr() * 0.0080, rot(norm));
       };
       sampleFeminineFigure(s, sr, add);
       layers.push({center: c, slot: s, start, count: pos.length / 3 - start});
@@ -1030,10 +1030,10 @@ void main(){
 
     // EverOS Core pedestal
     const coreStart = pos.length / 3;
-    for (let i = 0; i < 1200; i++) {
-      const a = r() * TAU, h = i < 980 ? r() : 1, rr = 0.25 * (1 - h * 0.34);
+    for (let i = 0; i < 1550; i++) {
+      const a = r() * TAU, h = i < 1260 ? r() : 1, rr = 0.25 * (1 - h * 0.34);
       const p = [Math.cos(a) * rr, 0.02 + h * 0.54, Math.sin(a) * rr];
-      push(p, p, 3, 9, r(), 0.010 + r() * 0.008);
+      push(p, p, 3, 9, r(), 0.0072 + r() * 0.0052);
     }
     layers.push({center: [0, 0, 0], slot: -1, start: coreStart, count: pos.length / 3 - coreStart});
 
@@ -1044,7 +1044,7 @@ void main(){
       const x = side * (3.1 + r() * 3.6);
       const y = 0.3 + r() * 4.0;
       const z = 1.9 + r() * 3.4;
-      push([x, y, z], [r() * TAU, 0.35 + r() * 0.70, r()], 8, 9, r(), 0.036 + r() * 0.030);
+      push([x, y, z], [r() * TAU, 0.35 + r() * 0.70, r()], 8, 9, r(), 0.028 + r() * 0.022);
     }
     return {
       pos: new Float32Array(pos),

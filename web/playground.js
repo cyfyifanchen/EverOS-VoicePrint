@@ -394,35 +394,35 @@ function buildParticles() {
 
   const rFloor = rnd(7);
   // Vast receding architectural perspective floor field (extends smoothly into deep atmospheric space)
-  for (let rad = 0.62; rad < 7.25; rad += 0.21) {
-    const spacing = rad < 4.4 ? 0.082 : 0.125;
+  for (let rad = 0.62; rad < 7.25; rad += 0.20) {
+    const spacing = rad < 4.4 ? 0.068 : 0.105;
     const n = Math.floor(6.2832 * rad / spacing);
     const major = (Math.abs(rad - 1.25) < 0.10 || Math.abs(rad - 2.34) < 0.10 || Math.abs(rad - 3.58) < 0.10 || Math.abs(rad - 5.05) < 0.10) ? 1 : 0;
     for (let i = 0; i < n; i++) {
       const a = (i + rFloor() * 0.22) / n * 6.2832;
       const p = [Math.cos(a) * rad, 0, Math.sin(a) * rad];
-      push(p, p, 1, 9, major ? 0.92 : rFloor() * 0.6, (major ? 0.020 : 0.015) + rFloor() * 0.009);
+      push(p, p, 1, 9, major ? 0.92 : rFloor() * 0.6, (major ? 0.0125 : 0.0092) + rFloor() * 0.0055);
     }
   }
   // Whisper-subtle architectural radial compass lines receding into depth
   for (let k = 0; k < 12; k++) {
     const ang = (k / 12) * 6.2832;
-    for (let j = 0; j < 36; j++) {
-      const rad = 0.72 + (j / 35) * 5.8;
+    for (let j = 0; j < 44; j++) {
+      const rad = 0.72 + (j / 43) * 5.8;
       const p = [Math.cos(ang) * rad, 0.002, Math.sin(ang) * rad];
-      push(p, p, 1, 9, 0.86, 0.013);
+      push(p, p, 1, 9, 0.86, 0.0082);
     }
   }
   // Stratum 3: Deep background & flanking 3D volumetric point-cloud field (kind 9 — catches volumetric shafts & DoF)
   const rAir = rnd(314);
-  for (let i = 0; i < 1380; i++) {
-    const isDeep = i < 920;
+  for (let i = 0; i < 1460; i++) {
+    const isDeep = i < 960;
     const xAir = isDeep ? (rAir() - 0.5) * 20.0 : Math.cos(rAir() * 6.2832) * (2.6 + Math.sqrt(rAir()) * 7.6);
     const zAir = isDeep ? (-1.9 - Math.pow(rAir(), 0.85) * 10.6) : Math.sin(rAir() * 6.2832) * (2.6 + Math.sqrt(rAir()) * 7.6);
     // Gentle organic vertical cloud waves in deep space so back-depth reads as real 3D volume
     const waveY = Math.sin(xAir * 0.35 + zAir * 0.28) * 0.45;
     const yAir = Math.max(0.06, 0.12 + Math.pow(rAir(), 1.15) * 5.6 + waveY);
-    push([xAir, yAir, zAir], [rAir() * 6.2832, 0.22 + rAir() * 0.78, rAir()], 9, 9, rAir(), 0.013 + rAir() * 0.016);
+    push([xAir, yAir, zAir], [rAir() * 6.2832, 0.22 + rAir() * 0.78, rAir()], 9, 9, rAir(), 0.0085 + rAir() * 0.010);
   }
   const groundCount = pos.length / 3;
 
@@ -434,34 +434,34 @@ function buildParticles() {
     const start = pos.length / 3;
 
     // Pedestal precision ring
-    for (let i = 0; i < 144; i++) {
-      const a = i / 144 * 6.2832;
+    for (let i = 0; i < 180; i++) {
+      const a = i / 180 * 6.2832;
       const p = [c[0] + Math.cos(a) * 0.64, 0.012, c[2] + Math.sin(a) * 0.64];
-      push(p, p, 2, s, i / 144, 0.02);
+      push(p, p, 2, s, i / 180, 0.012);
     }
     // Live expanding acoustic echo ripple ring (kind 8)
-    for (let i = 0; i < 96; i++) {
-      const a = i / 96 * 6.2832;
-      push([c[0], 0.015, c[2]], [Math.cos(a), 0, Math.sin(a)], 8, s, i / 96, 0.022);
+    for (let i = 0; i < 120; i++) {
+      const a = i / 120 * 6.2832;
+      push([c[0], 0.015, c[2]], [Math.cos(a), 0, Math.sin(a)], 8, s, i / 120, 0.0135);
     }
     // Precision 3-strand straight architectural floor optical conduit (Pedestal <-> Core Arc)
     const dirX = -c[0] / SLOT_R, dirZ = -c[2] / SLOT_R;
     const perpX = -dirZ, perpZ = dirX;
     for (const lane of [-1, 0, 1]) {
-      const lat = lane * 0.032;
+      const lat = lane * 0.030;
       const weight = lane === 0 ? 1.0 : 0.42;
-      for (let i = 0; i < 72; i++) {
-        const u = i / 71;
+      for (let i = 0; i < 84; i++) {
+        const u = i / 83;
         const dist = 0.66 + u * 1.06;
         const p = [c[0] + dirX * dist + perpX * lat, 0.016, c[2] + dirZ * dist + perpZ * lat];
-        push(p, [weight, 0, 0], 4, s, u, lane === 0 ? 0.021 : 0.013);
+        push(p, [weight, 0, 0], 4, s, u, lane === 0 ? 0.013 : 0.0085);
       }
     }
     // 4 staggered planar acoustic wavefront crescents gliding cleanly on the floor (zero body arc!)
     for (let w = 0; w < 4; w++) {
-      for (let i = 0; i < 56; i++) {
-        const angNorm = (i / 55) * 2 - 1;
-        push([c[0], 0.026, c[2]], [dirX, dirZ, angNorm], 6, s, w * 0.25, 0.022);
+      for (let i = 0; i < 68; i++) {
+        const angNorm = (i / 67) * 2 - 1;
+        push([c[0], 0.026, c[2]], [dirX, dirZ, angNorm], 6, s, w * 0.25, 0.0135);
       }
     }
     // 3-segment isolated memory halo around EverOS Core (3 precision concentric tiers)
@@ -470,17 +470,17 @@ function buildParticles() {
     for (let row = 0; row < 3; row++) {
       const rad = 0.49 + row * 0.062;
       const yArc = 0.025 + row * 0.036;
-      for (let i = 0; i < 48; i++) {
-        const u = i / 47;
+      for (let i = 0; i < 58; i++) {
+        const u = i / 57;
         const ang = arcCenter + (u - 0.5) * arcSpan;
         const p = [Math.cos(ang) * rad, yArc, Math.sin(ang) * rad];
-        push(p, p, 7, s, u, row === 1 ? 0.024 : 0.018);
+        push(p, p, 7, s, u, row === 1 ? 0.015 : 0.0115);
       }
     }
-    for (let i = 0; i < 520; i++) {
+    for (let i = 0; i < 620; i++) {
       const a = r() * 6.2832, radius = 0.58 * Math.sqrt(r());
       const p = [c[0] + Math.cos(a) * radius, 0.004, c[2] + Math.sin(a) * radius];
-      push(p, p, 5, s, r(), 0.008 + r() * 0.012);
+      push(p, p, 5, s, r(), 0.006 + r() * 0.0075);
     }
 
     const rotate = ([x, y, z]) => [x * cy + z * sy, y, -x * sy + z * cy];
@@ -489,7 +489,7 @@ function buildParticles() {
       push(
         [c[0] + x * FIG, y * FIG, c[2] + z * FIG],
         [c[0] + Math.cos(a) * d, 0.01, c[2] + Math.sin(a) * d],
-        0, s, r(), 0.0095 + r() * 0.0135, rotate(normal)
+        0, s, r(), 0.0068 + r() * 0.0080, rotate(normal)
       );
     };
     if (typeof OpticalStage === "object" && OpticalStage.sampleFeminineFigure) {
@@ -540,13 +540,13 @@ function buildParticles() {
 
   const coreStart = pos.length / 3;
   const rCore = rnd(99);
-  for (let i = 0; i < 1380; i++) {
-    const inner = i >= 1180;
+  for (let i = 0; i < 1680; i++) {
+    const inner = i >= 1420;
     const a = rCore() * 6.2832;
-    const h = inner ? (0.14 + rCore() * 0.70) : (i < 1000 ? rCore() : 1);
+    const h = inner ? (0.14 + rCore() * 0.70) : (i < 1220 ? rCore() : 1);
     const rr = (inner ? 0.135 : 0.25) * (1 - h * 0.34);
     const p = [Math.cos(a) * rr, 0.02 + h * 0.54, Math.sin(a) * rr];
-    push(p, p, 3, 9, inner ? 0.96 : rCore() * 0.75, inner ? (0.012 + rCore() * 0.007) : (0.010 + rCore() * 0.008));
+    push(p, p, 3, 9, inner ? 0.96 : rCore() * 0.75, inner ? (0.0082 + rCore() * 0.0045) : (0.0070 + rCore() * 0.0052));
   }
   layers.push({center: [0, 0, 0], slot: -1, start: coreStart, count: pos.length / 3 - coreStart});
 
@@ -857,9 +857,9 @@ void main(){
   vec2 d = gl_PointCoord - .5;
   float r2 = dot(d, d);
   if (r2 > .25) discard;
-  float sharp = 1. - smoothstep(.03, .24, r2);
+  float sharp = 1. - smoothstep(.015, .21, r2);
   // Pure silky multi-Gaussian cinema bokeh falloff (no hard circular bubble rim)
-  float bokeh = exp(-r2 * 11.5) * .62 + pow(1. - r2 * 4., 2.2) * .38;
+  float bokeh = exp(-r2 * 12.0) * .64 + pow(1. - r2 * 4., 2.2) * .36;
   float shape = mix(sharp, bokeh, vBlur);
   float alpha = vCol.a * shape;
   gl_FragColor = vec4(vCol.rgb * alpha, alpha);
