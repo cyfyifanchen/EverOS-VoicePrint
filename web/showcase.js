@@ -663,7 +663,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   route();
   try {
     [samples, traces] = await Promise.all(["samples", "everos-traces"].map(async name => {
-      const r = await fetch("web/" + name + ".json");
+      const r = await fetch("web/" + name + ".json" + (name === "samples" ? "?v=2" : ""));
       if (!r.ok) throw Error(name);
       return r.json();
     }));

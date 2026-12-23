@@ -8,11 +8,13 @@ const {extractVoiceprint} = require("../web/voice-engine.js");
 const room = process.argv[2] === "--room";
 const directory = process.argv[room ? 3 : 2];
 
+const ffmpeg = process.env.FFMPEG || "ffmpeg";
+
 function sample(track, index) {
-  const file = (room ? "room-" : "showcase-") + track + "-" + index + ".mp3";
+  const file = (room ? "room-" : "showcase-v2-") + track + "-" + index + ".mp3";
   const input = directory ? path.join(directory, file) :
     "https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/" + file;
-  const bytes = execFileSync("ffmpeg", ["-v", "error", "-i", input, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]);
+  const bytes = execFileSync(ffmpeg, ["-v", "error", "-i", input, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]);
   const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
   const features = extractVoiceprint(pcm, 16000);
   if (!features.ok) throw new Error(file + " has no usable voice");

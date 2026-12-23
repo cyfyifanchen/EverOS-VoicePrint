@@ -24,7 +24,7 @@ The public GitHub Pages site serves static files. It runs voice comparison local
 
 | Stage | Implementation |
 | --- | --- |
-| Voice input | Kokoro multi-language v1.1 int8 with sherpa-onnx 2.0.4 synthesized the Mandarin scripts. Voice IDs 24 and 69 each have a separate enrollment, five statements and five questions. Voice 3 is an unenrolled control. English captions translate the Mandarin samples. |
+| Voice input | [Qwen3-TTS 1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) (Apache-2.0, rendered via [`scripts/render_showcase_audio.py`](../scripts/render_showcase_audio.py) on Apple Silicon with the 8-bit MLX checkpoint) synthesized all 27 Mandarin clips (`showcase-v2-*.mp3`). Speakers `Serena` (Maya) and `Dylan` (Jules) each have a separate enrollment, five statements and five questions; `Uncle_Fu` is an unenrolled guest control. English captions translate the Mandarin samples. |
 | Matching | The browser compares [precomputed features](../web/samples.json) from the MP3s using [the same matcher](../web/memory.js) as the microphone. The question and original statement must match the same reference. The top cosine similarity must reach 0.90 and lead by 0.045. These demonstration settings do not measure real-world accuracy. |
 | Write and extraction | The [capture script](../scripts/capture_showcase.py) submits the scripts as text. It uses EverOS Open Source 1.8.0 with an extraction adapter that copies the original text as the summary. No ASR, generative model, embedding provider or reranker takes part in the recording. |
 | Recall | EverOS stores all five topics for both speakers in the same project before any question is submitted. Each search uses a user ID, a keyword query and a limit of one. The capture fails on a missing, wrong-topic or wrong-owner result. The page formats the summary and exposes the original request and response. |
@@ -78,8 +78,9 @@ The public particle room and **Try your voice** use [a bilingual reply script](.
 - [Qwen3-TTS 1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) (Apache-2.0) generated the preset answers with Serena for Mandarin and Aiden for English. The [release](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/tag/docs-media-v2) hosts the MP3s. The page waits for each answer to finish before advancing. If playback fails, use the retry button next to the text.
 - For other text, the first click on **Local voice** fetches [Kokoro v1.1](https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX) from Hugging Face and the [browser runtime](https://github.com/uzen-zone/kokoro-js) from jsDelivr. Allow about 370 MB and enough memory to run the FP32 model. A web worker synthesizes the note locally using zf_024 or af_maple. The TTS code sends no note text to a speech service. Optional microphone dictation is separate. Subsequent readings reuse the loaded model in this page. Cancelling a download or synthesis stops its worker. On failure, the answer remains readable.
 
-To regenerate the preset audio on Apple Silicon, install uv, Node.js and FFmpeg and run the following command. The [8-bit MLX checkpoint](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit) downloads on first use. Listen to all outputs before publishing. Use new versioned release filenames for changed recordings.
+To regenerate the preset audio on Apple Silicon, install uv, Node.js and FFmpeg and run either command below. The [8-bit MLX checkpoint](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit) downloads on first use. Listen to all outputs before publishing. Use new versioned release filenames for changed recordings.
 
 ```bash
 uv run scripts/render_replies.py docs/media/replies
+uv run scripts/render_showcase_audio.py docs/media/showcase
 ```

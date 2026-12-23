@@ -29,7 +29,7 @@
 
 Choose **Ask all 3 the same question** in the 3D room to see how Lin Yue, Zhou Yan and Xiaoman recover separate preferences from one shared mic, or click **Step in · Try your voice (3s)** to test with your own voice. Automatic playback compares acoustic features from synthetic clips and replays [recorded EverOS 1.8.0 traces](web/room-traces.json). Live microphone and keyboard notes stay in the current tab; optional browser dictation may send audio to the browser’s speech provider.
 
-Preset replies use short clips pre-rendered with open-source [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Serena for Mandarin, Aiden for English). To synthesize your own custom notes offline in the browser, choose **Local voice** to download the ~370 MB [Kokoro model and runtime](docs/showcase.md#spoken-replies) with no TTS API key required.
+Both the voice-room preset replies and all 27 five-scene showcase clips are pre-rendered with open-source [Qwen3-TTS 1.7B CustomVoice](https://github.com/QwenLM/Qwen3-TTS) (Serena / Dylan / Uncle_Fu for Mandarin, Aiden for English). To synthesize your own custom notes offline in the browser, choose **Local voice** to download the ~370 MB [Kokoro model and runtime](docs/showcase.md#spoken-replies) with no TTS API key required.
 
 <br>
 

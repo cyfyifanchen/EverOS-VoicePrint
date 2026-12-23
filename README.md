@@ -29,7 +29,7 @@
 
 点开 3D 语音房里的「三人轮问同一句」，可以直接看到林月、周言和小满共用一支麦克风时如何各自召回偏好；也可以点「走进房间 · 3 秒亲测」录一段自己的声音。自动演示用合成录音特征匹配声纹，并展示 [EverOS 1.8.0 真实运行记录](web/room-traces.json)。浏览器录音和键盘输入仅留在当前页面；可选转写可能将音频发往浏览器的语音服务商。
 
-预设回答由开源 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 提前合成（中文 Serena，英文 Aiden），播放时只加载短音频。朗读自定义文字可点击「本地合成」在浏览器端下载约 370 MB 的 [Kokoro 模型与运行库](docs/showcase.md#spoken-replies)，无需 TTS API 密钥。
+主语音房预设回答与五场景全部 27 条示范音频均由开源 [Qwen3-TTS 1.7B CustomVoice](https://github.com/QwenLM/Qwen3-TTS) 提前合成（中文 Serena / Dylan / Uncle_Fu，英文 Aiden），播放时只加载短音频。朗读自定义文字可点击「本地合成」在浏览器端下载约 370 MB 的 [Kokoro 模型与运行库](docs/showcase.md#spoken-replies)，无需 TTS API 密钥。
 
 <br>
 
