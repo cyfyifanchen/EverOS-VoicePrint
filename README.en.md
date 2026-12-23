@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-en-v3.webp" width="960" alt="Lin Yue, Zhou Yan and Xiaoman standing in the full-screen optical particle voice room.">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-en-v4.webp" width="960" alt="Lin Yue, Zhou Yan and Xiaoman standing in the full-screen optical particle voice room, with Lin Yue highlighted in warm champagne gold recalling her latte preference.">
   </a>
 </p>
 
@@ -83,14 +83,14 @@ One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C v
 
 **Modality**: Continuous first-person video — no voiceprint or manual photo
 
-09:14 drive into the garage; 09:16 visual OCR locks pillar `B2·18` and the East Elevator sign into EverOS; 14:30 projects a 3D holographic walking route right out of the AR lens. Click the top-right POV monitor to replay, or attach your own MP4/WebM/photo.
+09:14 walk through the garage; 09:16 photorealistic first-person video runs frame-locked OCR on pillar `B2·18` and the East Elevator sign into EverOS; 14:30 projects a 3D holographic walking route right out of the AR lens. Click the top-right POV monitor to replay or expand to theater view, or attach your own MP4/WebM/photo.
 
 [Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses)
 
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v6.webp" width="100%" alt="03 Smart glasses full-screen 3D scene with golden waveguide cone projecting a B2-18 garage hologram and live POV OCR monitor.">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v7.webp" width="100%" alt="03 Smart glasses full-screen 3D scene with golden waveguide cone projecting a B2-18 garage hologram and photorealistic POV video with frame-locked OCR.">
   </a>
 </td>
 </tr>

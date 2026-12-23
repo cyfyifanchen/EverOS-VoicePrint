@@ -258,6 +258,20 @@ function renderTagPills(pills) {
   }));
 }
 
+function setPovExpanded(on) {
+  const box = $("#povMonitor");
+  const backdrop = $("#povBackdrop");
+  const btn = $("#povExpand");
+  if (!box) return;
+  const active = Boolean(on && !box.hidden);
+  box.classList.toggle("is-expanded", active);
+  if (backdrop) backdrop.hidden = !active;
+  if (btn) {
+    pressed(btn, active);
+    btn.textContent = active ? t("收起", "Collapse") : t("放大", "Expand");
+  }
+}
+
 function applyVideoMomentUI(stageIdx, fromPlayback = false) {
   const config = cases.glasses;
   const moment = config.moments[stageIdx] || config.moments[2];
@@ -268,6 +282,7 @@ function applyVideoMomentUI(stageIdx, fromPlayback = false) {
   $$("[data-clip]").forEach(b => pressed(b, Number(b.dataset.clip) === stageIdx));
   $("#match").classList.remove("miss");
   $(".recall")?.classList.toggle("miss", false);
+  $("#povMonitor")?.classList.toggle("is-capturing", stageIdx === 1);
 
   const player = ensurePovPlayer();
   if (player) {
@@ -348,7 +363,10 @@ function renderCase(animateAction = false) {
   const povBox = $("#povMonitor");
   if (povBox) {
     povBox.hidden = modality !== "video";
-    if (modality !== "video") povPlayer?.setCustomMedia(null, null);
+    if (modality !== "video") {
+      setPovExpanded(false);
+      povPlayer?.setCustomMedia(null, null);
+    }
   }
 
   // Update the 3 bottom selector pills cleanly per modality
@@ -387,7 +405,7 @@ function renderCase(animateAction = false) {
     $("#swap").hidden = true;
     $("#compare").hidden = false;
     $("#compare").textContent = t("对比两次停车", "Compare trips");
-    $("#notice").textContent = t("程序合成第一视角视频流 · EverOS 1.8.0 记忆记录 · 点击右上角视频窗可重播 · 拖动旋转", "Procedural POV video stream · Recorded EverOS 1.8.0 trace · Click video monitor to replay · Drag to orbit");
+    $("#notice").textContent = t("第一视角实景视频流 · 帧同步 OCR 视觉追踪 · EverOS 1.8.0 记忆记录 · 点击右上角视频窗可重播或放大", "Photorealistic POV video stream · Frame-locked OCR tracking · Recorded EverOS 1.8.0 trace · Click video to replay or expand");
     $("#loading").hidden = true;
     $("#content").hidden = false;
     applyVideoMomentUI(clip, false);
@@ -580,12 +598,15 @@ $("#local").onclick = () => {
 };
 $("#tryDevice").onclick = () => {
   stopAudio();
+  setPovExpanded(false);
   $("#audioStatus").hidden = true;
   if (scene === "release") location.href = "web/handoff.html?example=1&source=showcase&speaker=" + result.hit.user_id + t("&lang=zh", "&lang=en");
   else deviceTrial.enter();
 };
 $("#play").onclick = () => listen("question", samples[cases[scene].modality === "voiceprint" ? clip : (clip === 2 && scene === "pc" ? 1 : 0)][scene]);
 $("#povReplay")?.addEventListener("click", () => playPovTimeline(5.4));
+$("#povExpand")?.addEventListener("click", () => setPovExpanded(!$("#povMonitor")?.classList.contains("is-expanded")));
+$("#povBackdrop")?.addEventListener("click", () => setPovExpanded(false));
 $(".pov-frame")?.addEventListener("click", () => playPovTimeline(5.4));
 $("#original").onclick = () => {
   if (cases[scene]?.modality === "video") listen("note", samples[0].glasses);
@@ -611,7 +632,8 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     $("#play")?.click();
   } else if (e.key === "Escape") {
-    if ($("#inspect")?.open) { $("#inspect").open = false; e.preventDefault(); }
+    if ($("#povMonitor")?.classList.contains("is-expanded")) { setPovExpanded(false); e.preventDefault(); }
+    else if ($("#inspect")?.open) { $("#inspect").open = false; e.preventDefault(); }
     else if (deviceTrial.active) { $("#leaveTrial")?.click(); e.preventDefault(); }
   }
 });
@@ -636,6 +658,10 @@ function route() {
     n.dataset.zh ??= n.textContent;
     n.textContent = t(n.dataset.zh, n.dataset.en);
   });
+  if ($("#povExpand")) {
+    const exp = $("#povMonitor")?.classList.contains("is-expanded");
+    $("#povExpand").textContent = exp ? t("收起", "Collapse") : t("放大", "Expand");
+  }
   $("#language").textContent = t("EN", "中文");
   const roomHref = english ? "./?lang=en" : "./";
   if ($("#roomPageLink")) $("#roomPageLink").href = roomHref;

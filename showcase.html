@@ -17,16 +17,16 @@
   <meta name="twitter:description" content="5 full-screen 3D optical scenes: shared-mic voiceprint, smart cockpit, egocentric AR glasses video, workspace context, and embodied robot arm.">
   <meta name="twitter:image" content="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/og-card-v1.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060709'/%3E%3Cg fill='%23e6d1ab'%3E%3Crect x='6' y='13' width='2.6' height='6' rx='1.3'/%3E%3Crect x='10.4' y='9' width='2.6' height='14' rx='1.3'/%3E%3Crect x='14.7' y='5' width='2.6' height='22' rx='1.3' fill='%23faedd6'/%3E%3Crect x='19' y='9.5' width='2.6' height='13' rx='1.3'/%3E%3Crect x='23.4' y='13' width='2.6' height='6' rx='1.3'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="web/showcase.css?v=7">
+  <link rel="stylesheet" href="web/showcase.css?v=8">
   <script defer src="web/voice-engine.js?v=12"></script>
   <script defer src="web/optical-stage.js?v=5"></script>
-  <script defer src="web/pov-video.js?v=2"></script>
+  <script defer src="web/pov-video.js?v=3"></script>
   <script defer src="web/room.js?v=2"></script>
   <script defer src="web/device-art.js?v=8"></script>
   <script defer src="web/scenes.js?v=5"></script>
   <script defer src="web/memory.js"></script>
   <script defer src="web/answer-voice.js?v=3"></script>
-  <script defer src="web/showcase.js?v=9"></script>
+  <script defer src="web/showcase.js?v=10"></script>
   <script defer src="web/device-trial.js?v=5"></script>
   <script defer src="web/studio.js?v=3"></script>
 </head>
@@ -72,15 +72,19 @@
     </div>
 
     <!-- Floating Top-Right Egocentric POV Video Monitor (Smart Glasses Multimodal Scene) -->
+    <div id="povBackdrop" class="pov-backdrop" hidden></div>
     <aside id="povMonitor" class="pov-monitor" aria-label="First-person camera feed" hidden>
       <div class="pov-frame">
-        <canvas id="povCanvas"></canvas>
-        <video id="povVideo" muted loop playsinline hidden></video>
+        <video id="povVideo" muted playsinline preload="metadata"></video>
         <img id="povImg" alt="Parking video frame" hidden>
+        <canvas id="povCanvas" class="pov-hud"></canvas>
       </div>
       <div class="pov-bar">
         <span class="mono" id="povStatus"></span>
-        <button type="button" id="povReplay" class="text-link" data-en="Replay POV">重播第一视角</button>
+        <div class="pov-actions">
+          <button type="button" id="povReplay" class="text-link" data-en="Replay">重播</button>
+          <button type="button" id="povExpand" class="text-link" data-en="Expand" aria-pressed="false">放大</button>
+        </div>
       </div>
     </aside>
 

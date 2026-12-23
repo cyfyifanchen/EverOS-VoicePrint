@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v3.webp" width="960" alt="林月、周言、小满站在全屏光学粒子声场中，当前说话人亮起香槟金色光雾。">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v4.webp" width="960" alt="林月、周言、小满站在全屏光学粒子声场中，当前说话人林月亮起香槟金色光雾并召回热拿铁记忆。">
   </a>
 </p>
 
@@ -83,14 +83,14 @@
 
 **方式**：无需声纹或手动拍照，第一视角视频流自动抽取关键帧
 
-09:14 驶入地库，09:16 视觉 OCR 锁定柱标 `B2·18` 与东侧电梯写入 EverOS，14:30 回来找车时右镜片直接投射 3D 立体步行路线。支持点击右上角视频窗重播，或上传本地 MP4/WebM/照片实测。
+09:14 步入地库，09:16 第一视角实景视频流帧同步 OCR 锁定柱标 `B2·18` 与东侧电梯写入 EverOS，14:30 回来找车时右镜片直接投射 3D 立体步行路线。支持点击右上角视频窗重播、放大剧场预览，或上传本地 MP4/WebM/照片实测。
 
 [进入全屏体验 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#glasses)
 
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#glasses">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-v6.webp" width="100%" alt="03 智能眼镜全屏 3D 场景：右镜片投射黄金光锥到 B2·18 立体车库，右上角实时展示第一视角 OCR 监控窗。">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-v7.webp" width="100%" alt="03 智能眼镜全屏 3D 场景：右镜片投射黄金光锥到 B2·18 立体车库，右上角实时展示第一视角实景视频流与帧同步 OCR 追踪框。">
   </a>
 </td>
 </tr>

@@ -226,3 +226,13 @@ test("shared optical stage camera projects focal targets and samples feminine si
     assert.ok(count > 5000 && maxY > 1.72 && maxY < 1.80, `style ${style}: count=${count}, maxY=${maxY}`);
   }
 });
+
+test("POV smart glasses camera curve stays inside normalized bounds across playback", () => {
+  const {cameraAt} = require("../web/pov-video.js");
+  for (let i = 0; i <= 20; i++) {
+    const cam = cameraAt(i / 20);
+    assert.ok(cam.span > 0.5 && cam.span <= 1.0);
+    assert.ok(cam.left >= -1e-6 && cam.left + cam.span <= 1 + 1e-6);
+    assert.ok(cam.top >= -1e-6 && cam.top + cam.span <= 1 + 1e-6);
+  }
+});
