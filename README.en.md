@@ -61,7 +61,7 @@ Two colleagues share a meeting microphone and ask “What did I agree to follow 
 <tr>
 <td width="42%" valign="middle">
 
-### 02 · Smart Cockpit (Voiceprint + Cabin)
+### 02 · Smart Cockpit (Cabin State)
 
 **Modality**: Driver voiceprint + climate &amp; route state
 
@@ -79,7 +79,7 @@ One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C v
 <tr>
 <td width="42%" valign="middle">
 
-### 03 · Smart Glasses (Egocentric Video)
+### 03 · Smart Glasses (POV Video)
 
 **Modality**: Continuous first-person video — no voiceprint or manual photo
 
@@ -97,7 +97,7 @@ One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C v
 <tr>
 <td width="42%" valign="middle">
 
-### 04 · Desktop PC (Workspace Context)
+### 04 · Desktop PC (Session Context)
 
 **Modality**: Signed-in workstation — cross-session continuity
 
@@ -115,7 +115,7 @@ Close the laptop at 18:40 on Slide 06; reopen the next morning at 09:30 and Ever
 <tr>
 <td width="42%" valign="middle">
 
-### 05 · Embodied Robot Arm (Spatial Handoff)
+### 05 · Robot Arm (Spatial Handoff)
 
 **Modality**: Voiceprint + physical bench placement habits
 
