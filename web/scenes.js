@@ -1,10 +1,16 @@
 "use strict";
 
-// Each page shares the same optical WebGL stage, voice matcher, verified EverOS
-// evidence drawer, and comparison controls.
+// Each full-screen scene uses the sensory modality that actually fits its real-world device:
+//   01 release — VOICEPRINT (multi-speaker shared mic)
+//   02 drive   — VOICEPRINT + CABIN (shared car, driver voiceprint + climate/route state)
+//   03 glasses — EGOCENTRIC VIDEO (personal AR glasses, first-person video keyframes -> EverOS)
+//   04 pc      — WORKSPACE CONTEXT (personal workstation, cross-day slide/task continuity)
+//   05 robot   — VOICEPRINT + SPATIAL (shared lab/home robot arm, voiceprint + spatial handoff)
 const cases = {
   release: {
+    modality: "voiceprint",
     code: "01   /   VOICEPRINT",
+    tag: ["声纹识别 · 多人共麦", "Voiceprint · Shared mic"],
     title: ["版本评审后，我该跟进什么？", "What’s my part in the rollout?"],
     intro: ["会议室里共用一支麦克风。切换提问的声音，看看 Maya 和 Jules 各自答应了什么。", "Two colleagues share a microphone. Switch voices to recover each person’s commitment from the last release review."],
     question: "What did I agree to follow up on?",
@@ -13,36 +19,54 @@ const cases = {
     action: ["打开交接单", "Review handoff"]
   },
   drive: {
-    code: "02   /   SHARED CAR", device: "cockpit",
+    modality: "voiceprint",
+    code: "02   /   VOICEPRINT + CABIN", device: "cockpit",
+    tag: ["声纹 + 座舱状态", "Voiceprint + Cabin state"],
     title: ["同一辆车，两套驾驶偏好", "One car, two driver profiles"],
-    intro: ["切换驾驶员，看看各自的空调和导航设置。也可以调整温度，模拟下一次上车。", "Switch drivers to recall their climate and navigation preferences. Set a new temperature for the next trip."],
+    intro: ["家人共用一辆车，开口即辨识驾驶员声纹并恢复各自的空调与导航偏好。", "Two drivers share one car. Speak naturally to recall each driver’s climate and navigation settings."],
     question: "What are my driving settings?",
     when: ["上次行程的原话", "Previous drive"],
     model: ["模拟座舱", "Simulated cockpit"],
     action: ["调整座舱", "Set climate"]
   },
   glasses: {
-    code: "03   /   SMART GLASSES", device: "glasses",
-    title: ["车停在哪一层，靠近哪部电梯？", "Where did I park?"],
-    intro: ["回到停车场，眼镜在镜片上显示车位号。换个人问，楼层和电梯方向也跟着变。", "The lens shows the saved parking space. Switch speakers to check the floor and the nearest elevator."],
-    question: "Which space did I park in?",
-    when: ["停车时的原话", "At the parking garage"],
-    model: ["显示车位的智能眼镜", "Glasses with parking display"],
-    action: ["记录新车位", "Save parking"]
+    modality: "video",
+    code: "03   /   EGOCENTRIC VIDEO", device: "glasses",
+    tag: ["第一视角视频 · 多模态", "First-person video"],
+    title: ["扫一眼车位，几小时后直接带你找车", "Glance once. Walk straight back to your car."],
+    intro: ["无需声纹或手动拍照。第一视角视频自动抽取车位牌与电梯标识写入 EverOS，回来一问即投射立体步行路线。", "No voiceprint needed. Continuous first-person video captures the parking sign and elevator cue into EverOS, then projects the 3D route hours later."],
+    question: "Where did I park?",
+    when: ["09:16 视觉捕获记录", "09:16 visual capture"],
+    model: ["第一视角智能眼镜与立体车库全息", "Smart glasses with 3D holographic garage"],
+    action: ["导入视频 / 车位", "Try video / bay"],
+    moments: [
+      {label: ["09:14 驶入地库", "09:14 Drive in"], progress: 0.18, active: false, step: "add"},
+      {label: ["09:16 捕获 B2·18", "09:16 Capture B2·18"], progress: 0.56, active: true, step: "add"},
+      {label: ["14:30 回来找车", "14:30 Recall path"], progress: 1.00, active: true, step: "search"}
+    ]
   },
   pc: {
-    code: "04   /   DESKTOP", device: "pc",
+    modality: "context",
+    code: "04   /   WORKSPACE CONTEXT", device: "pc",
+    tag: ["屏幕文档 · 跨会话记忆", "Cross-session memory"],
     title: ["昨天的评审文稿，接着往下看", "Pick up where you left off"],
-    intro: ["同一份发布评审，两个人停在不同页。打开文稿，回到上次的页码和待办。", "Two teammates paused on different slides. Reopen the review at each person’s last slide and task."],
+    intro: ["无需重新翻找进度。合上电脑时 EverOS 自动记住当前页码与待办，第二天重新打开直接恢复上下文。", "No voiceprint required. EverOS saves your active slide and open action item across sessions, restoring your workspace the next morning."],
     question: "Which slide did I leave open?",
-    when: ["上次合上电脑前的原话", "Before closing the laptop"],
-    model: ["显示评审文稿的笔记本电脑", "Laptop with review slides"],
-    action: ["继续阅读", "Open slides"]
+    when: ["跨会话工作记录", "Saved session note"],
+    model: ["显示空间演示文稿的笔记本电脑", "Laptop with floating spatial review slides"],
+    action: ["继续阅读", "Open slides"],
+    moments: [
+      {label: ["昨日 18:40 评审中", "Yesterday 18:40"], traceSlot: 0, mode: "write", step: "add"},
+      {label: ["今日 09:30 继续", "Today 09:30"], traceSlot: 0, mode: "recall", step: "search"},
+      {label: ["另一任务 · 第 8 页", "Rollback · Slide 08"], traceSlot: 1, mode: "recall", step: "search"}
+    ]
   },
   robot: {
-    code: "05   /   ROBOT ARM", device: "robot",
+    modality: "voiceprint",
+    code: "05   /   VOICEPRINT + SPATIAL", device: "robot",
+    tag: ["声纹辨人 + 空间动作记忆", "Voiceprint + Spatial action"],
     title: ["共用工作台，样件放哪边？", "Which side gets the part?"],
-    intro: ["两位工程师共用机械臂。按各自的操作习惯预览交接路径，给仪器和夹具留出空间。", "Two engineers share a robot arm. Preview the handoff to either side of the bench, leaving room for tools."],
+    intro: ["两位工程师共用机械臂。听声辨人后按各自的摆放习惯预览交接轨迹，给仪器和夹具留出空间。", "Two engineers share a robot arm. Voiceprint identifies who is asking and recalls each person’s bench layout and transfer path."],
     question: "Where should my part go?",
     when: ["上次布置工作台时的原话", "Previous workstation setup"],
     model: ["模拟工作台和机械臂", "Simulated workbench and robot arm"],
@@ -108,7 +132,7 @@ function meeting(speaker) {
   opticalRoom.start();
 }
 
-// Only use the returned values to set readouts. Guest mode has no personal state.
+// Only use the returned values to set readouts. Unmatched or pre-capture states stay neutral.
 function paintScene(hit) {
   const voice = scene === "release";
   $("#art").hidden = voice;

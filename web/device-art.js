@@ -476,11 +476,11 @@ function deviceArt(canvas, choose) {
     const ew = 0.24, ed = 0.24;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       line([elevX + sx * ew * 0.5, floorYs[3] - 0.04, elevZ + sz * ed * 0.5],
-        [elevX + sx * ew * 0.5, floorYs[0] + 0.18, elevZ + sz * ed * 0.5], active ? 1.05 : 0.35, active);
+        [elevX + sx * ew * 0.5, floorYs[0] + 0.08, elevZ + sz * ed * 0.5], active ? 1.05 : 0.35, active);
     }
     if (active) {
       // Glowing elevator beacon rising along shaft
-      stream(u => [elevX, floorYs[3] + u * (floorYs[0] - floorYs[3] + 0.18), elevZ], 34, 1.35, true, 0.38);
+      stream(u => [elevX, floorYs[3] + u * (floorYs[0] - floorYs[3] + 0.08), elevZ], 34, 1.35, true, 0.38);
       circle([elevX, actY + 0.02, elevZ], 0.18, 1.35, true, false, 3);
 
       // Highlighted Parking Bay + Sculpted Mini Holographic Car Silhouette inside recalled bay!
@@ -521,8 +521,8 @@ function deviceArt(canvas, choose) {
     }
 
     target = [bayX, actY + 0.22, bayZ];
-    metaState.beaconTop = [bayX, actY + 0.66, bayZ];
-    metaState.elevTop = [elevX, floorYs[0] + 0.28, elevZ];
+    metaState.beaconTop = [bayX, actY + 0.62, bayZ];
+    metaState.elevTop = [elevX, floorYs[0] + 0.14, elevZ];
     metaState.floorAnchors = floorYs.map(y => [hx - fw * 0.54, y, hz + fd * 0.48]);
   }
 
@@ -1080,15 +1080,15 @@ function deviceArt(canvas, choose) {
       const fullScreen = canvas.dataset.fullscreen === "1" && window.innerWidth > 860;
       const fov = (fullScreen ? 40 : 38) * (PI / 180);
       const baseDist = fullScreen
-        ? (name === "glasses" ? 7.05 : name === "cockpit" ? 7.65 : name === "pc" ? 8.15 : 7.85)
+        ? (name === "glasses" ? 7.45 : name === "cockpit" ? 7.65 : name === "pc" ? 8.15 : 7.85)
         : (name === "glasses" ? 6.65 : name === "cockpit" ? 7.05 : name === "pc" ? 7.15 : 7.35);
       const dist = baseDist / Math.min(1.18, Math.max(0.62, aspect * 0.84));
       const breathe = reduced.matches ? 0 : sin(now * 0.00045) * 0.025;
       const camYaw = -(yaw + turn + 0.11 * scatter) + ptrYaw + breathe;
       const camPitch = Math.max(0.14, Math.min(0.88, pitch + tilt + 0.04 * scatter + ptrPitch));
       const aim = [0, name === "pc" && fullScreen ? 1.06 : center, 0];
-      // Lift sculpture cleanly above bottom floating Leica dock when in full-screen gallery mode
-      const shiftY = fullScreen ? (name === "cockpit" ? -0.15 : name === "pc" ? -0.18 : -0.16) : -0.02;
+      // Lift sculpture cleanly above bottom floating Leica dock (and keep glasses hologram clear of top-right POV monitor)
+      const shiftY = fullScreen ? (name === "cockpit" ? -0.15 : name === "pc" ? -0.18 : name === "glasses" ? -0.04 : -0.16) : -0.02;
       const cam = stage.render({
         aim,
         dist,
@@ -1275,7 +1275,10 @@ function deviceArt(canvas, choose) {
   show.setShift = x => {
     targetShiftX = x || 0;
     if (reduced.matches) shiftX = targetShiftX;
-    if (name && !frame) refresh();
+    if (name && !frame) {
+      refresh();
+      startIdleLoop();
+    }
   };
   show.playback = (audio, wave) => {
     cancelAnimationFrame(pulseFrame);

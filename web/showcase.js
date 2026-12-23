@@ -40,6 +40,25 @@ const translations = new Map([
 ]);
 let scene, clip = 0, step = "search", samples, traces, result, draw;
 let audio, playing, timeout, warmup, queued;
+let povPlayer = null;
+
+function ensurePovPlayer() {
+  if (!povPlayer && typeof PovVideo === "object" && $("#povCanvas")) {
+    povPlayer = PovVideo.createPovPlayer($("#povCanvas"), {
+      video: $("#povVideo"),
+      img: $("#povImg"),
+    });
+    window.povPlayer = povPlayer;
+  }
+  return povPlayer;
+}
+
+function defaultClipFor(key) {
+  if (key === "glasses") return 2; // Open on 14:30 Cross-Modal Recall (with captured 09:16 POV frame)
+  if (key === "pc") return 1;      // Open on Today 09:30 Session Resume (Slide 06)
+  return new URLSearchParams(location.search).get("speaker") === "002" ? 1 : 0;
+}
+
 function prepareQuestion(track) {
   if (navigator.connection?.saveData) return;
   warmup = setTimeout(() => {
@@ -64,6 +83,7 @@ function stopAudio() {
     queued.load();
     queued = null;
   }
+  if (povPlayer?.playing) povPlayer.stop();
   draw?.playback(null);
   setMeetingReplying(false);
   $("#play").removeAttribute("aria-busy");
@@ -75,11 +95,47 @@ function stopAudio() {
   }
   playing = audio = null;
   pressed($("#play"), false);
-  $("#play").setAttribute("aria-label", t("播放提问", "Play question"));
-  $("#original").textContent = t("播放原话", "Play statement");
+  const isVideo = cases[scene]?.modality === "video";
+  $("#play").setAttribute("aria-label", isVideo ? t("播放第一视角视频", "Play POV video") : t("播放提问", "Play question"));
+  $("#original").textContent = isVideo ? t("播放当时语音", "Play voice cue") : t("播放原话", "Play statement");
   $$(".wave i").forEach(i => i.classList.remove("played"));
 }
+
+function playPovTimeline() {
+  const player = ensurePovPlayer();
+  if (!player) return;
+  const same = playing === "pov";
+  stopAudio();
+  if (same) return;
+  playing = "pov";
+  pressed($("#play"), true);
+  $("#play").setAttribute("aria-label", t("停止播放", "Stop playback"));
+  const bars = $$(".wave i");
+  let lastStage = -1;
+  player.play(
+    p => {
+      bars.forEach((bar, i) => bar.classList.toggle("played", i / bars.length < p));
+      const stageIdx = p < 0.36 ? 0 : p < 0.74 ? 1 : 2;
+      if (stageIdx !== lastStage) {
+        lastStage = stageIdx;
+        clip = stageIdx;
+        applyVideoMomentUI(stageIdx, true);
+      }
+    },
+    () => {
+      playing = null;
+      pressed($("#play"), false);
+      $("#play").setAttribute("aria-label", t("播放第一视角视频", "Play POV video"));
+      clip = 2;
+      applyVideoMomentUI(2, true);
+    }
+  );
+}
+
 function listen(kind, track) {
+  if (kind === "question" && cases[scene]?.modality === "video") {
+    return playPovTimeline();
+  }
   const same = playing === kind;
   const prepared = kind === "question" && queued && !queued.error && !queued.dataset.failed ? queued : null;
   if (prepared) queued = null;
@@ -121,8 +177,52 @@ function listen(kind, track) {
 }
 
 function inspect() {
+  const config = cases[scene];
   const {decision, trace} = result;
   const {threshold, margin} = SpeakerMemory;
+
+  if (config.modality === "video") {
+    $("#method").textContent = t(
+      "智能眼镜无需声纹辨人：第一视角视频流持续检测车位牌与电梯标识，命中关键帧后结构化写入 EverOS，跨小时提问时直接按情景记忆召回。",
+      "Smart glasses need no voiceprint: continuous first-person video detects parking and elevator signage, writes the visual episode to EverOS, and recalls it hours later.");
+    $("#scores").textContent = clip === 0
+      ? t("POV 1080p · 30 FPS · 等待关键帧触发", "POV 1080p · 30 FPS · Waiting for keyframe")
+      : t("视觉置信度 OCR B2·18 (0.98)  /  东侧电梯 (0.96)", "Vision confidence OCR B2·18 (0.98)  /  East elevator (0.96)");
+    $("#provenance").textContent = t("下方为 EverOS 开源版 1.8.0 真实写入、抽取与检索运行记录（非实时请求）。", "Recorded EverOS 1.8.0 write, extraction, and search trace (not a live server call).");
+    const activeTrace = clip === 0 ? null : trace;
+    $("#requests").hidden = !activeTrace;
+    $("#trace").textContent = "";
+    if (!activeTrace) {
+      $("#route").textContent = t("09:14 视频流扫描中 · 尚未写入", "09:14 Streaming POV · No write yet");
+      return;
+    }
+    $("#route").textContent = "video_frame 09:16   →   " + activeTrace.add.response.data.status + "   →   " + activeTrace.flush.response.data.status + "   →   recall 14:30";
+    $$("[data-step]").forEach(b => pressed(b, b.dataset.step === step));
+    const call = activeTrace[step];
+    $("#trace").textContent = call.endpoint + "\n\n" + JSON.stringify(call.request, null, 2) +
+      "\n\nHTTP " + call.status_code + "\n" + JSON.stringify(call.response, null, 2);
+    $("#trace").scrollTop = 0;
+    return;
+  }
+
+  if (config.modality === "context") {
+    $("#method").textContent = t(
+      "个人电脑已自带系统登录态，无需声纹区分：EverOS 持续记录你在文稿中的阅读页码与未完待办，跨会话打开时直接按主题恢复。",
+      "A personal workstation already knows who is signed in. EverOS stores your active slide and open action item across sessions, restoring your workflow the next day.");
+    $("#scores").textContent = clip === 2
+      ? t("工作流上下文：回滚预案 · 第 8 页", "Workspace context: Rollback plan · Slide 8")
+      : t("工作流上下文：发布评审 · 第 6 页（间隔 14h 50m）", "Workspace context: Release review · Slide 6 (14h 50m gap)");
+    $("#provenance").textContent = t("下方为 EverOS 开源版 1.8.0 真实写入、抽取与检索运行记录（非实时请求）。", "Recorded EverOS 1.8.0 write, extraction, and search trace (not a live server call).");
+    $("#requests").hidden = !trace;
+    $("#route").textContent = (clip === 0 ? "session 18:40" : "resume 09:30") + "   →   " + trace.add.response.data.status + "   →   " + trace.flush.response.data.status + "   →   slide 0" + SpeakerMemory.describe(result.hit.summary).page;
+    $$("[data-step]").forEach(b => pressed(b, b.dataset.step === step));
+    const call = trace[step];
+    $("#trace").textContent = call.endpoint + "\n\n" + JSON.stringify(call.request, null, 2) +
+      "\n\nHTTP " + call.status_code + "\n" + JSON.stringify(call.response, null, 2);
+    $("#trace").scrollTop = 0;
+    return;
+  }
+
   $("#method").textContent = t(
     "从合成录音提取 MFCC 和基频，浏览器用预先提取的特征现场计算余弦相似度。最高分需达到 " + threshold.toFixed(2) + "，且领先至少 " + margin + "。相似度不代表正确率。",
     "The browser compares precomputed MFCC and pitch features from synthetic clips. Cosine similarity must reach " + threshold.toFixed(2) + " with a lead of at least " + margin + ". This is not an accuracy estimate.");
@@ -143,23 +243,221 @@ function inspect() {
   $("#trace").scrollTop = 0;
 }
 
+function renderTagPills(pills) {
+  const lockHud = $("#lockHud");
+  if (!lockHud) return;
+  lockHud.replaceChildren(...pills.map(([text, cls]) => {
+    const tag = element("span", text);
+    tag.className = "meta-chip" + (cls ? " " + cls : "");
+    return tag;
+  }));
+}
+
+function applyVideoMomentUI(stageIdx, fromPlayback = false) {
+  const config = cases.glasses;
+  const moment = config.moments[stageIdx] || config.moments[2];
+  result = SpeakerMemory.replay(samples, traces, "glasses", 0);
+  const content = words(result);
+  step = moment.step;
+
+  $$("[data-clip]").forEach(b => pressed(b, Number(b.dataset.clip) === stageIdx));
+  $("#match").classList.remove("miss");
+  $(".recall")?.classList.toggle("miss", false);
+
+  const player = ensurePovPlayer();
+  if (player) {
+    player.setMeta({level: "B2", bay: "18", isEast: true, isEnglish: english});
+    if (!fromPlayback) player.seek(moment.progress);
+  }
+
+  if (stageIdx === 0) {
+    $("#owner").textContent = t("第一视角视频流 · 09:14", "POV Video Stream · 09:14");
+    $("#match").textContent = t("30 FPS · 扫描环境", "30 FPS · Scanning");
+    $("#povStatus").textContent = t("09:14 · 驶入地库", "09:14 · Drive in");
+    renderTagPills([
+      [t("第一视角 1080p", "POV 1080p"), ""],
+      [t("地下二层通道", "B2 AISLE"), ""],
+      [t("等待关键帧", "SCANNING"), ""],
+    ]);
+    $("#resultLabel").textContent = t("实时视觉感知", "LIVE VISION FEED");
+    $("#filter").textContent = "stream · 30fps";
+    $("#answer").textContent = t("正在驶入地下车库", "Entering parking garage");
+    $("#detail").textContent = t("第一视角持续感知前方车位编号与电梯导向牌，命中后自动沉淀记忆。", "Continuous first-person feed watching for bay numbers and elevator signage.");
+    $("#evidence").hidden = true;
+    if (!deviceTrial.active) paintScene(null);
+  } else if (stageIdx === 1) {
+    $("#owner").textContent = t("视觉关键帧捕获 · 09:16", "Keyframe Captured · 09:16");
+    $("#match").textContent = t("OCR 0.98 → 写入 EverOS", "OCR 0.98 → EverOS");
+    $("#povStatus").textContent = t("09:16 · 捕获 B2·18", "09:16 · Locked B2·18");
+    renderTagPills([
+      ["OCR B2·18", "win"],
+      [t("东侧电梯", "EAST ELEV"), "win"],
+      ["EXTRACTED", "win"],
+    ]);
+    $("#resultLabel").textContent = t("EverOS 视觉记忆写入", "EverOS visual write");
+    $("#filter").textContent = "frame = 09:16";
+    $("#answer").textContent = content.title;
+    $("#detail").textContent = t("已自动抽取并写入：", "Extracted & stored: ") + content.detail;
+    $("#when").textContent = t(...config.when);
+    $("#source").textContent = "“" + content.quote + "”";
+    $("#evidence").hidden = false;
+    if (!deviceTrial.active) paintScene(result.hit);
+  } else {
+    $("#owner").textContent = t("跨模态记忆召回 · 14:30", "Cross-Modal Recall · 14:30");
+    $("#match").textContent = t("5 小时 14 分后 · 命中 09:16 画面", "5h 14m later · Frame 09:16");
+    $("#povStatus").textContent = t("14:30 · 召回 09:16 帧", "14:30 · Frame 09:16");
+    renderTagPills([
+      [t("视频关键帧 09:16", "FRAME 09:16"), "win"],
+      [t("空间路径投射", "3D AR ROUTE"), "win"],
+      ["EVEROS · 001", "win"],
+    ]);
+    $("#resultLabel").textContent = t("EverOS 多模态召回", "EverOS multimodal recall");
+    $("#filter").textContent = "frame → 3D AR";
+    $("#answer").textContent = content.title;
+    $("#detail").textContent = content.detail;
+    $("#when").textContent = t(...config.when);
+    $("#source").textContent = "“" + content.quote + "”";
+    $("#evidence").hidden = false;
+    if (!deviceTrial.active) paintScene(result.hit);
+  }
+  inspect();
+}
+
 function renderCase() {
   stopAudio();
   const config = cases[scene];
+  const modality = config.modality || "voiceprint";
+  $("#cases").dataset.modality = modality;
   $("#audioStatus").hidden = true;
   $("#headline").textContent = t(...config.title);
   $("#intro").textContent = t(...config.intro);
-  document.title = $("#headline").textContent + " · EverOS Voiceprint";
+  $("#sampleLabel").textContent = t(...config.tag);
+  document.title = $("#headline").textContent + " · EverOS";
+
+  const povBox = $("#povMonitor");
+  if (povBox) {
+    povBox.hidden = modality !== "video";
+    if (modality !== "video") povPlayer?.setCustomMedia(null, null);
+  }
+
+  // Update the 3 bottom selector pills cleanly per modality
+  const voiceBtns = $$("#cases [data-clip]");
+  if (modality === "voiceprint") {
+    const labels = ["Maya", "Jules", t("未登记访客", "Guest")];
+    voiceBtns.forEach((b, i) => { b.textContent = labels[i]; });
+  } else {
+    config.moments.forEach((m, i) => {
+      if (voiceBtns[i]) voiceBtns[i].textContent = t(...m.label);
+    });
+  }
+
   if (!samples) return;
+
+  $("#scene").textContent = config.code;
+  const next = Object.keys(cases)[(Object.keys(cases).indexOf(scene) + 1) % Object.keys(cases).length];
+  const nextLabel = $('nav a[href="#' + next + '"] span')?.textContent || $('nav a[href="#' + next + '"]').textContent;
+  $("#extend").href = "#" + next;
+  $("#extend").textContent = nextLabel + " →";
+
+  // 1. EGOCENTRIC VIDEO MODALITY (03 Smart Glasses)
+  if (modality === "video") {
+    $("#question").textContent = t("播放第一视角 · 09:14 → 14:30", "Play POV video · 09:14 → 14:30");
+    // Render 48 sleek video timeline scrubber bars
+    const bars = Array.from({length: 48}, (_, i) => {
+      const b = element("i", "");
+      const peak = (i >= 18 && i <= 26) ? 11 : (i >= 36 ? 9 : 4 + ((i * 7) % 5));
+      b.style.height = peak + "px";
+      return b;
+    });
+    $(".wave").replaceChildren(...bars);
+    $("#length").textContent = "5.4 s";
+    $("#tryDevice").textContent = t(...config.action);
+    $("#tryDevice").hidden = false;
+    $("#swap").hidden = true;
+    $("#compare").hidden = false;
+    $("#compare").textContent = t("对比两次停车", "Compare trips");
+    $("#notice").textContent = t("程序合成第一视角视频流 · EverOS 1.8.0 记忆记录 · 支持上传本地视频/照片 · 拖动旋转", "Procedural POV video stream · Recorded EverOS 1.8.0 trace · Supports local video/photo · Drag to orbit");
+    $("#loading").hidden = true;
+    $("#content").hidden = false;
+    applyVideoMomentUI(clip, false);
+    if (deviceTrial.active) deviceTrial.render();
+    return;
+  }
+
+  // 2. WORKSPACE CONTEXT MODALITY (04 Desktop PC)
+  if (modality === "context") {
+    const moment = config.moments[clip] || config.moments[1];
+    const traceSlot = moment.traceSlot;
+    const track = samples[traceSlot].pc;
+    if (!deviceTrial.active) prepareQuestion(track);
+    result = SpeakerMemory.replay(samples, traces, "pc", traceSlot);
+    const content = words(result);
+    step = moment.step;
+
+    $("#question").textContent = t(traces.pc["001"].search.request.query, config.question);
+    const max = Math.max(...track.wave, 1);
+    const bars48 = [];
+    for (let i = 0; i < track.wave.length; i += 2) bars48.push(Math.max(track.wave[i], track.wave[i + 1] ?? 0));
+    $(".wave").replaceChildren(...bars48.map(val => {
+      const bar = element("i", "");
+      bar.style.height = (2 + Math.round(12 * Math.sqrt(val / max))) + "px";
+      return bar;
+    }));
+    $("#length").textContent = track.seconds.toFixed(1) + " s";
+    $$("[data-clip]").forEach(b => pressed(b, Number(b.dataset.clip) === clip));
+
+    $("#match").classList.remove("miss");
+    $(".recall")?.classList.remove("miss");
+    if (clip === 0) {
+      $("#owner").textContent = t("工作区上下文捕获 · 昨日 18:40", "Workspace Capture · Yesterday 18:40");
+      $("#match").textContent = t("Keynote · 第 6 页 → 写入 EverOS", "Keynote · Slide 06 → EverOS");
+      renderTagPills([["APP KEYNOTE", ""], ["SLIDE 06", "win"], [t("待办已捕获", "TODO SAVED"), "win"]]);
+      $("#resultLabel").textContent = t("EverOS 上下文写入", "EverOS context write");
+      $("#filter").textContent = "session = 18:40";
+      $("#answer").textContent = content.title;
+      $("#detail").textContent = t("合上电脑前自动记录：", "Saved before closing laptop: ") + content.detail;
+    } else if (clip === 1) {
+      $("#owner").textContent = t("跨会话无缝恢复 · 今日 09:30", "Session Resume · Today 09:30");
+      $("#match").textContent = t("间隔 14 小时 50 分", "14h 50m later");
+      renderTagPills([[t("恢复工作流", "RESUME"), "win"], ["SLIDE 06", "win"], ["EVEROS · 001", "win"]]);
+      $("#resultLabel").textContent = t("EverOS 记忆回放", "EverOS memory replay");
+      $("#filter").textContent = "session → slide 06";
+      $("#answer").textContent = content.title;
+      $("#detail").textContent = content.detail;
+    } else {
+      $("#owner").textContent = t("工作流切换 · 回滚预案", "Context Switch · Rollback Plan");
+      $("#match").textContent = t("Keynote · 第 8 页", "Keynote · Slide 08");
+      renderTagPills([[t("切换上下文", "CONTEXT"), "win"], ["SLIDE 08", "win"], ["EVEROS · 002", "win"]]);
+      $("#resultLabel").textContent = t("EverOS 记忆回放", "EverOS memory replay");
+      $("#filter").textContent = "session → slide 08";
+      $("#answer").textContent = content.title;
+      $("#detail").textContent = content.detail;
+    }
+    $("#when").textContent = t(...config.when);
+    $("#source").textContent = "“" + content.quote + "”";
+    $("#evidence").hidden = false;
+    $("#tryDevice").textContent = t(...config.action);
+    $("#tryDevice").hidden = false;
+    $("#swap").hidden = true;
+    $("#compare").hidden = false;
+    $("#compare").textContent = t("对比两条任务", "Compare tasks");
+    $("#notice").textContent = t("跨会话工作流记忆 · EverOS 1.8.0 记录 · 拖动旋转 · 双击复位", "Cross-session workspace memory · Recorded EverOS 1.8.0 trace · Drag to orbit");
+    inspect();
+    $("#loading").hidden = true;
+    $("#content").hidden = false;
+    if (deviceTrial.active) deviceTrial.render();
+    else paintScene(result.hit);
+    return;
+  }
+
+  // 3. VOICEPRINT MODALITY (01 Voiceprint, 02 Smart Cockpit, 05 Embodied Robot Arm)
   const track = samples[clip][scene];
   if (!deviceTrial.active) prepareQuestion(track);
   result = SpeakerMemory.replay(samples, traces, scene, clip);
   const {decision, hit, message} = result;
   const winner = decision.matched;
-  $("#scene").textContent = config.code;
   $("#question").textContent = t(traces[scene]["001"].search.request.query, config.question);
   const max = Math.max(...track.wave, 1);
-  // Downsample 96 peaks to 48 razor-crisp Leica bars for the compact Spotlight Island player
   const bars48 = [];
   for (let i = 0; i < track.wave.length; i += 2) {
     bars48.push(Math.max(track.wave[i], track.wave[i + 1] ?? 0));
@@ -202,15 +500,12 @@ function renderCase() {
   $("#swap").textContent = t("换 ", "Try ") + (clip === 0 ? "Jules" : "Maya") + t(" 提问 →", " →");
   $("#swap").hidden = Boolean(winner);
   $("#compare").hidden = !winner;
+  $("#compare").textContent = t("并排对比", "Compare both");
   $("#resultLabel").title = t("原话经排版整理，展开检索依据可查看原始结果。", "Formatted from the recorded summary. See the raw search result below.");
   $("#tryDevice").textContent = t(...config.action);
   $("#tryDevice").hidden = !winner;
   $("#swap").classList.toggle("primary", !winner);
   $("#notice").textContent = t("合成语音声纹匹配 · EverOS 1.8.0 记录 · 拖动旋转 · 双击复位", "Synthetic voice matching · Recorded EverOS 1.8.0 trace · Drag to orbit");
-  const next = Object.keys(cases)[(Object.keys(cases).indexOf(scene) + 1) % Object.keys(cases).length];
-  const nextLabel = $('nav a[href="#' + next + '"] span')?.textContent || $('nav a[href="#' + next + '"]').textContent;
-  $("#extend").href = "#" + next;
-  $("#extend").textContent = nextLabel + " →";
   inspect();
   $("#loading").hidden = true;
   $("#content").hidden = false;
@@ -225,16 +520,27 @@ function dialog(title, ...nodes) {
 }
 $("#compare").onclick = () => {
   stopAudio();
+  const config = cases[scene];
   const both = element("div", "");
   both.className = "comparison";
+  const labels = config.modality === "video"
+    ? [t("今日上午 · B2 车库视频记忆", "Morning trip · B2 video memory"), t("上次行程 · B3 车库视频记忆", "Earlier trip · B3 video memory")]
+    : config.modality === "context"
+      ? [t("工作流 A · 发布崩溃率评审", "Workflow A · Crash rate review"), t("工作流 B · 回滚预案确认", "Workflow B · Rollback sign-off")]
+      : null;
   for (let i = 0; i < 2; ++i) {
     const row = SpeakerMemory.replay(samples, traces, scene, i);
-    const col = element("div", row.message.sender_name + " · " + row.hit.user_id);
+    const col = element("div", labels ? labels[i] : (row.message.sender_name + " · " + row.hit.user_id));
     const out = words(row);
     col.append(element("b", out.title), element("p", out.detail), element("small", "“" + out.quote + "”"));
     both.append(col);
   }
-  dialog($("#question").textContent, element("p", t("同一项目，按说话人的 user_id 分别检索。", "One project, two searches scoped by user_id.")), both);
+  const subtitle = config.modality === "video"
+    ? t("不同时间的第一视角视频关键帧分别沉淀为独立情景记忆，随时按问题召回。", "Each parking trip’s video keyframes are stored as distinct episodic memories in EverOS.")
+    : config.modality === "context"
+      ? t("同一份评审文稿下的两条独立工作流上下文，互不混淆。", "Two distinct workspace threads preserved cleanly in EverOS.")
+      : t("同一项目，按说话人的 user_id 分别检索。", "One project, two searches scoped by user_id.");
+  dialog(t(...config.title), element("p", subtitle), both);
 };
 $("#local").onclick = () => {
   stopAudio();
@@ -254,10 +560,12 @@ $("#tryDevice").onclick = () => {
   if (scene === "release") location.href = "web/handoff.html?example=1&source=showcase&speaker=" + result.hit.user_id + t("", "&lang=en");
   else deviceTrial.enter();
 };
-$("#play").onclick = () => listen("question", samples[clip][scene]);
+$("#play").onclick = () => listen("question", samples[cases[scene].modality === "voiceprint" ? clip : (clip === 2 && scene === "pc" ? 1 : 0)][scene]);
+$("#povReplay")?.addEventListener("click", () => playPovTimeline());
 $("#original").onclick = () => listen("note", result.note);
 $("#swap").onclick = () => { clip = clip === 0 ? 1 : 0; renderCase(); };
 $$("[data-step]").forEach(b => b.onclick = () => { step = b.dataset.step; inspect(); });
+
 function route() {
   stopAudio();
   window.studio?.cancel();
@@ -267,13 +575,13 @@ function route() {
     deviceTrial.exit();
     pauseMeeting();
     draw?.stop();
-    clip = new URLSearchParams(location.search).get("speaker") === "002" ? 1 : 0;
+    clip = defaultClipFor(next);
     step = "search";
     $("#inspect").open = false;
   }
   scene = next;
   document.documentElement.lang = t("zh-CN", "en");
-  document.title = "EverOS Voiceprint · " + t("声纹与个人记忆", "Speaker memory");
+  document.title = "EverOS · " + t("声纹与多模态端侧记忆", "Voiceprint & multimodal memory");
   $$("[data-en]").forEach(n => {
     n.dataset.zh ??= n.textContent;
     n.textContent = t(n.dataset.zh, n.dataset.en);

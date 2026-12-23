@@ -1,14 +1,19 @@
 "use strict";
 
-// Interactive device state is distinct from the recorded API evidence. These
-// labels never become speaker IDs in the local voice room or in EverOS.
+// Interactive device state is distinct from the recorded API evidence.
+// Adapts automatically to each scene's real modality:
+//   - drive / robot (voiceprint): 2-speaker isolated simulation (Maya vs Jules)
+//   - glasses (egocentric video): personal AR glasses trial with local video/photo upload + 3D garage sync
+//   - pc (workspace context): personal cross-session bookmark & slide resume trial
 const deviceTrial = (() => {
   const records = new Map();
   const fields = $("#fields"), submit = $("#commitTrial"), edit = $("#editTrial");
   const reset = $("#resetTrial"), prior = $("#prior"), hint = $("#previewHint");
   let active = false, key, draft, phase, moving = false;
-  const owner = () => ["Maya", "Jules"][clip];
-  const toKey = () => scene + ":" + clip;
+
+  const isSingleOwner = () => cases[scene]?.modality !== "voiceprint";
+  const owner = () => isSingleOwner() ? t("我的设备", "My device") : ["Maya", "Jules"][clip];
+  const toKey = () => scene + ":" + (isSingleOwner() ? "self" : clip);
   const heading = text => { $("#task").textContent = text; };
   const zoneName = zone => [t("左侧", "Left"), t("中间", "Center"), t("右侧", "Right")][zone];
   const floorName = data => "B" + data.floor + " · " + String(data.bay).padStart(2, "0");
@@ -59,7 +64,7 @@ const deviceTrial = (() => {
 
   function parking() {
     selectors(t("停车楼层", "Parking level"), ["B1", "B2", "B3", "B4"],
-      draft.floor-1, i => { draft.floor = i+1; display(); });
+      draft.floor - 1, i => { draft.floor = i + 1; display(); });
     const label = element("label", t("车位号", "Space number"));
     label.htmlFor = "bay";
     const input = element("input", "");
@@ -75,59 +80,89 @@ const deviceTrial = (() => {
     fields.append(label, input);
     selectors(t("最近的电梯", "Nearest elevator"), [t("东侧", "East"), t("西侧", "West")],
       draft.east ? 0 : 1, i => { draft.east = i === 0; display(); });
-    const photo = element("input", "");
-    photo.type = "file";
-    photo.accept = "image/jpeg,image/png,image/webp";
-    photo.id = "bayPhoto";
-    const attach = element("button", ""), image = document.createElement("img");
+
+    // Supports BOTH local video clips (MP4 / WebM / MOV) AND parking photos!
+    const mediaInput = element("input", "");
+    mediaInput.type = "file";
+    mediaInput.accept = "video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp";
+    mediaInput.id = "bayPhoto";
+    const attach = element("button", "");
+    const image = document.createElement("img");
+    const vid = document.createElement("video");
+    vid.muted = true; vid.loop = true; vid.playsInline = true;
     attach.type = "button";
     attach.className = "text-link";
-    image.alt = t("车位照片", "Parking photo");
-    function refreshPhoto() {
-      attach.textContent = draft.photo ? t("移除照片", "Remove photo") : t("附上车位照片（可选）", "Attach parking photo (optional)");
-      image.hidden = !draft.photo;
-      if (draft.photo) image.src = draft.photo;
-      else image.removeAttribute("src");
+    image.alt = t("车位画面", "Parking frame");
+    function refreshMedia() {
+      const hasMedia = Boolean(draft.photo);
+      attach.textContent = hasMedia
+        ? t("移除本地素材", "Remove clip / photo")
+        : t("导入第一视角视频或照片（可选）", "Attach POV video or photo (optional)");
+      image.hidden = !hasMedia || draft.mediaKind === "video";
+      vid.hidden = !hasMedia || draft.mediaKind !== "video";
+      if (hasMedia && draft.mediaKind === "video") {
+        vid.src = draft.photo;
+        vid.play().catch(() => {});
+        image.removeAttribute("src");
+        window.povPlayer?.setCustomMedia(draft.photo, "video");
+      } else if (hasMedia) {
+        image.src = draft.photo;
+        vid.pause();
+        vid.removeAttribute("src");
+        window.povPlayer?.setCustomMedia(draft.photo, "image");
+      } else {
+        image.removeAttribute("src");
+        vid.pause();
+        vid.removeAttribute("src");
+        window.povPlayer?.setCustomMedia(null, null);
+      }
     }
     attach.onclick = () => {
-      if (!draft.photo) return photo.click();
+      if (!draft.photo) return mediaInput.click();
       discardPhoto();
       draft.photo = null;
-      refreshPhoto();
+      draft.mediaKind = null;
+      refreshMedia();
     };
-    photo.onchange = async () => {
-      const file = photo.files[0];
+    mediaInput.onchange = async () => {
+      const file = mediaInput.files[0];
       if (!file) return;
-      photo.value = "";
+      mediaInput.value = "";
       const context = draft;
-      const error = t("请使用 10 MB 以内的 JPEG、PNG 或 WebP 图片。", "Use a JPEG, PNG or WebP under 10 MB.");
-      if (file.size > 10485760 || !["image/jpeg","image/png","image/webp"].includes(file.type)) {
+      const isVid = /^video\/(mp4|webm|quicktime)$/.test(file.type);
+      const isImg = /^image\/(jpeg|png|webp)$/.test(file.type);
+      const error = t("请使用 30 MB 以内的 MP4/WebM 视频或 10 MB 以内的图片。", "Use an MP4/WebM video under 30 MB or a JPEG/PNG/WebP under 10 MB.");
+      if ((!isVid && !isImg) || file.size > (isVid ? 31457280 : 10485760)) {
         prior.textContent = error;
         return;
       }
-      const test = new Image();
-      test.src = URL.createObjectURL(file);
+      const url = URL.createObjectURL(file);
       submit.disabled = true;
       try {
-        await test.decode();
-        if (draft !== context || phase !== "edit" || !photo.isConnected) return URL.revokeObjectURL(test.src);
+        if (isImg) {
+          const test = new Image();
+          test.src = url;
+          await test.decode();
+        }
+        if (draft !== context || phase !== "edit" || !mediaInput.isConnected) return URL.revokeObjectURL(url);
         discardPhoto();
-        draft.photo = test.src;
+        draft.photo = url;
+        draft.mediaKind = isVid ? "video" : "image";
         prior.textContent = "";
-        refreshPhoto();
+        refreshMedia();
       } catch {
-        URL.revokeObjectURL(test.src);
+        URL.revokeObjectURL(url);
         if (draft === context) prior.textContent = error;
       } finally {
         if (draft === context) submit.disabled = false;
       }
     };
-    photo.hidden = true;
+    mediaInput.hidden = true;
     const row = element("div", "");
     row.className = "photo-row";
-    row.append(attach, photo, image);
+    row.append(attach, mediaInput, image, vid);
     fields.append(row);
-    refreshPhoto();
+    refreshMedia();
   }
   function discardPhoto() {
     if (draft?.photo && draft.photo !== records.get(key)?.photo) URL.revokeObjectURL(draft.photo);
@@ -142,18 +177,18 @@ const deviceTrial = (() => {
     const slide = element("div", "");
     slide.className = "slide";
     function showPage() {
-      const [title, text] = pages[draft.page-6];
+      const [title, text] = pages[draft.page - 6];
       if (phase === "recalled") heading(summary());
       slide.replaceChildren(element("small", t("发布评审 · 示例", "Release review · Example") + "  /  0" + draft.page),
         element("h3", title), element("p", text));
       display();
     }
     fields.append(slide);
-    selectors(t("跳转到页", "Go to slide"), ["06", "07", "08"], draft.page-6, i => { draft.page = 6+i; showPage(); });
+    selectors(t("跳转到页", "Go to slide"), ["06", "07", "08"], draft.page - 6, i => { draft.page = 6 + i; showPage(); });
     showPage();
   }
   function arm() {
-    selectors(t("选择样件落点", "Choose a drop zone"), [0,1,2].map(zoneName), draft.zone,
+    selectors(t("选择样件落点", "Choose a drop zone"), [0, 1, 2].map(zoneName), draft.zone,
       i => { draft.zone = i; display(); });
     fields.append(element("p", t("从中央上料位夹取样件，抬高后转向目标托盘，再下降松爪。仅预览运动路径。", "The gripper lifts the part from the feeder, turns to the selected tray and lowers it before releasing. Simulation only.")));
   }
@@ -168,14 +203,24 @@ const deviceTrial = (() => {
   function display() {
     const art = cases[scene].device;
     if (phase === "later") {
-      draw(art,-1,"");
-      hint.textContent = t("等待找回 ", "Waiting for ") + owner() + t(" 的记录", "’s record");
+      draw(art, -1, "");
+      hint.textContent = isSingleOwner()
+        ? t("数小时后 · 等待从 EverOS 召回", "Hours later · Ready to recall")
+        : t("等待找回 ", "Waiting for ") + owner() + t(" 的记录", "’s record");
       return;
     }
-    if (scene === "drive") draw(art,(draft.degrees-17)/5.5, draft.degrees + " °C");
-    if (scene === "glasses") draw(art,draft.bay ? 1 : -1,draft.bay ? floorName(draft) : "");
-    if (scene === "pc") draw(art,draft.page-6,String(draft.page));
-    if (scene === "robot") draw(art,draft.zone,zoneName(draft.zone));
+    if (scene === "drive") draw(art, (draft.degrees - 17) / 5.5, draft.degrees + " °C");
+    if (scene === "glasses") {
+      draw(art, draft.bay ? 1 : -1, draft.bay ? floorName(draft) : "");
+      window.povPlayer?.setMeta({
+        level: "B" + draft.floor,
+        bay: String(draft.bay || 18).padStart(2, "0"),
+        isEast: draft.east,
+        isEnglish: english,
+      });
+    }
+    if (scene === "pc") draw(art, draft.page - 6, String(draft.page));
+    if (scene === "robot") draw(art, draft.zone, zoneName(draft.zone));
     hint.textContent = summary();
   }
   function move() {
@@ -196,7 +241,7 @@ const deviceTrial = (() => {
     discardPhoto();
     key = toKey();
     const data = SpeakerMemory.describe(result.hit.summary);
-    const initial = {...data, avoid: data.detail.includes("避开高速"), vent: data.detail.includes("座椅通风")};
+    const initial = {...data, avoid: data.detail.includes("避开高速"), vent: data.detail.includes("座椅通风"), mediaKind: null};
     draft = {...(records.get(key) || initial)};
     phase = records.has(key) ? "later" : "edit";
     render();
@@ -209,43 +254,59 @@ const deviceTrial = (() => {
     submit.disabled = edit.disabled = false;
     edit.hidden = !records.has(key);
     reset.hidden = !records.has(key);
-    $("#sampleLabel").textContent = t("设备模拟 · 手动选人", "Simulation · Manual selection");
+    $("#sampleLabel").textContent = isSingleOwner()
+      ? t("交互体验 · 仅当前页面", "Interactive trial · This page only")
+      : t("设备模拟 · 手动选人", "Simulation · Manual selection");
     $("#practiceLabel").textContent = owner() + t(" · 仅当前页面", " · This page only");
-    $("#notice").textContent = t("手动选择人物后，设置和照片只保存在当前页面，按设备和人物分开，刷新即清空。", "The simulation stores your inputs per device and speaker in this page until reload. Nothing is sent to EverOS.");
+    $("#notice").textContent = t("体验输入与本地视频/照片仅在当前页面生效，刷新即清空，不上传至任何服务器。", "Trial inputs and local videos/photos stay in this page until reload. Nothing is uploaded.");
     if (phase === "edit") {
       heading(t(...cases[scene].action));
-      ({drive:cabin, glasses:parking, pc:slides, robot:arm})[scene]();
+      ({drive: cabin, glasses: parking, pc: slides, robot: arm})[scene]();
       submit.textContent = ({
-        drive:t("记住设置", "Save settings"), glasses:t("记住车位", "Save space"),
-        pc:t("记住当前页", "Bookmark slide"), robot:t("记住落点并演示", "Save and run")
+        drive: t("记住设置", "Save settings"), glasses: t("写入视觉记忆", "Save visual memory"),
+        pc: t("记住当前页", "Save workspace"), robot: t("记住落点并演示", "Save and run")
       })[scene];
       edit.textContent = t("取消", "Cancel");
     } else if (phase === "later") {
-      heading(({drive:t("下次上车", "Next drive"), glasses:t("回来找车", "Back at the garage"),
-        pc:t("重新打开文稿", "Reopen review"), robot:t("下一件样品", "Next part")})[scene]);
-      fields.append(element("p", t("已为 " + owner() + " 保存。换个人试试，或找回刚才的记录。",
-        "Saved for " + owner() + ". Switch speakers or retrieve this record.")));
-      submit.textContent = t("找回 " + owner() + " 的记录", "Recall for " + owner());
+      heading(({drive: t("下次上车", "Next drive"), glasses: t("5 小时后回来找车", "5 hours later · Back at garage"),
+        pc: t("次日重新打开电脑", "Next morning · Reopen laptop"), robot: t("下一件样品", "Next part")})[scene]);
+      fields.append(element("p", isSingleOwner()
+        ? t("记忆已保存在当前页面。点击下方模拟跨时间找回。", "Saved in this tab. Click below to simulate recalling it later.")
+        : t("已为 " + owner() + " 保存。换个人试试，或找回刚才的记录。", "Saved for " + owner() + ". Switch speakers or retrieve this record.")));
+      submit.textContent = isSingleOwner()
+        ? t("从 EverOS 召回", "Recall memory")
+        : t("找回 " + owner() + " 的记录", "Recall for " + owner());
       edit.textContent = t("修改", "Edit");
     } else {
       heading(summary());
-      prior.textContent = t("已从本页找回 " + owner() + " 的记录。", "Retrieved " + owner() + "’s record from this page.");
+      prior.textContent = isSingleOwner()
+        ? t("已跨时间召回刚才保存的记录。", "Recalled your saved memory in this session.")
+        : t("已从本页找回 " + owner() + " 的记录。", "Retrieved " + owner() + "’s record from this page.");
       if (scene === "glasses" && draft.photo) {
-        const photo = new Image();
-        photo.alt = t("已保存的车位照片", "Saved parking photo");
-        photo.src = draft.photo;
-        fields.append(photo);
+        if (draft.mediaKind === "video") {
+          const vid = document.createElement("video");
+          vid.src = draft.photo;
+          vid.muted = true; vid.loop = true; vid.controls = true; vid.playsInline = true;
+          fields.append(vid);
+          vid.play().catch(() => {});
+        } else {
+          const photo = new Image();
+          photo.alt = t("已保存的车位画面", "Saved parking frame");
+          photo.src = draft.photo;
+          fields.append(photo);
+        }
       }
       if (scene === "pc") slides();
       submit.textContent = scene === "robot" ? t("再演示一次", "Replay move") :
-        scene === "pc" ? t("更新书签", "Update bookmark") : t("切换说话人 →", "Switch speaker →");
-      edit.textContent = scene === "pc" ? t("关闭文稿", "Close slides") : t("修改", "Edit");
+        scene === "pc" ? t("更新书签", "Update bookmark") :
+        isSingleOwner() ? t("再试一次", "Try another") : t("切换说话人 →", "Switch speaker →");
+      edit.textContent = scene === "pc" ? t("合上电脑", "Close laptop") : t("修改", "Edit");
     }
     display();
   }
 
   function change(index) {
-    if (index === clip || (active && index === 2)) return;
+    if (index === clip || (active && (index === 2 || isSingleOwner()))) return;
     clip = index;
     if (active) {
       result = SpeakerMemory.replay(samples, traces, scene, clip);
@@ -258,14 +319,12 @@ const deviceTrial = (() => {
     for (const el of [$("#recorded"), $(".player"), $("#inspect"), $('[data-clip="2"]')]) el.hidden = on;
     $("#practice").hidden = hint.hidden = !on;
     $("#cases").classList.toggle("testing", on);
-    $("#sampleLabel").textContent = t("合成语音 · 普通话", "Synthetic voices · Mandarin");
+    $("#cases").classList.toggle("single-owner", on && isSingleOwner());
     if (typeof draw === "function" && draw.setShift) {
       draw.setShift(on && window.innerWidth > 860 ? 0.24 : 0);
     }
   }
   function revealStage() {
-    // Mobile browsers often keep the tapped action in place as the panel changes.
-    // Keep the particle model in view while the user edits or runs the action.
     const stage = $("#cases .stage");
     if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({block: "start"});
   }
@@ -278,14 +337,15 @@ const deviceTrial = (() => {
   function exit() {
     if (!active) return;
     discardPhoto();
+    window.povPlayer?.setCustomMedia(null, null);
     draft = null;
     moving = false;
     fields.replaceChildren();
     prior.replaceChildren();
     heading("");
     hint.textContent = "";
-    toggle(false);
     draw.stop();
+    toggle(false);
   }
   $("#leaveTrial").onclick = () => { exit(); renderCase(); revealStage(); };
   $("#deviceForm").onsubmit = e => {
@@ -299,7 +359,10 @@ const deviceTrial = (() => {
     } else if (phase === "later") {
       draft = {...records.get(key)};
       phase = "recalled";
-    } else if (scene !== "robot") return change(1-clip);
+    } else if (scene !== "robot") {
+      if (isSingleOwner()) { phase = "edit"; }
+      else return change(1 - clip);
+    }
     render();
     revealStage();
     if (scene === "robot") move();
@@ -315,10 +378,11 @@ const deviceTrial = (() => {
     discardPhoto();
     const stored = records.get(key);
     if (stored?.photo) URL.revokeObjectURL(stored.photo);
+    window.povPlayer?.setCustomMedia(null, null);
     draft = null;
     records.delete(key);
     openForSpeaker();
-    prior.textContent = t("本人的本条记录已清空，当前显示示例值。", "Record cleared. Showing example values.");
+    prior.textContent = t("本条体验记录已清空，当前显示示例值。", "Trial record cleared. Showing example values.");
   };
   $$("[data-clip]").forEach(b => b.onclick = () => change(Number(b.dataset.clip)));
   return {get active() { return active; }, enter, exit, render};
