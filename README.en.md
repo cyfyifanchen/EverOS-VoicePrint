@@ -5,13 +5,13 @@
 </p>
 
 <p align="center">
-  <strong>One microphone, many voices.</strong><br>
-  Recognize each speaker locally, retrieve their memories by EverOS ID and answer aloud.
+  <strong>Five edge scenarios. Five ways to sense. One shared memory layer.</strong><br>
+  Voiceprint for shared mics, egocentric video for smart glasses, workspace continuity for PCs, and spatial habits for cars &amp; robots — all backed by EverOS.
 </p>
 
 <p align="center">
-  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en"><strong>Live preview ↗</strong></a> &nbsp;·&nbsp;
-  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en"><strong>5 full-screen scenes ↗</strong></a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en"><strong>3D Voice Room ↗</strong></a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en"><strong>5 Full-Screen Scenes ↗</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#reuse-in-your-own-project">Reuse modules</a> &nbsp;·&nbsp;
   <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
@@ -25,108 +25,148 @@
   </a>
 </p>
 
-[**Open the 3D particle room**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) · [**5 full-screen edge scenes**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en) · [Project handoff](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en) · [Offline devices](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html)
+[**Open the 3D particle room**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) · [**5 full-screen edge scenes**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en) · [Project handoff](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en)
 
-Choose **Ask all 3 the same question** to hear three drink preferences. The room matches features from synthetic Mandarin clips and replays [recorded EverOS results](web/room-traces.json). Personal voice and keyboard trials use temporary browser storage. Optional dictation may send audio to the browser’s speech provider.
+Choose **Ask all 3 the same question** in the 3D room to see how Lin Yue, Zhou Yan and Xiaoman recover separate preferences from one shared mic, or click **Step in · Try your voice (3s)** to test with your own voice. Automatic playback compares acoustic features from synthetic clips and replays [recorded EverOS 1.8.0 traces](web/room-traces.json). Live microphone and keyboard notes stay in the current tab; optional browser dictation may send audio to the browser’s speech provider.
 
-Preset replies use short audio clips generated with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS). Serena speaks Mandarin and Aiden speaks English. To hear a custom note, choose **Local voice** to download the [Kokoro model and runtime](docs/showcase.md#spoken-replies) (about 370 MB). The browser synthesizes the text locally without a TTS API key.
+Preset replies use short clips pre-rendered with open-source [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Serena for Mandarin, Aiden for English). To synthesize your own custom notes offline in the browser, choose **Local voice** to download the ~370 MB [Kokoro model and runtime](docs/showcase.md#spoken-replies) with no TTS API key required.
 
-## Five full-screen edge memory scenes
+<br>
 
-In the [five full-screen edge scenes](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en), each device uses the sensory modality that fits its real-world context: voiceprint isolation for shared hardware, first-person video keyframes for personal AR glasses, and cross-session workspace continuity for a personal workstation. Press `1–5` to switch scenes, `Space` to play, and drag any 3D canvas to orbit with auto-dimming HUD.
+## Five scenarios, five modalities, one memory layer
 
-| Full-screen scene | Real-world modality | End-to-end memory loop |
-| --- | --- | --- |
-| [**01 Voiceprint**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) | Shared mic · Voiceprint | Same question (“What did I agree to follow up on?”) → Maya recalls Android crash tracking, Jules recalls install-path comparison, Guest skips search |
-| [**02 Shared car**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) | Voiceprint + Cabin state | Shared family EV → Maya restores 21 °C ventilated seats + scenic HUD route; Jules restores 23 °C fan 1 + expressway HUD |
-| [**03 Smart glasses**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses) | Egocentric video · Multimodal | No voiceprint needed → 09:14 drive-in, 09:16 OCR locks `B2·18` + East Elevator into EverOS, 14:30 projects 3D AR walking path (supports local MP4/WebM/photo upload) |
-| [**04 PC**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc) | Workspace context · Cross-session | Signed-in personal laptop → Yesterday 18:40 writes Slide 06 + open task; Today 09:30 pulls Slide 06 into focus (click 3D slides directly to switch) |
-| [**05 Robot arm**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot) | Voiceprint + Spatial handoff | Shared lab bench → Switch Maya/Jules or click left/right trays directly in 3D to watch the 60fps IK arm transfer the part |
+Real hardware does not share one interaction pattern. Shared rooms and shared cars rely on **voiceprint** to separate speakers; personal smart glasses capture **egocentric video keyframes** automatically without a spoken command; a signed-in laptop already knows who you are and tracks **cross-session workspace context**; a shared robot arm links **voiceprint to physical placement habits**. Five very different inputs, all converging on the same memory layer underneath.
 
-Open **How the result was found** to inspect the recorded EverOS 1.8.0 `add`, `flush`, and `search` payloads (`sender_id` → `extracted` → `user_id`). Use each scene’s trial drawer to customize settings or upload a local video/photo — trial edits stay in your current tab and are never uploaded.
-
-| Experience | What runs |
-| --- | --- |
-| [Sample replay](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en) | The browser matches precomputed acoustic features from synthetic Mandarin clips. It selects [recorded requests and responses](web/everos-traces.json) from EverOS Open Source 1.8.0. The script supplies the text, with verbatim summaries. |
-| [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#studio) | Select a speaker or enroll up to three voices, review the text and submit it. On GitHub Pages the notes stay in page memory until reload. Optional dictation may send audio to the browser’s speech provider. |
-| [Local live trial](#quick-start) | Use the same UI with a temporary EverOS server. It writes, extracts and searches your own notes using verbatim summaries and keyword search. No model key is needed. |
-| [Full voice room](#the-coffee-test) | CAM++ and FunASR run on your computer. Connect EverOS Cloud or a self-hosted server for persistent memory. |
-
-[Reproduce the runs](docs/showcase.md) · [Sample decision record](examples/decision.md)
-
-## A release review
-
-**Should the Android rollout go beyond 10%?** Jules reports a crash rate of **0.7%**. The team requires **less than 0.5% for 24 hours**. Maya pauses the rollout. Priya takes the next shift.
+Explore all five in the [full-screen 3D showcase](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en) on desktop or mobile (`1–5` switches scenes, `Space` plays/pauses, dragging any 3D canvas auto-dims the HUD; click any visual below to jump straight into that scene):
 
 <table>
 <tr>
-<td width="50%" valign="middle">
+<td width="42%" valign="middle">
 
-### Who said what?
+### 01 · Voiceprint (Shared Mic)
 
-As Maya, Jules and Priya take turns, the room lights up the speaker and pairs each transcript with their EverOS ID.
+**Modality**: Local speaker matching + `user_id` scoped recall
 
-[Run a meeting](docs/handoff.md#use-your-own-meeting)
+Two colleagues share a meeting microphone and ask “What did I agree to follow up on?” Maya recalls Android crash tracking, Jules recalls install-path verification, and an **unenrolled guest** skips search cleanly.
 
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/meeting.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/meeting.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/meeting.gif" width="100%" alt="The active speaker switches from Maya to Jules to Priya as three statements appear with separate IDs."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### What did Jules report?
-
-Switch from **In session** to **After extraction**. Open Jules’s episode to find the 0.7% crash rate he reported.
-
-[Trace the memory](docs/handoff.md#where-the-evidence-comes-from)
+[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release)
 
 </td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/memory.gif" width="100%" alt="Compare Jules’s session buffer with the extracted episode and its supporting fact."></picture></a>
+<td width="58%" valign="middle">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v5.webp" width="100%" alt="01 Voiceprint full-screen 3D meeting room with Maya, Jules and an unenrolled guest.">
+  </a>
 </td>
 </tr>
 <tr>
-<td width="50%" valign="middle">
+<td width="42%" valign="middle">
 
-### What should Priya test?
+### 02 · Smart Cockpit (Voiceprint + Cabin)
 
-An agent caught the last crash on a clean install. Cite the policy and export Priya’s next test and review time as Markdown.
+**Modality**: Driver voiceprint + climate &amp; route state
 
-[Read the decision](examples/decision.md)
+One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C ventilated seats + curved scenic AR-HUD, or Jules’s 23 °C fan 1 + expressway lane guidance.
+
+[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive)
 
 </td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/decision.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/decision.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/decision.gif" width="100%" alt="Cite the Android policy in the handoff, review Priya’s next check and download the Markdown record."></picture></a>
+<td width="58%" valign="middle">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-v6.webp" width="100%" alt="02 Smart cockpit full-screen 3D scene showing 21 C ventilated scenic center screen and windshield AR-HUD.">
+  </a>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### 03 · Smart Glasses (Egocentric Video)
+
+**Modality**: Continuous first-person video — no voiceprint or manual photo
+
+09:14 drive into the garage; 09:16 visual OCR locks pillar `B2·18` and the East Elevator sign into EverOS; 14:30 projects a 3D holographic walking route right out of the AR lens. Click the top-right POV monitor to replay, or attach your own MP4/WebM/photo.
+
+[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses)
+
+</td>
+<td width="58%" valign="middle">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v6.webp" width="100%" alt="03 Smart glasses full-screen 3D scene with golden waveguide cone projecting a B2-18 garage hologram and live POV OCR monitor.">
+  </a>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### 04 · Desktop PC (Workspace Context)
+
+**Modality**: Signed-in workstation — cross-session continuity
+
+Close the laptop at 18:40 on Slide 06; reopen the next morning at 09:30 and EverOS pulls Slide 06 and your open check right back into focus. Click floating 3D slides `06 / 07 / 08` directly to switch threads.
+
+[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc)
+
+</td>
+<td width="58%" valign="middle">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-v6.webp" width="100%" alt="04 Desktop PC full-screen 3D scene with chamfered laptop and floating spatial slides 06, 07, 08.">
+  </a>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### 05 · Embodied Robot Arm (Spatial Handoff)
+
+**Modality**: Voiceprint + physical bench placement habits
+
+Two engineers share a robotic workcell. Switch Maya/Jules or click the left/right bench pads directly in 3D to watch the 60fps IK arm pick and place the specimen clear of the optical analyzer or next to the test fixture.
+
+[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot)
+
+</td>
+<td width="58%" valign="middle">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-v6.webp" width="100%" alt="05 Embodied robot arm full-screen 3D scene transferring a specimen onto the left tray clear of the optical analyzer.">
+  </a>
 </td>
 </tr>
 </table>
 
-The desktop preview and clips show the app with fictional data. The timeline illustrates one possible extraction.
+Open **How the result was found** at the bottom left of any scene to inspect the recorded EverOS 1.8.0 `add / flush / search` payloads (`sender_id` → `extracted` → `user_id`). Use each scene’s trial drawer to customize climate, upload a local video/photo, switch slides, or rehearse arm transfers — trial edits stay in your current tab and are never uploaded.
 
-[Try live preview ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html) · [Walkthrough](docs/handoff.md#try-the-example) · [Video](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4) · [Full animation](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff.gif)
+| Experience | What runs &amp; data scope |
+| --- | --- |
+| [5 Full-Screen Scenes](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en) | Matches precomputed acoustic features in-browser against [recorded EverOS 1.8.0 traces](web/everos-traces.json), alongside procedural egocentric video and cross-session workspace replay. |
+| [Try your voice (Studio)](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#studio) | Select a speaker or enroll up to three voices and test custom notes. On GitHub Pages, notes stay in page memory until reload. |
+| [Local live EverOS](#quick-start) | One `uv run` command starts a real temporary EverOS 1.8.0 server for live write, extraction, and keyword search. Temp data clears on exit. |
+| [Full voice room](#the-coffee-test) | Runs local CAM++ voiceprint and FunASR offline transcription connected to EverOS Cloud or a self-hosted server. |
+
+> The standalone offline simulation page [web/devices.html](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) remains available for importing live transcripts from the local voice room (see [Gallery](docs/gallery.md#four-devices-one-voice)). [Reproduce the runs](docs/showcase.md) · [Sample decision record](examples/decision.md)
 
 <br>
 
 ## Quick start
 
-EverOS Voiceprint runs on **Windows, macOS and Linux**. The clone includes the interactive examples. [Screenshots and videos](docs/gallery.md) stay on GitHub Releases.
+Runs on **Windows, macOS and Linux**. Cloning gives you the full interactive codebase; demo media lives on GitHub Releases to keep git fast.
 
 ```bash
 git clone --depth 1 https://github.com/cyfyifanchen/EverOS-VoicePrint.git
 cd EverOS-VoicePrint
 ```
 
-**Try live EverOS locally.** With [uv](https://docs.astral.sh/uv/) installed, run this command in the repository.
+### Option A · Live EverOS locally in 30 seconds (no model key needed)
+
+With [uv](https://docs.astral.sh/uv/) installed:
 
 ```bash
 uv run scripts/capture_showcase.py --serve
 ```
 
-Open [the local trial](http://127.0.0.1:8766/?lang=en#studio). Save one preference for A and another for B. Ask the same question with both. Only this tab’s **Try your voice** view uses live EverOS. The five sample scenes still replay the published traces. Stop with Ctrl+C to remove the temporary store. Use the full voice room below for offline transcription and persistent storage.
+Open [http://127.0.0.1:8766/?lang=en#studio](http://127.0.0.1:8766/?lang=en#studio), save a preference for A and another for B, then ask both the same question against a live EverOS 1.8.0 instance. Press `Ctrl+C` to stop and clean up temporary data.
 
-**Run the voice room.** Install **Git** and **64-bit Python 3.11** with `venv` and pip. Use **Chrome or Edge** with a microphone or a single-speaker WAV file.
+### Option B · Full local voice room (CAM++ + FunASR + persistent EverOS)
+
+Install **Git**, **64-bit Python 3.11** (with `venv` and `pip`), and use **Chrome or Edge**. For Mandarin transcription, copy `.env.example` to `.env` and set `ASR_MODEL=paraformer-zh` (keep `ASR=on`).
 
 | Operating system | Terminal | Start Voiceprint |
 | --- | --- | --- |
@@ -134,13 +174,9 @@ Open [the local trial](http://127.0.0.1:8766/?lang=en#studio). Save one preferen
 | macOS on Apple silicon | Terminal | `./run.sh` |
 | Linux x86-64 | Bash | `./run.sh` |
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765) and wait for **Voiceprint** and **Transcription** to finish loading. Use `Ctrl+C` to stop the service.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and wait for **Voiceprint** and **Transcription** to finish loading. First launch creates `.venv`, installs CPU dependencies, fetches 3D-Speaker and caches ~2 GB of speech models; subsequent launches reuse the cache.
 
-**First launch** creates `.venv` and a missing `.env`, installs CPU dependencies, fetches 3D-Speaker and downloads roughly 2 GB of speech models. Later launches reuse the local environment and cached models.
-
-With **EverOS offline**, you can enroll voices, transcribe turns and draft a local handoff. To retrieve real history, [connect a backend](#where-your-data-goes). See [how to run a meeting](docs/handoff.md#use-your-own-meeting) or start with [two voices and a microphone](#the-coffee-test).
-
-[Platform notes and checks](docs/guide.md#platforms) · [Choose a Python version](docs/guide.md#setup) · [Troubleshooting](docs/guide.md#troubleshooting)
+With **EverOS offline**, you can enroll voices, transcribe turns and draft local handoffs. To retrieve persistent history, [connect a backend](#where-your-data-goes). [Platform notes](docs/guide.md#platforms) · [Troubleshooting](docs/guide.md#troubleshooting)
 
 <br>
 
@@ -150,10 +186,10 @@ Every core backend client and frontend engine in this repo is modular and build-
 
 | Module | Dependencies | What it does | Drop-in usage |
 | --- | --- | --- | --- |
-| [`server/everos.py`](server/everos.py) | `requests` | Production EverOS v2 client for Cloud & self-hosted (`add / flush / search / working / knowledge`) with strict receipt checks | `client = EverOS(base_url, api_key, "/api/v2", "app", "proj")` then `client.add(...)` / `client.search(user_id, query)` |
+| [`server/everos.py`](server/everos.py) | `requests` | Production EverOS v2 client for Cloud &amp; self-hosted (`add / flush / search / working / knowledge`) with strict receipt checks | `client = EverOS(base_url, api_key, "/api/v2", "app", "proj")` then `client.add(...)` / `client.search(user_id, query)` |
 | [`server/voiceprint.py`](server/voiceprint.py) | `torch`, `torchaudio`, `3D-Speaker` | Local 192-dim CAM++ speaker embedding extractor + energy-gated VAD (`speech_region`) | `vp = Voiceprint(repo_dir, model_id); emb = vp.embed(wav_16k)` |
 | [`web/voice-engine.js`](web/voice-engine.js) + [`web/memory.js`](web/memory.js) | **Zero** (vanilla JS) | Browser acoustic feature extractor + threshold/margin cosine matcher and strict ownership filter | `VoiceprintEngine.extractVoiceprint(pcm, sr)` → `SpeakerMemory.match(emb, profiles)` |
-| [`web/optical-stage.js`](web/optical-stage.js) + [`web/device-art.js`](web/device-art.js) | **Zero** (raw WebGL) | Volumetric light shafts, optical DoF bokeh, and normal-lit sculptural point-cloud engine (3-speaker room + 4 device worlds) | `OpticalStage.createRoomStage(canvas, labelsEl)` or `deviceArt(canvas, onPick)` |
+| [`web/optical-stage.js`](web/optical-stage.js) + [`web/device-art.js`](web/device-art.js) | **Zero** (raw WebGL) | Volumetric light shafts, optical DoF bokeh, and normal-lit sculptural point-cloud engine (3-speaker room + 4 device worlds) | `OpticalStage.createRoomStage(canvas, labelsEl)` or `deviceArt(canvas, null, {onPick})` |
 | [`web/pov-video.js`](web/pov-video.js) | **Zero** (Canvas 2D) | First-person garage video stream + OCR lock reticle + local MP4/WebM/photo switcher | `PovVideo.createPovPlayer(canvas, {video, img})` |
 
 ```python
@@ -168,158 +204,49 @@ hits = everos.search("001", "What are my driving settings?", top_k=3)
 
 <br>
 
-## The coffee test
+## A release review
 
-Two people share a microphone and ask the same question. Start with [Cloud or Open Source](#where-your-data-goes) for recall. Get everyone’s permission to record. Speak one at a time, with a short pause between turns.
+**Should the Android rollout go beyond 10%?** Jules reports a **0.7%** crash rate, while team policy requires **below 0.5% for 24 hours**. Maya holds the rollout and Priya takes the next shift.
 
-**[Watch EverOS save and recall two coffee orders · 27 s · Mandarin audio](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin says she likes hot lattes. Zhou prefers iced Americanos. At **0:08**, see [both transcripts](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/saved-to-everos.webp) saved under separate speaker IDs. At **0:11**, listen as they ask the same question.
+<p align="center">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-en-v3.webp" width="960" alt="Project handoff view pairing the 3D particle room and speaker turns with working memory, episodic memory, profile, knowledge base, and agent memory.">
+  </a>
+</p>
 
-The Mandarin video uses synthetic voices and [recorded writes and searches](docs/data-flow.md#verification) from EverOS Open Source. A local test extractor kept each transcript verbatim. The GIFs below use simulated input and responses to show the same two orders in English.
+- **Who said what**: Click Maya, Jules, or Priya’s turn to illuminate that speaker in the 3D room with their EverOS user ID.
+- **In session → After extraction**: Flip the timeline toggle to compare buffered conversation lines against extracted episodes, atomic facts (0.7% crash rate), and personal profiles.
+- **Cite and export**: Inspect team release policy and prior agent cases, cite a rule straight into the editable decision draft, and download a clean Markdown handoff.
 
-<table>
-<tr>
-<td width="50%" valign="middle">
-
-### 1. Enroll a voice
-
-Open **Enroll / Upload audio**. Enter Lin Yue and ID `001`. Select **Record 8 s** and speak naturally. The sample sentence is optional. Repeat for Zhou Yan with ID `002`.
-
-[How guest profiles work](docs/guide.md#guest-profiles)
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/enroll.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/enroll.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/enroll.gif" width="100%" alt="Enroll Lin Yue with ID 001 and confirm the new voiceprint."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 2. Remember two preferences
-
-Choose **Remember** and **Start listening**. Lin says “My favorite coffee is a hot latte.” Zhou says “My favorite coffee is an iced Americano.”
-
-[Check each write](docs/data-flow.md#follow-one-turn)
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/remember.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/remember.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/remember.gif" width="100%" alt="Lin and Zhou take turns. Their coffee preferences appear on separate cards."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### 3. Extract once, then ask twice
-
-Select **Extract memories**. Once indexing finishes, switch to **Ask** with **Voice on**. Both speakers ask “What is my favorite coffee?” Listen for two different answers.
-
-[Compare the results](docs/data-flow.md#verification)
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/ask.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/ask.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/ask.gif" width="100%" alt="The same question retrieves a hot latte for Lin and an iced Americano for Zhou."></picture></a>
-</td>
-</tr>
-</table>
-
-Allow microphone access when prompted. The app checks for new memories five seconds after you select **Extract memories**. If indexing is still running, wait and select **Refresh**.
-
-### Spoken replies
-
-**Ask** speaks the top matching memory using a local English or Mandarin voice. Simple preferences become short replies. Other results are read as excerpts. With a successful search but no match, you’ll hear “I don’t have that memory yet.” **Remember** stays silent.
-
-- Leave the mic on for another question. With echo cancellation active, you can interrupt by speaking. **Stop reply** or **Esc** stops playback and keeps listening. **Replay** repeats the answer. Click **Voice on** to mute automatic replies.
-- If playback is unavailable, read the answer on screen. Install a local voice for the answer’s language, reopen the browser and try again. In a shared room, use headphones or mute replies before asking about personal details.
-- No additional key is needed for readback. To generate a conversational answer from several memories, [connect an optional reply model](docs/guide.md#reply-model). The model receives the question, limited follow-up context and up to three matching summaries. **Voice off** mutes audio only.
-
-Check **EverOS request** after each turn. In **Remember**, `messages[0].sender_id` should change from `001` to `002`. The `accumulated` response confirms receipt. Extraction may still be pending. In **Ask**, look for the corresponding `user_id` on each search. Questions do not become new preferences. Select **Stop listening** to release the microphone.
-
-<details>
-<summary><strong>Audio files, guests and search tips</strong></summary>
-
-- For enrollment, upload a WAV with at least 3 seconds of audio and 1.5 seconds of speech. For a conversation, use **Upload a WAV for one turn** with one speaker per file.
-- A sufficiently distinct voice can get a temporary profile in **Remember**. Use **Claim** to link it to a permanent ID.
-- Both statements contain “coffee” for keyword search. With Cloud hybrid search, try “What’s my usual order?”
-- The GIFs shorten recording and indexing time. [Try five speakers](docs/gallery.md#motion-studies) · [Local API](docs/guide.md#local-api)
-
-</details>
+[**Try bilingual handoff live ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en) · [Walkthrough](docs/handoff.md#try-the-example) · [Sample decision record](examples/decision.md) · [Watch video](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/handoff.mp4)
 
 <br>
 
-## Four devices, one voice
+## The coffee test
 
-This standalone version retains transcript import from the local room and the mug placement example. It pairs a manually selected speaker with a device setting, photo, slide or gesture. They do not call EverOS or control hardware.
+Once you run the local voice room and [connect EverOS Cloud or Open Source](#where-your-data-goes), two people can share one microphone and verify CAM++ voiceprint + FunASR transcription + isolated recall + spoken answers end to end.
 
-[Watch the standalone simulations · 42 seconds](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/devices.mp4)
+**[Watch the 27 s Mandarin walkthrough](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v1/voice-replies-zh.mp4)** &nbsp; Lin says she likes hot lattes; Zhou prefers iced Americanos. At **0:08**, see [both transcripts](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/saved-to-everos.webp) stored under separate speaker IDs; at **0:11**, hear each speaker ask the same question and get their own reply.
 
-Try the [standalone simulations ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/devices.html) in your browser (no install needed), open [web/devices.html](web/devices.html) offline after cloning, or choose [Device demos ↗](http://127.0.0.1:8765/devices) in the running app. Pick a temperature for **Maya** (`001`), then select **Remember** and **Recall**. Switch to **Jules** (`002`) and try a different temperature. Same question, two answers.
+1. **Enroll voices**: Expand **Enroll / Upload audio** and record 3–8 s for Lin Yue (`001`) and Zhou Yan (`002`).
+2. **Remember two preferences**: Choose **Remember**, select **Start listening**, and have each person state their order (with consent and a brief pause between speakers).
+3. **Extract once, ask twice**: Click **Extract memories**, switch to **Ask** with **Voice on**, and ask “What is my favorite coffee?”
 
 <details>
-<summary>Explore all four simulations</summary>
+<summary><strong>Spoken replies, optional reply LLM, and WAV file tips</strong></summary>
 
-<table>
-<tr>
-<td width="50%" valign="middle">
+- **Spoken replies &amp; barge-in**: **Ask** reads the top match aloud using a local voice; **Remember** stays quiet. With echo cancellation active, interrupt by speaking or press `Esc` / **Stop reply**. Short follow-ups from the same speaker within 90 s automatically carry the previous question.
+- **Optional reply model**: Only EverOS is needed for summary readback. To synthesize natural answers across multiple memories, point `.env` at any Chat Completions endpoint (e.g. local Ollama) and restart:
 
-### Smart cockpit
+```dotenv
+REPLY_BASE_URL=http://127.0.0.1:11434/v1
+REPLY_MODEL=your_model_name
+REPLY_API_KEY=
+```
 
-*“I like it like this.”*
-
-Maya taps the climate controls until the cabin feels right. The cockpit pairs her words with the temperature on the display. When Jules takes the wheel, he can recall his own setting.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-cockpit.gif" width="100%" alt="The smart cockpit recalls 19 °C for Maya and 23 °C for Jules on the same center display."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Smart glasses
-
-*“Remember where I parked.”*
-
-Choose the level and space shown on the parking sign. You can pair a photo with that label by hand and pull up both on the way back.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-glasses.gif" width="100%" alt="The smart glasses demo recalls the parking level and space saved for this speaker."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### On a PC
-
-*“Let’s pick this up tomorrow.”*
-
-Save the open presentation and the current slide together. The next morning, ask where you left off.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-pc.gif" width="100%" alt="A presenter finds the slide they were reviewing the day before."></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### A robotic arm
-
-*“My mug goes here.”*
-
-Point to the left, middle or right of the desk. Preview where the arm would place your mug the next time you ask.
-
-</td>
-<td width="50%" valign="middle">
-  <a href="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/device-robot.gif" width="100%" alt="A pointing gesture marks a spot on the desk for the speaker’s mug."></picture></a>
-</td>
-</tr>
-</table>
+- **Inspecting traces &amp; WAV files**: Expand **EverOS request** after each turn to verify `sender_id` on Remember and `user_id` on Ask. Enrollment WAVs need at least 3 s total (≥1.5 s active speech). Distinct new voices in Remember create temporary guests that can later be bound via **Claim**. [Step-by-step GIF guide in Gallery](docs/gallery.md#in-the-app) · [Local API](docs/guide.md#local-api)
 
 </details>
-
-The device inputs are simulated. Each speaker has one memory per device in this tab. Reload or reset to clear them. The demo never writes to EverOS or controls hardware.
-
-**Try your own words.** In the running app, use **Remember** in the voice room with a named speaker. Then select **Use a room transcript** in the device demo. The demo reads the local room and pairs the selected transcript with a device setting. The [voice room’s usual data flow](#where-your-data-goes) still applies to the original recording.
 
 <br>
 
@@ -334,18 +261,18 @@ The device inputs are simulated. Each speaker has one memory per device in this 
   </picture>
 </a>
 
-Audio and voice embeddings stay on the computer running Voiceprint. The local registry also contains IDs and transcripts, including questions. **Choose one destination** for new memory requests.
+Raw audio and voice embeddings stay on your machine. **Choose one destination** for new memory requests:
 
 | Mode | Where the text goes | How recall works |
 | --- | --- | --- |
-| **Local preview** | Stays in `data/registry.json` | Inspect the request. There is no remote search. |
-| **[EverOS Cloud](docs/data-flow.md#everos-cloud)** | Voiceprint sends text and metadata to `api.evermind.ai` with your Cloud key. | Hybrid search combines keywords and embeddings. |
-| **[EverOS Open Source](docs/data-flow.md#everos-open-source)** | Voiceprint calls your server. EverOS writes local Markdown and may send text to your configured model provider. | Keyword search works with the basic setup. Enable embeddings for hybrid search. |
+| **Local preview** | Stays in `data/registry.json` | Inspect the request payload with no remote search. |
+| **[EverOS Cloud](docs/data-flow.md#everos-cloud)** | Sent to `api.evermind.ai` using your Cloud key | Hybrid search combining keywords and embeddings. |
+| **[EverOS Open Source](docs/data-flow.md#everos-open-source)** | Sent to your self-hosted server (local Markdown store) | Keyword search out of the box; hybrid search with embeddings configured. |
 
 <details>
 <summary><strong>Connect EverOS Cloud</strong></summary>
 
-Create a key in the [EverOS console](https://everos.evermind.ai). Stop Voiceprint and edit its generated `.env`. Use a dedicated test project. Replace the placeholder locally and keep the key out of Git.
+Create a key in the [EverOS console](https://everos.evermind.ai) (use a dedicated test project), stop Voiceprint and edit `.env` locally (keep keys out of Git):
 
 ```dotenv
 EVEROS_BASE_URL=https://api.evermind.ai
@@ -362,7 +289,7 @@ Restart Voiceprint and reload the page. [Check your first Cloud write](docs/data
 <details>
 <summary><strong>Connect EverOS Open Source</strong></summary>
 
-Start the [open-source server](docs/data-flow.md#everos-open-source) in a separate **Python 3.12** environment. Keep it running. Check [its health endpoint](http://127.0.0.1:8000/health), then edit Voiceprint’s `.env` in the other terminal.
+Start the [open-source server](docs/data-flow.md#everos-open-source) in a separate **Python 3.12** environment, verify [its health endpoint](http://127.0.0.1:8000/health), and edit Voiceprint’s `.env`:
 
 ```dotenv
 EVEROS_BASE_URL=http://127.0.0.1:8000
@@ -372,31 +299,29 @@ EVEROS_PROJECT_ID=default
 EVEROS_SEARCH_METHOD=auto
 ```
 
-Restart Voiceprint and reload the page. Put memory extraction credentials in the **EverOS server’s** configuration. Leave `EVEROS_API_KEY` empty for the default loopback server.
+Restart Voiceprint and reload the page. Extraction model credentials live on the EverOS server; leave `EVEROS_API_KEY` empty for loopback.
 
 </details>
-
-Check the destination at the top right and verify a response under **EverOS request**. Connecting does not automatically upload earlier local turns.
 
 ### From speech to a handoff
 
 | When you… | What happens |
 | --- | --- |
-| **Remember** | A local voice match selects the speaker ID. EverOS can buffer the transcript as working memory in that session. |
-| **Extract memories** | EverOS can turn a conversation into an episode, pull out facts and update that person’s profile. Indexing can take longer. |
-| **Ask** | A fresh voice match selects the user ID. Voiceprint presents the answer and its sources, then reads it aloud if enabled. |
-| **Open handoff → Find context** | Search current working memory and that speaker’s history. Optionally look up shared knowledge and the agent’s past cases and skills using a topic you enter. |
-| **Review handoff** | Check the evidence, cite a document and save the fields you approve as Markdown. The handoff performs no remote writes. |
+| **Remember** | A local voice match selects the speaker ID; EverOS buffers the transcript as session working memory. |
+| **Extract memories** | EverOS turns conversation turns into episodes and atomic facts, updating that speaker’s profile. |
+| **Ask** | A fresh voice match scopes search by `user_id`, displays evidence, and optionally speaks the answer. |
+| **Open handoff → Find context** | Aggregates working memory, personal history, shared knowledge topics, and past agent cases/skills. |
+| **Review handoff** | Check evidence, cite a policy, and download your approved Markdown decision record (no remote writes). |
 
-Ordinary speech never becomes a team policy or an agent run by itself. [See which records live where](docs/handoff.md#where-the-evidence-comes-from) · [Connect a library and an agent](docs/handoff.md#connect-shared-sources)
+Ordinary speech never becomes team policy or an agent skill automatically. [Storage by deployment](docs/handoff.md#storage-by-deployment) · [Connect shared sources](docs/handoff.md#connect-shared-sources)
 
 <br>
 
 ## Privacy and limits
 
-Keep this prototype on loopback. It has no sign-in or access control. A voice match can be wrong, particularly during overlapping speech. Use it to route turns, never to authenticate a person. Ambiguous matches skip writing, searching and voiceprint updates.
+Keep this prototype on loopback — it has no sign-in or access control. Voice matching can err during overlapping speech and is **for routing turns, not authentication**. Ambiguous matches automatically skip writes, searches, and voiceprint updates.
 
-**Remove** and **Clear** affect local records only. [Review storage, guest migration and deletion](docs/data-flow.md#storage-and-deletion) before using real conversations. For Mandarin transcription, set `ASR_MODEL=paraformer-zh` in `.env` and restart.
+**Remove** and **Clear** affect local records only. [Review storage, guest migration and deletion](docs/data-flow.md#storage-and-deletion) before using real conversations.
 
 [Configuration](docs/guide.md#configuration) · [Run the tests](docs/guide.md#tests) · [Implementation and verification](docs/data-flow.md#verification) · [Contributing](CONTRIBUTING.md)
 
@@ -404,13 +329,13 @@ Keep this prototype on loopback. It has no sign-in or access control. A voice ma
 
 ## Acknowledgements
 
-Thank you to the speech researchers at **Alibaba** and to the open-source contributors who made it possible to run both speech models locally.
+Thank you to the speech researchers at **Alibaba** and the open-source community for making local speaker recognition and offline ASR accessible:
 
-- [3D-Speaker](https://github.com/modelscope/3D-Speaker) provides the speaker toolkit. See [Yafeng Chen et al., *3D-Speaker-Toolkit*](https://arxiv.org/abs/2403.19971) and [Hui Wang et al., *CAM++*, Interspeech 2023](https://www.isca-archive.org/interspeech_2023/wang23ha_interspeech.html).
-- [FunASR](https://github.com/modelscope/FunASR) provides speech transcription. See [Zhifu Gao et al., *FunASR*](https://arxiv.org/abs/2305.11013). [ModelScope](https://github.com/modelscope/modelscope) distributes the [CAM++ speaker model](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) and [English Paraformer model](https://modelscope.cn/models/iic/speech_paraformer-large-vad-punc_asr_nat-en-16k-common-vocab10020).
-- [EverMind’s EverOS](https://github.com/EverMind-AI/EverOS) provides memory storage, extraction and retrieval. [PyTorch](https://github.com/pytorch/pytorch), [TorchAudio](https://github.com/pytorch/audio) and [FastAPI](https://github.com/fastapi/fastapi) power the local service.
+- [3D-Speaker](https://github.com/modelscope/3D-Speaker) ([Yafeng Chen et al., *3D-Speaker-Toolkit*](https://arxiv.org/abs/2403.19971); [Hui Wang et al., *CAM++*, Interspeech 2023](https://www.isca-archive.org/interspeech_2023/wang23ha_interspeech.html))
+- [FunASR](https://github.com/modelscope/FunASR) ([Zhifu Gao et al., *FunASR*](https://arxiv.org/abs/2305.11013)) and [ModelScope](https://github.com/modelscope/modelscope) for hosting [CAM++](https://modelscope.cn/models/iic/speech_campplus_sv_zh-cn_16k-common) and [Paraformer](https://modelscope.cn/models/iic/speech_paraformer-large-vad-punc_asr_nat-en-16k-common-vocab10020)
+- [EverMind’s EverOS](https://github.com/EverMind-AI/EverOS) for memory storage, extraction and retrieval; powered locally by [PyTorch](https://github.com/pytorch/pytorch), [TorchAudio](https://github.com/pytorch/audio) and [FastAPI](https://github.com/fastapi/fastapi)
 
-The monochrome particle room takes visual inspiration from the moving pin displays in *Man of Steel* (2013). The [WebGL scene](web/room.js) is original to this project.
+The monochrome optical particle aesthetic takes visual inspiration from the pin-display sequences in *Man of Steel* (2013). The zero-dependency WebGL engine ([`web/optical-stage.js`](web/optical-stage.js), [`web/device-art.js`](web/device-art.js), [`web/room.js`](web/room.js)) is original to this project.
 
 <br>
 
