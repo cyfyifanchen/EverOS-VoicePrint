@@ -6,15 +6,20 @@
 
 [Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) · [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) · [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses) · [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc) · [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot) · [Try your voice](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#studio)
 
-[![Voiceprint meeting and recorded EverOS result](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v5.webp)](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release)
+<a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v5.webp">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-anim-v1.webp" width="100%" alt="Voiceprint meeting and recorded EverOS result">
+  </picture>
+</a>
 
-| Live scene | 中文截图 | English screenshot |
-| --- | --- | --- |
-| [Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) | [声纹识别](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-v5.webp) | [Voiceprint](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v5.webp) |
-| [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) | [智能座舱](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-v6.webp) | [Shared car](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-v6.webp) |
-| [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses) | [智能眼镜](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-v7.webp) | [Smart glasses](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v7.webp) |
-| [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc) | [电脑](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-v6.webp) | [PC](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-v6.webp) |
-| [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot) | [具身机械臂](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-v6.webp) | [Robot arm](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-v6.webp) |
+| Live scene | 中文动态预览 | English animated preview | Still (ZH / EN) |
+| --- | --- | --- | --- |
+| [Voiceprint](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) | [声纹识别](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-anim-v1.webp) | [Voiceprint](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-anim-v1.webp) | [ZH](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-v5.webp) · [EN](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v5.webp) |
+| [Shared car](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) | [智能座舱](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-anim-v1.webp) | [Shared car](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-anim-v1.webp) | [ZH](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-v6.webp) · [EN](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-v6.webp) |
+| [Smart glasses](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses) | [智能眼镜](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-anim-v1.webp) | [Smart glasses](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-anim-v1.webp) | [ZH](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-v7.webp) · [EN](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v7.webp) |
+| [PC](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc) | [电脑](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-anim-v1.webp) | [PC](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-anim-v1.webp) | [ZH](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-v6.webp) · [EN](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-v6.webp) |
+| [Robot arm](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot) | [具身机械臂](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-anim-v1.webp) | [Robot arm](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-anim-v1.webp) | [ZH](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-v6.webp) · [EN](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-v6.webp) |
 
 [Evidence and reproduction](showcase.md)
 
@@ -52,7 +57,7 @@ These recordings use sample voices and simulated inputs. Open [web/devices.html]
 
 | Bilingual live handoff (ZH) | Bilingual live handoff (EN) |
 | --- | --- |
-| [![发布交接单中文版](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-zh-v3.webp)](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=zh) | [![Project handoff English](https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-en-v3.webp)](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en) |
+| <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=zh"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-zh-v3.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-zh-anim-v1.webp" alt="发布交接单中文版"></picture></a> | <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-en-v3.webp"><img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-en-anim-v1.webp" alt="Project handoff English"></picture></a> |
 
 | In session | After extraction | Decision |
 | --- | --- | --- |

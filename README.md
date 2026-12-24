@@ -21,7 +21,10 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v4.webp" width="960" alt="林月、周言、小满站在全屏光学粒子声场中，当前说话人林月亮起香槟金色光雾并召回热拿铁记忆。">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-v4.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-zh-anim-v1.webp" width="960" alt="林月、周言、小满站在全屏光学粒子声场中，轮流问同一句「我平时喝什么？」时各自点亮香槟金色光束并按声纹 ID 隔离召回偏好。">
+    </picture>
   </a>
 </p>
 
@@ -37,7 +40,7 @@
 
 把 AI 放进真实硬件后，五个场景根本不该共用同一种交互入口：多人共用的设备靠**声纹**分清归属，个人穿戴靠**第一视角视频**自动捕捉关键帧，已登录的电脑靠**跨会话上下文**续接进度，机械臂把**声纹与空间摆放习惯**绑在一起。入口各不相同，底层都落在同一件事——把记忆写对人、在需要的时候准确召回。
 
-打开[五大全屏场景](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html)即可在桌面端和手机端直接互动（按数字键 `1–5` 切场景、`Space` 播放、拖拽画布旋转时界面自动淡化；点击任意截图直接进入对应全屏 3D 场景）：
+打开[五大全屏场景](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html)即可在桌面端和手机端直接互动（按数字键 `1–5` 切场景、`Space` 播放、拖拽画布旋转时界面自动淡化；点击任意动态预览直接进入对应全屏 3D 场景）：
 
 <table>
 <tr>
@@ -54,7 +57,10 @@
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#release">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-v5.webp" width="100%" alt="01 声纹识别全屏 3D 粒子会议室：Maya、Jules 与未登记访客按声纹隔离检索。">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-v5.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-anim-v1.webp" width="100%" alt="01 声纹识别全屏 3D 粒子会议室动态演示：Maya、Jules 与未登记访客按声纹隔离检索。">
+    </picture>
   </a>
 </td>
 </tr>
@@ -72,7 +78,10 @@
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#drive">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-v6.webp" width="100%" alt="02 智能座舱全屏 3D 场景：中控屏显示 21°C 座椅通风避开高速，前挡风玻璃投射 AR-HUD 弯曲景观路。">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-v6.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-anim-v1.webp" width="100%" alt="02 智能座舱全屏 3D 动态演示：Maya 21°C 景观避高速与 Jules 23°C 高速优先 AR-HUD 实时切换。">
+    </picture>
   </a>
 </td>
 </tr>
@@ -90,7 +99,10 @@
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#glasses">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-v7.webp" width="100%" alt="03 智能眼镜全屏 3D 场景：右镜片投射黄金光锥到 B2·18 立体车库，右上角实时展示第一视角实景视频流与帧同步 OCR 追踪框。">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-v7.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-anim-v1.webp" width="100%" alt="03 智能眼镜全屏 3D 动态演示：09:14 实景第一视角步入地库、09:16 帧同步 OCR 锁定 B2·18 写入 EverOS、14:30 右镜片投射 3D 步行路线。">
+    </picture>
   </a>
 </td>
 </tr>
@@ -108,7 +120,10 @@
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#pc">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-v6.webp" width="100%" alt="04 桌面电脑全屏 3D 场景：三张悬浮评审幻灯片 06/07/08 展开，第 6 页被拉出聚焦。">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-v6.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-anim-v1.webp" width="100%" alt="04 桌面电脑全屏 3D 动态演示：昨日 18:40 捕获第 6 页、今日 09:30 无缝续接并在第 6/8 页工作流间切换。">
+    </picture>
   </a>
 </td>
 </tr>
@@ -126,7 +141,10 @@
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#robot">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-v6.webp" width="100%" alt="05 具身机械臂全屏 3D 场景：机械臂沿抛物线轨迹将样件放至左侧交接区，右侧检测仪与托盘标尺清晰可见。">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-v6.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-anim-v1.webp" width="100%" alt="05 具身机械臂全屏 3D 动态演示：机械臂按声纹识别沿抛物线轨迹在左侧交接区与右侧夹具间实时运送样件。">
+    </picture>
   </a>
 </td>
 </tr>
@@ -210,7 +228,10 @@ hits = everos.search("001", "我的驾驶设置是什么？", top_k=3)
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=zh">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-zh-v3.webp" width="960" alt="发布交接单界面：左侧展示 3D 粒子会议室与三人发言记录，右侧展示工作记忆、情景记忆、个人画像、团队知识库与 Agent 经验。">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-zh-v3.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-zh-anim-v1.webp" width="960" alt="发布交接单动态演示：切换「会议中」与「提取后」、展开情景记忆原子事实，并依次点选 Maya、Jules、Priya 同步点亮 3D 粒子房间与跨源记忆。">
+    </picture>
   </a>
 </p>
 

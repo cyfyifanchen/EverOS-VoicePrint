@@ -21,7 +21,10 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-en-v4.webp" width="960" alt="Lin Yue, Zhou Yan and Xiaoman standing in the full-screen optical particle voice room, with Lin Yue highlighted in warm champagne gold recalling her latte preference.">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-en-v4.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voiceprint-room-en-anim-v1.webp" width="960" alt="Lin Yue, Zhou Yan and Xiaoman standing in the full-screen optical particle voice room, asking the same question and each triggering an isolated golden recall beam.">
+    </picture>
   </a>
 </p>
 
@@ -54,7 +57,10 @@ Two colleagues share a meeting microphone and ask “What did I agree to follow 
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v5.webp" width="100%" alt="01 Voiceprint full-screen 3D meeting room with Maya, Jules and an unenrolled guest.">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v5.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-anim-v1.webp" width="100%" alt="01 Voiceprint animated 3D meeting room cycling through Maya, Jules and an unenrolled guest with isolated EverOS recall.">
+    </picture>
   </a>
 </td>
 </tr>
@@ -72,7 +78,10 @@ One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C v
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-v6.webp" width="100%" alt="02 Smart cockpit full-screen 3D scene showing 21 C ventilated scenic center screen and windshield AR-HUD.">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-v6.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-anim-v1.webp" width="100%" alt="02 Smart cockpit animated 3D scene switching between Maya's 21 C scenic AR-HUD and Jules's 23 C expressway guidance.">
+    </picture>
   </a>
 </td>
 </tr>
@@ -90,7 +99,10 @@ One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C v
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v7.webp" width="100%" alt="03 Smart glasses full-screen 3D scene with golden waveguide cone projecting a B2-18 garage hologram and photorealistic POV video with frame-locked OCR.">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v7.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-anim-v1.webp" width="100%" alt="03 Smart glasses animated 3D scene: 09:14 garage walk-in, 09:16 frame-locked OCR on pillar B2-18, and 14:30 holographic AR walking route.">
+    </picture>
   </a>
 </td>
 </tr>
@@ -108,7 +120,10 @@ Close the laptop at 18:40 on Slide 06; reopen the next morning at 09:30 and Ever
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-v6.webp" width="100%" alt="04 Desktop PC full-screen 3D scene with chamfered laptop and floating spatial slides 06, 07, 08.">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-v6.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-anim-v1.webp" width="100%" alt="04 Desktop PC animated 3D scene capturing Slide 06 at 18:40, resuming at 09:30, and switching focus to Slide 08.">
+    </picture>
   </a>
 </td>
 </tr>
@@ -126,7 +141,10 @@ Two engineers share a robotic workcell. Switch Maya/Jules or click the left/righ
 </td>
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-v6.webp" width="100%" alt="05 Embodied robot arm full-screen 3D scene transferring a specimen onto the left tray clear of the optical analyzer.">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-v6.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-anim-v1.webp" width="100%" alt="05 Embodied robot arm animated 3D scene transferring a specimen along a parabolic IK path between Maya's left tray and Jules's right fixture.">
+    </picture>
   </a>
 </td>
 </tr>
@@ -210,7 +228,10 @@ hits = everos.search("001", "What are my driving settings?", top_k=3)
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en">
-    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-en-v3.webp" width="960" alt="Project handoff view pairing the 3D particle room and speaker turns with working memory, episodic memory, profile, knowledge base, and agent memory.">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-en-v3.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/handoff-en-anim-v1.webp" width="960" alt="Animated project handoff view switching from In session to After extraction, expanding episodic facts, and cycling through Maya, Jules and Priya in the 3D room.">
+    </picture>
   </a>
 </p>
 
