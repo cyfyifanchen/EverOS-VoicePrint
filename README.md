@@ -50,9 +50,9 @@
 
 **方式**：本地声纹比对 + `user_id` 隔离检索
 
-会议室共用一支麦克风，问同一句「上次会上我负责跟进什么」：Maya 找回 Android 崩溃率，Jules 找回安装路径对比，**未登记访客**自动跳过检索不串记忆。
+会议室共用一支麦克风，问同一句「上次会上我负责跟进什么」：Maya 找回 Android 崩溃率，Jules 找回安装路径对比，**未登记访客**自动跳过检索不串记忆。内置 **VoxLock 抗叠音实听对比**，可现场对比 0 dB 两人同时插话前后的声纹与转写拆轨效果。
 
-[进入全屏体验 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#release)
+[进入全屏体验 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#release) &nbsp;·&nbsp; [抗叠音实听对比 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#release)
 
 </td>
 <td width="58%" valign="middle">
@@ -71,9 +71,9 @@
 
 **方式**：声纹辨认驾驶员 + 空调与路线偏好
 
-家人共用一辆车，开口即恢复各自习惯：Maya 切回 21 °C 座椅通风与弯曲景观避高速 AR-HUD，Jules 切回 23 °C 风量一档与高速优先车道。
+家人共用一辆车，开口即恢复各自习惯：Maya 切回 21 °C 座椅通风与弯曲景观避高速 AR-HUD，Jules 切回 23 °C 风量一档与高速优先车道。支持开启 **VoxLock 目标人声隔离**，主副驾同时说话也不串记偏好。
 
-[进入全屏体验 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#drive)
+[进入全屏体验 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#drive) &nbsp;·&nbsp; [主副驾抗串音实听 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#drive)
 
 </td>
 <td width="58%" valign="middle">
@@ -196,6 +196,19 @@ uv run scripts/capture_showcase.py --serve
 
 在 **EverOS offline** 模式下可以先试声纹录入、离线转写和本地交接单；要检索历史记忆，按下方[数据流向](#数据流向)填入 EverOS Cloud 密钥或指向本机开源版即可。[平台与测试范围](docs/guide.md#platforms) · [常见问题](docs/guide.md#troubleshooting)
 
+### 可选增强 · VoxLock 抗叠音与目标人声隔离（纯 CPU ONNX）
+
+如果部署在嘈杂办公区、车内主副驾或多说话人同时插话的会议室，可按需开启开源 [VoxLock](https://github.com/arbazsiddiqui/voxlock)（Apache-2.0，74 MB `int8` ONNX，算法延迟 24 ms，单核 CPU 实测 RTF 0.30）：
+
+```bash
+.venv/bin/pip install -r requirements-voxlock.txt   # Windows: .venv\Scripts\pip install -r requirements-voxlock.txt
+# 在 .env 中设置：
+VOICE_ISOLATION=multi    # off | auto（去背景串音）| target（锁 3s 注册音）| multi（叠音自动拆轨写各自 EverOS）
+```
+
+- **零额外延迟与零损伤**：`multi` 模式下单人安静发言走原速通道；实测干净中文原声过 VoxLock 时 CAM++ 得分 `0.810 → 0.813`、Paraformer ASR 逐字无损。
+- **0 dB 会议室双人叠音实测**：原始混音 CAM++ 丢失林月（`0.254`）且 ASR 串味（CER `65.5%`）；复用 `/api/enroll` 保存的 3 秒参考音跑 VoxLock 后，同一段混音分别拆出林月（CAM++ `0.773`, **CER 0.0%**）与周言（CAM++ `0.804`, **CER 0.0%**），精准写入各自 `sender_id`。[在线试听原声 vs 拆轨效果 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#release)
+
 <br>
 
 ## 即刻复用模块
@@ -206,6 +219,7 @@ uv run scripts/capture_showcase.py --serve
 | --- | --- | --- | --- |
 | [`server/everos.py`](server/everos.py) | `requests` | 生产级 EverOS v2 客户端，支持 Cloud 与自托管 `add / flush / search / working / knowledge` 及严格写回校验 | `client = EverOS(base_url, api_key, "/api/v2", "app", "proj")` 后直接调用 `client.add(...)` / `client.search(user_id, query)` |
 | [`server/voiceprint.py`](server/voiceprint.py) | `torch`, `torchaudio`, `3D-Speaker` | 本地 CAM++ 192 维声纹提取 + 能量门限 VAD（`speech_region`） | `vp = Voiceprint(repo_dir, model_id); emb = vp.embed(wav_16k)` |
+| [`server/isolator.py`](server/isolator.py) | `voxlock`（可选，Apache-2.0） | CPU ONNX 目标人声隔离 + 3 秒参考音缓存 + 会议室叠音多说话人拆轨 | `iso = VoiceIsolator(); clean, meta = iso.isolate(wav, sample=ref_3s)` |
 | [`web/voice-engine.js`](web/voice-engine.js) + [`web/memory.js`](web/memory.js) | **零依赖**（纯 JS） | 浏览器端声学特征提取 + 带阈值与领先幅度（margin）的余弦匹配与所有权校验 | `VoiceprintEngine.extractVoiceprint(pcm, sr)` → `SpeakerMemory.match(emb, profiles)` |
 | [`web/optical-stage.js`](web/optical-stage.js) + [`web/device-art.js`](web/device-art.js) | **零依赖**（原生 WebGL） | 体积光柱 + 光学景深散景 + 法线高光粒子引擎（3 人语音房与 4 大设备雕塑） | 引入脚本后调用 `OpticalStage.createRoomStage(canvas, labelsEl)` 或 `deviceArt(canvas, null, {onPick})` |
 | [`web/pov-video.js`](web/pov-video.js) | **零依赖**（Canvas 2D） | 第一视角车库视频流 + OCR 锁定动效 + 本地 MP4/WebM/图片切换播放器 | `PovVideo.createPovPlayer(canvas, {video, img})` |

@@ -50,9 +50,9 @@ Explore all five in the [full-screen 3D showcase](https://cyfyifanchen.github.io
 
 **Modality**: Local speaker matching + `user_id` scoped recall
 
-Two colleagues share a meeting microphone and ask “What did I agree to follow up on?” Maya recalls Android crash tracking, Jules recalls install-path verification, and an **unenrolled guest** skips search cleanly.
+Two colleagues share a meeting microphone and ask “What did I agree to follow up on?” Maya recalls Android crash tracking, Jules recalls install-path verification, and an **unenrolled guest** skips search cleanly. Includes an interactive **VoxLock anti-overlap audio compare** showing 0 dB simultaneous speech split cleanly into both speakers’ memories.
 
-[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release)
+[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release) &nbsp;·&nbsp; [Hear VoxLock isolation ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#release)
 
 </td>
 <td width="58%" valign="middle">
@@ -71,9 +71,9 @@ Two colleagues share a meeting microphone and ask “What did I agree to follow 
 
 **Modality**: Driver voiceprint + climate &amp; route state
 
-One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C ventilated seats + curved scenic AR-HUD, or Jules’s 23 °C fan 1 + expressway lane guidance.
+One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C ventilated seats + curved scenic AR-HUD, or Jules’s 23 °C fan 1 + expressway lane guidance. Optional **VoxLock target-speaker isolation** prevents passenger crosstalk from overwriting driver preferences.
 
-[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive)
+[Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive) &nbsp;·&nbsp; [Hear cabin isolation ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#drive)
 
 </td>
 <td width="58%" valign="middle">
@@ -196,6 +196,19 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and wait for **Voiceprint** 
 
 With **EverOS offline**, you can enroll voices, transcribe turns and draft local handoffs. To retrieve persistent history, [connect a backend](#where-your-data-goes). [Platform notes](docs/guide.md#platforms) · [Troubleshooting](docs/guide.md#troubleshooting)
 
+### Optional upgrade · VoxLock voice isolation &amp; overlap splitting (CPU ONNX)
+
+For noisy offices, shared car cabins, or overlapping meeting speech, enable optional [VoxLock](https://github.com/arbazsiddiqui/voxlock) (Apache-2.0, 74 MB `int8` ONNX, 24 ms algorithmic latency, single-thread CPU RTF 0.30):
+
+```bash
+.venv/bin/pip install -r requirements-voxlock.txt   # Windows: .venv\Scripts\pip install -r requirements-voxlock.txt
+# In .env:
+VOICE_ISOLATION=multi    # off | auto (primary foreground) | target (enrolled 3 s sample) | multi (split overlapping speakers)
+```
+
+- **Zero clean-speech penalty**: `multi` mode fast-paths clean single-speaker turns; on quiet Mandarin speech, CAM++ scores stay intact (`0.810 → 0.813`) with verbatim Paraformer ASR parity.
+- **0 dB overlapping meeting benchmark**: Raw mix drops Maya (`0.254`) with `65.5%` CER cross-talk; reusing each speaker’s 3 s `/api/enroll` clip splits the same recording into clean Maya (`0.773`, **0.0% CER**) and Jules (`0.804`, **0.0% CER**) tracks written to their respective EverOS `sender_id`s. [Hear live raw vs. isolated A/B ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#release)
+
 <br>
 
 ## Reuse in your own project
@@ -206,6 +219,7 @@ Every core backend client and frontend engine in this repo is modular and build-
 | --- | --- | --- | --- |
 | [`server/everos.py`](server/everos.py) | `requests` | Production EverOS v2 client for Cloud &amp; self-hosted (`add / flush / search / working / knowledge`) with strict receipt checks | `client = EverOS(base_url, api_key, "/api/v2", "app", "proj")` then `client.add(...)` / `client.search(user_id, query)` |
 | [`server/voiceprint.py`](server/voiceprint.py) | `torch`, `torchaudio`, `3D-Speaker` | Local 192-dim CAM++ speaker embedding extractor + energy-gated VAD (`speech_region`) | `vp = Voiceprint(repo_dir, model_id); emb = vp.embed(wav_16k)` |
+| [`server/isolator.py`](server/isolator.py) | `voxlock` (optional, Apache-2.0) | CPU ONNX target-speaker voice isolator + 3 s reference store + multi-speaker overlap splitting | `iso = VoiceIsolator(); clean, meta = iso.isolate(wav, sample=ref_3s)` |
 | [`web/voice-engine.js`](web/voice-engine.js) + [`web/memory.js`](web/memory.js) | **Zero** (vanilla JS) | Browser acoustic feature extractor + threshold/margin cosine matcher and strict ownership filter | `VoiceprintEngine.extractVoiceprint(pcm, sr)` → `SpeakerMemory.match(emb, profiles)` |
 | [`web/optical-stage.js`](web/optical-stage.js) + [`web/device-art.js`](web/device-art.js) | **Zero** (raw WebGL) | Volumetric light shafts, optical DoF bokeh, and normal-lit sculptural point-cloud engine (3-speaker room + 4 device worlds) | `OpticalStage.createRoomStage(canvas, labelsEl)` or `deviceArt(canvas, null, {onPick})` |
 | [`web/pov-video.js`](web/pov-video.js) | **Zero** (Canvas 2D) | First-person garage video stream + OCR lock reticle + local MP4/WebM/photo switcher | `PovVideo.createPovPlayer(canvas, {video, img})` |

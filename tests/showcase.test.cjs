@@ -116,6 +116,25 @@ test("spoken answers are selected by exact note and language, never speaker or k
   assert.match(answer(null, "en").url, /en-miss/);
 });
 
+test("showcase wires VoxLock anti-overlap A/B audio demos for release and drive scenes", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const root = path.resolve(__dirname, "..");
+  const html = fs.readFileSync(path.join(root, "showcase.html"), "utf8");
+  const js = fs.readFileSync(path.join(root, "web/showcase.js"), "utf8");
+  assert.match(html, /id="isolate"/);
+  for (const file of [
+    "voxlock-v1-room-mix.mp3",
+    "voxlock-v1-room-maya.mp3",
+    "voxlock-v1-room-jules.mp3",
+    "voxlock-v1-drive-mix.mp3",
+    "voxlock-v1-drive-maya.mp3",
+    "voxlock-v1-drive-jules.mp3",
+  ]) {
+    assert.ok(js.includes(file), `missing VoxLock audio reference ${file}`);
+  }
+});
+
 test("replay waits for audio, clears stale callbacks and recovers from playback errors", async t => {
   global.document = {hidden: false};
   t.after(() => { delete global.document; });

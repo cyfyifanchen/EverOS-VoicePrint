@@ -41,6 +41,200 @@ const translations = new Map([
 let scene, clip = 0, step = "search", samples, traces, result, draw;
 let audio, playing, timeout, warmup, queued, robotMoveTimer;
 let povPlayer = null, povIntroDone = false;
+let voxlockAudio = null, voxlockActiveBtn = null, voxlockOpenedOnce = false;
+
+// Verified local CPU benchmark (VoxLock int8 ONNX + CAM++ + FunASR Paraformer ZH)
+const VOXLOCK_DEMOS = {
+  release: {
+    tab: ["01 会议室 · 0 dB 等音量叠音", "01 Meeting Room · 0 dB Overlap"],
+    subtitle: [
+      "林月与周言以完全相同音量（0 dB）同时发言。不开隔离时 CAM++ 丢失林月且 ASR 揉成错误记忆；开启 VoxLock 后复用注册 3 秒参考音，同一段录音自动拆成两条干净记忆，分别写入各自 user_id。",
+      "Maya and Jules speak simultaneously at equal volume (0 dB). Without isolation, CAM++ drops Maya and ASR merges both sentences into a corrupted memory. VoxLock reuses each speaker’s 3 s enrolled clip to split one recording into two clean EverOS memories."
+    ],
+    raw: {
+      file: "voxlock-v1-room-mix.mp3",
+      badge: ["未开启隔离 · 0 dB 原始叠音", "NO ISOLATION · 0 dB RAW OVERLAP"],
+      score: ["CAM++ 林月 0.254 ❌ 丢失 · CER 65.5%", "CAM++ Maya 0.254 ❌ dropped · CER 65.5%"],
+      quote: [
+        "“我负责更跟进安卓的功司呢闪退连续二十四小时五点百分之零点五，全新安装覆盖升级的结果。”",
+        "ASR merged both voices into garbled cross-talk (CER 65.5%): crash-rate & Android 14 commitments fused together."
+      ],
+      verdict: ["⚠ 记忆串味：两人承诺揉成一条假记忆，无法安全写入 EverOS", "⚠ Memory pollution: two speakers fused into one corrupted record"]
+    },
+    tracks: [
+      {
+        file: "voxlock-v1-room-maya.mp3",
+        badge: ["VOXLOCK 拆出 · MAYA 林月 · 001", "VOXLOCK EXTRACTED · MAYA · 001"],
+        score: ["CAM++ 0.773 (+0.688) · CER 0.0% · 0 串词", "CAM++ 0.773 (+0.688) · CER 0.0% · 0 leaks"],
+        quote: [
+          "“我负责跟进安卓的崩溃率，连续二十四小时低于百分之零点五，再考虑扩大灰度。”",
+          "“I’ll track the Android crash rate — only expand after 24h below 0.5%.”"
+        ],
+        verdict: ["✓ 精准写入 EverOS · sender_id = 001", "✓ Clean write → EverOS sender_id = 001"]
+      },
+      {
+        file: "voxlock-v1-room-jules.mp3",
+        badge: ["同一段混音拆出 · JULES 周言 · 002", "SAME MIX EXTRACTED · JULES · 002"],
+        score: ["CAM++ 0.804 (+0.674) · CER 0.0% · 0 串词", "CAM++ 0.804 (+0.674) · CER 0.0% · 0 leaks"],
+        quote: [
+          "“我负责跟进安卓十四的闪退，明早九点前对比全新安装和覆盖升级的结果。”",
+          "“I’ll investigate Android 14 crashes and compare clean installs vs upgrades by 9 a.m.”"
+        ],
+        verdict: ["✓ 精准写入 EverOS · sender_id = 002", "✓ Clean write → EverOS sender_id = 002"]
+      }
+    ]
+  },
+  drive: {
+    tab: ["02 智能座舱 · +3 dB 主副驾插话", "02 Smart Cockpit · +3 dB Crosstalk"],
+    subtitle: [
+      "主驾林月说“21度/座椅通风/避开高速”，副驾周言同时插话说“23度/风量一档/优先高速”。未隔离时系统直接误认成副驾并覆盖主驾偏好；开启 VoxLock 后既可锁定主驾，也能反向提取 -3 dB 弱声副驾。",
+      "Driver Maya sets 21 °C / seat ventilation / avoid highways while passenger Jules speaks simultaneously (23 °C / fan 1 / prefer highways). Without isolation, CAM++ locks onto Jules and overwrites Maya’s preferences; VoxLock cleanly separates both."
+    ],
+    raw: {
+      file: "voxlock-v1-drive-mix.mp3",
+      badge: ["未开启隔离 · 主副驾同时说话", "NO ISOLATION · CABIN CROSSTALK"],
+      score: ["CAM++ 误判周言 0.608（林月 0.264）· 9 处串词", "CAM++ misidentified Jules 0.608 (Maya 0.264) · 9 leaked n-grams"],
+      quote: [
+        "“记住下设置空调二十三度风量一档导航优先走高速。”（主驾 21°C / 避开高速全部丢失）",
+        "Driver Maya’s 21 °C & avoid-highway settings completely drowned out by passenger Jules’s 23 °C preference."
+      ],
+      verdict: ["⚠ 认错说话人：副驾偏好直接覆盖主驾记忆", "⚠ Wrong speaker: passenger preferences overwrite driver memory"]
+    },
+    tracks: [
+      {
+        file: "voxlock-v1-drive-maya.mp3",
+        badge: ["VOXLOCK 锁定主驾 · MAYA 林月 · 001", "VOXLOCK DRIVER LOCK · MAYA · 001"],
+        score: ["CAM++ 0.707 (+0.575) · 0 副驾串词", "CAM++ 0.707 (+0.575) · 0 passenger leaks"],
+        quote: [
+          "“记住我的驾驶设置，空调二十一度，打开座椅通风，导航避开高速。”",
+          "“Remember my driving settings: 21 °C, seat ventilation on, avoid highways.”"
+        ],
+        verdict: ["✓ 精准写入主驾记忆 · 21 °C · 避开高速", "✓ Clean write → Driver 001 · 21 °C · Avoid highways"]
+      },
+      {
+        file: "voxlock-v1-drive-jules.mp3",
+        badge: ["VOXLOCK 反向提取 -3 dB 副驾 · JULES · 002", "VOXLOCK -3 dB PASSENGER · JULES · 002"],
+        score: ["CAM++ 0.731 (+0.560) · 0 主驾串词", "CAM++ 0.731 (+0.560) · 0 driver leaks"],
+        quote: [
+          "“记住我的驾驶设置，空调二十三度，风量一档，导航优先走高速。”",
+          "“Remember my driving settings: 23 °C, fan speed 1, prefer highways.”"
+        ],
+        verdict: ["✓ 精准写入副驾记忆 · 23 °C · 优先高速", "✓ Clean write → Passenger 002 · 23 °C · Prefer highways"]
+      }
+    ]
+  }
+};
+
+function stopVoxLockAudio() {
+  if (voxlockAudio) {
+    voxlockAudio.ontimeupdate = voxlockAudio.onended = voxlockAudio.onerror = null;
+    voxlockAudio.pause();
+    voxlockAudio.replaceChildren();
+    voxlockAudio.load();
+    voxlockAudio = null;
+  }
+  if (voxlockActiveBtn) {
+    pressed(voxlockActiveBtn, false);
+    voxlockActiveBtn.textContent = voxlockActiveBtn.dataset.idle || "";
+    const bar = voxlockActiveBtn.closest(".vl-playrow")?.querySelector(".vl-prog i");
+    if (bar) bar.style.width = "0%";
+    voxlockActiveBtn = null;
+  }
+}
+
+function playVoxLockTrack(btn, fill, file) {
+  const same = voxlockActiveBtn === btn;
+  stopAudio();
+  stopVoxLockAudio();
+  if (same) return;
+  voxlockActiveBtn = btn;
+  pressed(btn, true);
+  btn.textContent = t("■ 停止播放", "■ Stop");
+  const a = voxlockAudio = AnswerVoice.mp3(media + file);
+  a.ontimeupdate = () => {
+    if (voxlockAudio === a && a.duration > 0) {
+      fill.style.width = Math.min(100, Math.round((a.currentTime / a.duration) * 100)) + "%";
+    }
+  };
+  a.onended = stopVoxLockAudio;
+  a.onerror = () => {
+    stopVoxLockAudio();
+    btn.textContent = t("加载失败 · 重试", "Retry");
+  };
+  a.play().catch(() => stopVoxLockAudio());
+}
+
+function buildVoxLockCard(item, isRaw) {
+  const card = element("div", "");
+  card.className = "vl-card " + (isRaw ? "is-raw" : "is-clean");
+  const head = element("div", "");
+  head.className = "vl-head";
+  const badge = element("span", t(...item.badge));
+  badge.className = "vl-badge";
+  const score = element("span", t(...item.score));
+  score.className = "vl-score";
+  head.append(badge, score);
+
+  const playrow = element("div", "");
+  playrow.className = "vl-playrow";
+  const idleLabel = isRaw ? t("▶ 听原始叠音", "▶ Play raw overlap") : t("▶ 听 VoxLock 拆出音轨", "▶ Play isolated track");
+  const btn = element("button", idleLabel);
+  btn.type = "button";
+  btn.className = "vl-play";
+  btn.dataset.idle = idleLabel;
+  pressed(btn, false);
+  const prog = element("div", "");
+  prog.className = "vl-prog";
+  const fill = element("i", "");
+  prog.append(fill);
+  btn.onclick = () => playVoxLockTrack(btn, fill, item.file);
+  playrow.append(btn, prog);
+
+  const quote = element("p", t(...item.quote));
+  quote.className = "vl-quote";
+  const verdict = element("div", t(...item.verdict));
+  verdict.className = "vl-verdict";
+  card.append(head, playrow, quote, verdict);
+  return card;
+}
+
+function openVoxLockModal(activeKey) {
+  stopAudio();
+  stopVoxLockAudio();
+  const key = VOXLOCK_DEMOS[activeKey] ? activeKey : "release";
+  const demo = VOXLOCK_DEMOS[key];
+
+  const tabs = element("div", "");
+  tabs.className = "vl-tabs";
+  for (const [k, d] of Object.entries(VOXLOCK_DEMOS)) {
+    const b = element("button", t(...d.tab));
+    b.type = "button";
+    b.className = "vl-tab";
+    pressed(b, k === key);
+    b.onclick = () => openVoxLockModal(k);
+    tabs.append(b);
+  }
+
+  const sub = element("p", t(...demo.subtitle));
+  const rawCard = buildVoxLockCard(demo.raw, true);
+  const tracksWrap = element("div", "");
+  tracksWrap.className = "vl-tracks";
+  demo.tracks.forEach(tr => tracksWrap.append(buildVoxLockCard(tr, false)));
+
+  const foot = element("div", "");
+  foot.className = "vl-foot";
+  foot.append(
+    element("span", t(
+      "本地实测：VoxLock ONNX int8（74 MB，Apache-2.0，纯 CPU 单核 RTF 0.30 / 24 ms 延迟），零损伤干净原声（CAM++ 0.810 → 0.813），复用 /api/enroll 的 3 秒参考音即可支持 <3s 短指令与多人叠音拆轨。",
+      "Measured locally: VoxLock ONNX int8 (74 MB, Apache-2.0, CPU single-thread RTF 0.30 / 24 ms latency), zero degradation on clean speech (CAM++ 0.810 → 0.813), reuses /api/enroll 3 s clips for short queries and multi-speaker separation."
+    )),
+    element("pre", "pip install -r requirements-voxlock.txt\nVOICE_ISOLATION=multi ./run.sh")
+  );
+
+  $("#dialog").classList.add("is-wide");
+  dialog(t("VoxLock 抗叠音与目标人声隔离 · 实听对比", "VoxLock Voice Isolation · Live A/B Audio Compare"),
+    tabs, sub, rawCard, tracksWrap, foot);
+}
 
 function ensurePovPlayer() {
   if (!povPlayer && typeof PovVideo === "object" && $("#povCanvas")) {
@@ -388,6 +582,12 @@ function renderCase(animateAction = false) {
   $("#extend").href = "#" + next;
   $("#extend").textContent = nextLabel + " →";
 
+  const isoBtn = $("#isolate");
+  if (isoBtn) {
+    isoBtn.hidden = !(scene === "release" || scene === "drive");
+    isoBtn.textContent = t("抗叠音 · VoxLock", "VoxLock isolation");
+  }
+
   // 1. EGOCENTRIC VIDEO MODALITY (03 Smart Glasses)
   if (modality === "video") {
     $("#question").textContent = t("播放第一视角 · 09:14 → 14:30", "Play POV video · 09:14 → 14:30");
@@ -560,8 +760,14 @@ function dialog(title, ...nodes) {
   $("#dialogBody").replaceChildren(...nodes);
   $("#dialog").showModal();
 }
+$("#dialog")?.addEventListener("close", () => {
+  stopVoxLockAudio();
+  $("#dialog").classList.remove("is-wide");
+});
+$("#isolate")?.addEventListener("click", () => openVoxLockModal(scene === "drive" ? "drive" : "release"));
 $("#compare").onclick = () => {
   stopAudio();
+  $("#dialog").classList.remove("is-wide");
   const config = cases[scene];
   const both = element("div", "");
   both.className = "comparison";
@@ -586,6 +792,7 @@ $("#compare").onclick = () => {
 };
 $("#local").onclick = () => {
   stopAudio();
+  $("#dialog").classList.remove("is-wide");
   window.studio?.cancel();
   const link = element("a", t("完整声纹、离线转写与 EverOS 配置 ↗", "Full voiceprint, offline transcription and EverOS setup ↗"));
   link.href = repo + t("#快速开始", "/blob/main/README.en.md#quick-start");
@@ -699,7 +906,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!rows[0].hit || !rows[1].hit || rows[0].hit.user_id === rows[1].hit.user_id || rows[2].hit ||
           rows[0].trace.search.request.query !== rows[1].trace.search.request.query) throw Error("Invalid routes");
     }
-    if (scene !== "studio") renderCase();
+    if (scene !== "studio") {
+      renderCase();
+      if (!voxlockOpenedOnce && new URLSearchParams(location.search).get("voxlock") === "1" && (scene === "release" || scene === "drive")) {
+        voxlockOpenedOnce = true;
+        openVoxLockModal(scene);
+      }
+    }
   } catch (error) {
     console.error(error);
     samples = null;

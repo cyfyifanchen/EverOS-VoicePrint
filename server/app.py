@@ -24,7 +24,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from . import handoff
+from . import handoff, isolator
 from .asr import DEFAULT_MODEL as DEFAULT_ASR_MODEL
 from .everos import EverOS
 from .replies import Replies, is_follow_up
@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 DATA = ROOT / "data"
 DATA.mkdir(exist_ok=True)
+REFS_DIR = DATA / "refs"
 REG_FILE = DATA / "registry.json"
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MIN_MARGIN = 0.08
@@ -60,13 +61,16 @@ CFG = {
     "asr_on": env("ASR", "on").lower() in ("on", "1", "true", "yes"),
     "keep_last_audio": env("KEEP_LAST_AUDIO", "off").lower() in ("on", "1", "true", "yes"),
     "asr_model": env("ASR_MODEL", DEFAULT_ASR_MODEL),
+    "isolation": isolator.normalize_mode(env("VOICE_ISOLATION", "off")),
+    "isolation_precision": isolator.normalize_precision(env("VOXLOCK_PRECISION", isolator.DEFAULT_PRECISION)),
+    "isolation_threads": max(1, int(env("VOXLOCK_THREADS", "1"))),
 }
 everos = EverOS(env("EVEROS_BASE_URL", "https://api.evermind.ai"), env("EVEROS_API_KEY"),
                 env("EVEROS_API_PREFIX", "/api/v2"), env("EVEROS_APP_ID", "voiceprint_poc"),
                 env("EVEROS_PROJECT_ID", "default"), env("EVEROS_SEARCH_METHOD", "auto"))
 replies = Replies(env("REPLY_BASE_URL"), env("REPLY_MODEL"), env("REPLY_API_KEY"))
 
-MODELS = {"vp": None, "asr": None, "vp_error": None, "asr_error": None, "loading": True}
+MODELS = {"vp": None, "asr": None, "iso": None, "vp_error": None, "asr_error": None, "iso_error": None, "loading": True}
 VP_LOCK = threading.Lock()
 ASR_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="asr")
 IO_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="everos")
@@ -152,6 +156,8 @@ def public_state(recent_only=False):
             "voiceprint": {"ready": MODELS["vp"] is not None, "model": CFG["sv_model"], "error": MODELS["vp_error"]},
             "asr": {"on": CFG["asr_on"], "ready": MODELS["asr"] is not None, "model": CFG["asr_model"],
                     "error": MODELS["asr_error"]},
+            "isolation": {"mode": CFG["isolation"], "ready": MODELS["iso"] is not None,
+                          "precision": CFG["isolation_precision"], "error": MODELS["iso_error"]},
             "everos": {"enabled": everos.enabled, "base": everos.base, **everos.scope,
                        "backend": everos.backend, "search_method": everos.search_method},
             "reply": {"model_enabled": replies.model_enabled},
@@ -223,6 +229,14 @@ def load_models():
             MODELS["asr"] = ASR(CFG["asr_model"])
         except Exception as e:
             MODELS["asr_error"] = f"Could not load the transcription model. {e}"
+    if CFG["isolation"] != "off":
+        try:
+            MODELS["iso"] = isolator.VoiceIsolator(
+                precision=CFG["isolation_precision"],
+                threads=CFG["isolation_threads"],
+            )
+        except Exception as e:
+            MODELS["iso_error"] = f"Could not load VoxLock voice isolation. {e}"
     MODELS["loading"] = False
 
 
@@ -352,10 +366,12 @@ def enroll(audio: UploadFile = File(...), user_id: str = Form(...), name: str = 
     wav = read_wav(audio)
     if len(wav) / 16000 < 3:
         raise HTTPException(400, "Record at least 3 seconds for enrollment. Aim for 8 seconds or more.")
+    raw_wav = wav
     wav, active = speech_region(wav)
     if active < 1.5:
         raise HTTPException(400, "Record at least 1.5 seconds of speech. Try moving closer to the microphone.")
     emb = embed_wav(vp, wav)
+    ref_source = wav if len(wav) >= isolator.MIN_SAMPLES else raw_wav
     with STATE_LOCK:
         check_epoch(epoch)
         require_idle(user_id)
@@ -371,6 +387,9 @@ def enroll(audio: UploadFile = File(...), user_id: str = Form(...), name: str = 
         else:
             STATE["speakers"][user_id] = {"id": user_id, "name": name or user_id, "vp_id": new_vp_id(),
                                           "guest": False, "emb": emb.tolist(), "n": 1, "created": time.time()}
+        if CFG["isolation"] != "off" or MODELS["iso"] is not None:
+            saved_ref = isolator.save_reference(REFS_DIR, user_id, ref_source)
+            STATE["speakers"][user_id]["has_ref"] = saved_ref is not None
         save_registry()
         return public_state(recent_only)
 
@@ -483,18 +502,201 @@ def previous_question(uid, handle, text):
     return ""
 
 
+def enrolled_references() -> dict[str, np.ndarray]:
+    """Snapshot enrolled speaker reference clips outside STATE_LOCK."""
+    with STATE_LOCK:
+        uids = [uid for uid, sp in STATE["speakers"].items() if not sp.get("guest") and sp.get("has_ref")]
+    refs: dict[str, np.ndarray] = {}
+    for uid in uids:
+        clip = isolator.load_reference(REFS_DIR, uid)
+        if clip is not None:
+            refs[uid] = clip
+    return refs
+
+
+def resolve_target_ref(speaker_id: str | None) -> tuple[str | None, np.ndarray | None]:
+    refs = enrolled_references()
+    if speaker_id:
+        uid = speaker_id.strip()
+        if uid in refs:
+            return uid, refs[uid]
+        return None, None
+    if len(refs) == 1:
+        uid, clip = next(iter(refs.items()))
+        return uid, clip
+    return None, None
+
+
+def separate_overlap(iso, vp, asr, wav: np.ndarray, mode: str, epoch: int,
+                     previous_ask: str | None, recent_only: bool):
+    """Separate overlapping enrolled speakers with VoxLock and persist each clean track."""
+    refs = enrolled_references()
+    if not refs:
+        return None
+    separated = iso.separate_many(wav, refs)
+    verified = []
+    for candidate_uid, (cleaned, iso_meta) in separated.items():
+        seg, active = speech_region(cleaned)
+        if len(seg) / 16000 < CFG["min_seconds"] or active < 0.4:
+            continue
+        emb = embed_wav(vp, seg)
+        with STATE_LOCK:
+            check_epoch(epoch)
+            rows = match(emb)
+            sp = STATE["speakers"].get(candidate_uid)
+            if not sp or candidate_uid in BINDING:
+                continue
+            if not confident(rows, CFG["threshold"]) or rows[0]["id"] != candidate_uid:
+                continue
+            verified.append({
+                "uid": candidate_uid,
+                "name": sp["name"],
+                "emb": emb,
+                "rows": rows,
+                "score": rows[0]["score"],
+                "wav": cleaned,
+                "meta": iso_meta,
+            })
+    if not verified:
+        return None
+    verified.sort(key=lambda item: -item["score"])
+
+    # In Ask mode, answer for the strongest verified isolated speaker.
+    selected = verified[:1] if mode == "ask" else verified
+    for track in selected:
+        if asr:
+            try:
+                track["text"] = ASR_POOL.submit(asr.transcribe, track["wav"]).result()
+            except Exception as err:
+                track["asr_error"] = str(err)
+                track["text"] = ""
+        else:
+            track["text"] = ""
+
+    selected = [tr for tr in selected if tr["text"] or not CFG["asr_on"]]
+    if not selected:
+        return None
+
+    # Register log entries and reserve IN_FLIGHT under STATE_LOCK.
+    now_ms = int(time.time() * 1000)
+    reserved_uids = []
+    with STATE_LOCK:
+        check_epoch(epoch)
+        LAST_ASK.clear()
+        for idx, tr in enumerate(selected):
+            uid = tr["uid"]
+            if uid in BINDING or uid not in STATE["speakers"]:
+                tr["skip"] = True
+                continue
+            tr["previous"] = previous_question(uid, previous_ask, tr["text"]) if mode == "ask" else ""
+            entry = {"ts": now_ms + idx, "speaker_id": uid, "text": tr["text"],
+                     "mode": mode, "written": False}
+            sid = session_for(uid) if mode == "remember" else None
+            entry["session_id"] = sid
+            tr["entry"] = entry
+            tr["sid"] = sid
+            STATE["log"].append(entry)
+            IN_FLIGHT[uid] += 1
+            reserved_uids.append(uid)
+        save_registry()
+
+    active_tracks = [tr for tr in selected if not tr.get("skip")]
+    if not active_tracks:
+        return None
+
+    try:
+        track_outputs = []
+        primary_out = None
+        for tr in active_tracks:
+            uid, name, text = tr["uid"], tr["name"], tr["text"]
+            if mode == "ask":
+                query = f'{tr["previous"]} {text}' if tr["previous"] else text
+                res = user_result(everos.search(uid, query), uid)
+                hits = simplify_hits(res)
+                reply = replies.answer(text, hits["episodes"], tr["previous"]) if (res.get("sent") and res.get("ok")) else None
+                item_out = {"speaker_id": uid, "name": name, "score": tr["score"], "text": text,
+                            "everos": res, "hits": hits, "reply": reply, "ms": tr["meta"].get("ms", 0)}
+            else:
+                res = everos.add(tr["sid"], uid, name, text, tr["entry"]["ts"])
+                with STATE_LOCK:
+                    if res.get("ok"):
+                        tr["entry"]["written"] = True
+                        save_registry()
+                item_out = {"speaker_id": uid, "name": name, "score": tr["score"], "text": text,
+                            "everos": res, "ms": tr["meta"].get("ms", 0)}
+            track_outputs.append(item_out)
+            if primary_out is None:
+                primary_out = (tr, item_out)
+
+        p_tr, p_item = primary_out
+        result = {
+            "status": "ok",
+            "mode": mode,
+            "duration": round(len(wav) / 16000, 2),
+            "threshold": CFG["threshold"],
+            "incoming_strip": strip_of(p_tr["emb"]),
+            "text": p_item["text"],
+            "match": {"rows": p_tr["rows"], "decision": "hit", "speaker_id": p_item["speaker_id"]},
+            "everos": p_item["everos"],
+            "isolation": {
+                "mode": "multi",
+                "separated": True,
+                "track_count": len(track_outputs),
+                "tracks": track_outputs,
+            },
+            "state": get_state(recent_only),
+        }
+        if mode == "ask":
+            result["hits"] = p_item["hits"]
+            if p_item.get("reply") is not None:
+                result["reply"] = p_item["reply"]
+        return result
+    finally:
+        with STATE_LOCK:
+            for uid in reserved_uids:
+                IN_FLIGHT[uid] -= 1
+                if not IN_FLIGHT[uid]:
+                    del IN_FLIGHT[uid]
+
+
 @app.post("/api/utterance")
 def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
-              previous_ask: Annotated[str | None, Form(max_length=64)] = None, recent_only: bool = False):
+              previous_ask: Annotated[str | None, Form(max_length=64)] = None,
+              speaker_id: Annotated[str | None, Form(max_length=64)] = None,
+              recent_only: bool = False):
     if mode not in ("remember", "ask"):
         raise HTTPException(400, "Select Remember or Ask mode.")
     epoch = REGISTRY_EPOCH
     vp = need_vp()
     wav = read_wav(audio)
+    raw_wav = wav
+    iso = MODELS["iso"]
+    iso_mode = CFG["isolation"]
+    iso_info = None
+    if iso is not None and iso_mode in ("auto", "target"):
+        if iso_mode == "target":
+            target_uid, ref = resolve_target_ref(speaker_id)
+            if ref is not None:
+                wav, meta = iso.isolate(wav, sample=ref)
+                iso_info = {"mode": "target", "target_speaker_id": target_uid, **meta}
+            else:
+                wav, meta = iso.isolate(wav)
+                iso_info = {"mode": "auto", **meta}
+        else:
+            wav, meta = iso.isolate(wav)
+            iso_info = {"mode": "auto", **meta}
+    elif iso is not None and iso_mode == "multi" and speaker_id:
+        target_uid, ref = resolve_target_ref(speaker_id)
+        if ref is not None:
+            wav, meta = iso.isolate(wav, sample=ref)
+            iso_info = {"mode": "target", "target_speaker_id": target_uid, **meta}
+
     speech, active = speech_region(wav)
     duration = len(speech) / 16000
-    out = {"status": "ok", "mode": mode, "duration": round(len(wav) / 16000, 2),
+    out = {"status": "ok", "mode": mode, "duration": round(len(raw_wav) / 16000, 2),
            "threshold": CFG["threshold"]}
+    if iso_info is not None:
+        out["isolation"] = iso_info
     if active == 0:
         return {**out, "status": "no_speech", "message": "No speech detected. Check your microphone.",
                 "state": get_state(recent_only)}
@@ -514,6 +716,7 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
         return {**out, "status": "no_speech", "message": "Could not hear you clearly. Please repeat that.",
                 "state": get_state(recent_only)}
 
+    try_multi = False
     with STATE_LOCK:
         check_epoch(epoch)
         if CFG["keep_last_audio"]:
@@ -525,32 +728,45 @@ def utterance(audio: UploadFile = File(...), mode: str = Form("remember"),
         out.update(threshold=CFG["threshold"], incoming_strip=strip_of(emb), text=text)
         sp, decision = select_speaker(rows, emb, duration, mode, bool(text) or not CFG["asr_on"])
         if sp is None:
+            if iso is not None and iso_mode == "multi" and not speaker_id:
+                try_multi = True
+            else:
+                LAST_ASK.clear()
+                return {**out, "status": "unsure", "message": decision,
+                        "match": {"rows": rows, "decision": "skipped", "speaker_id": None},
+                        "state": public_state(recent_only)}
+        else:
+            uid, name = sp["id"], sp["name"]
+            out["match"] = {"rows": rows, "decision": decision, "speaker_id": uid}
+            if not text:
+                if sp["guest"] and not CFG["asr_on"]:
+                    save_registry()
+                return {**out, "status": "no_text", "message": MODELS["asr_error"] or
+                        ("Loading transcription." if CFG["asr_on"] else "Transcription is off. Matching speakers only."),
+                        "state": public_state(recent_only)}
+
+            previous = previous_question(uid, previous_ask, text) if mode == "ask" else ""
+            LAST_ASK.clear()
+            # Keep the local transcript if the network fails. Update only this entry on acknowledgement.
+            entry = {"ts": int(time.time() * 1000), "speaker_id": uid, "text": text,
+                     "mode": mode, "written": False}
+            sid = session_for(uid) if mode == "remember" else None
+            entry["session_id"] = sid
+            STATE["log"].append(entry)
+            save_registry()
+            if mode == "ask":
+                LAST_ASK["pending"] = entry["ts"]
+            IN_FLIGHT[uid] += 1
+
+    if try_multi:
+        separated_out = separate_overlap(iso, vp, asr, raw_wav, mode, epoch, previous_ask, recent_only)
+        if separated_out is not None:
+            return separated_out
+        with STATE_LOCK:
             LAST_ASK.clear()
             return {**out, "status": "unsure", "message": decision,
                     "match": {"rows": rows, "decision": "skipped", "speaker_id": None},
                     "state": public_state(recent_only)}
-
-        uid, name = sp["id"], sp["name"]
-        out["match"] = {"rows": rows, "decision": decision, "speaker_id": uid}
-        if not text:
-            if sp["guest"] and not CFG["asr_on"]:
-                save_registry()
-            return {**out, "status": "no_text", "message": MODELS["asr_error"] or
-                    ("Loading transcription." if CFG["asr_on"] else "Transcription is off. Matching speakers only."),
-                    "state": public_state(recent_only)}
-
-        previous = previous_question(uid, previous_ask, text) if mode == "ask" else ""
-        LAST_ASK.clear()
-        # Keep the local transcript if the network fails. Update only this entry on acknowledgement.
-        entry = {"ts": int(time.time() * 1000), "speaker_id": uid, "text": text,
-                 "mode": mode, "written": False}
-        sid = session_for(uid) if mode == "remember" else None
-        entry["session_id"] = sid
-        STATE["log"].append(entry)
-        save_registry()
-        if mode == "ask":
-            LAST_ASK["pending"] = entry["ts"]
-        IN_FLIGHT[uid] += 1
 
     try:
         if mode == "ask":
@@ -730,6 +946,7 @@ def delete_speaker(body: DeleteIn, recent_only: bool = False):
         LAST_ASK.clear()
         STATE["speakers"].pop(body.user_id, None)
         STATE["log"] = [entry for entry in STATE["log"] if entry["speaker_id"] != body.user_id]
+        isolator.delete_reference(REFS_DIR, body.user_id)
         save_registry()
         REGISTRY_EPOCH += 1
         return public_state(recent_only)
@@ -744,6 +961,7 @@ def reset():
             raise HTTPException(409, "Memory requests are still in progress. Please try again shortly.")
         LAST_ASK.clear()
         STATE.update(speakers={}, log=[], sessions=[], auto_n=0)
+        isolator.clear_references(REFS_DIR)
         save_registry()
         REGISTRY_EPOCH += 1
         return public_state()

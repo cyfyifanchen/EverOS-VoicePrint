@@ -86,9 +86,9 @@ const I18N = {
     ],
     localPoints: [
       {ok: true, html: "<b>真 3D-Speaker CAM++</b>：192 维深度说话人声纹模型，支持多人、高精度识别与未知访客认领"},
+      {ok: true, html: "<b>可选 VoxLock 抗叠音隔离</b>：Apache-2.0 纯 CPU ONNX（74 MB，RTF 0.30），复用 3 秒注册音支持短指令抗干扰与 0 dB 多人叠音自动拆轨"},
       {ok: true, html: "<b>真 FunASR 离线转写</b>：不依赖浏览器语音识别，支持普通话与英文高质量本地转写"},
-      {ok: true, html: "<b>真接入 EverOS Cloud / 开源版</b>：持久化情景记忆、原子事实、个人画像、团队知识库与 Agent 记忆"},
-      {ok: true, html: "<b>一条命令启动</b>：支持 macOS、Windows、Linux，全部数据自主掌控"}
+      {ok: true, html: "<b>真接入 EverOS Cloud / 开源版</b>：持久化情景记忆、原子事实、个人画像、团队知识库与 Agent 记忆"}
     ],
     youName: "你",
     friendName: "朋友",
@@ -205,9 +205,9 @@ const I18N = {
     ],
     localPoints: [
       {ok: true, html: "<b>Real 3D-Speaker CAM++</b>: 192-dim neural speaker verification with guest detection and claiming"},
+      {ok: true, html: "<b>Optional VoxLock voice isolation</b>: Apache-2.0 CPU ONNX (74 MB, RTF 0.30) reusing enrolled 3 s clips for short queries and 0 dB overlap splitting"},
       {ok: true, html: "<b>Real offline FunASR</b>: High-accuracy local Mandarin & English transcription without browser ASR limits"},
-      {ok: true, html: "<b>Real EverOS Cloud / Open Source</b>: Persistent episodic memory, atomic facts, profiles, knowledge base & agent memory"},
-      {ok: true, html: "<b>One-command launch</b>: Tested on macOS, Windows & Linux with full local data ownership"}
+      {ok: true, html: "<b>Real EverOS Cloud / Open Source</b>: Persistent episodic memory, atomic facts, profiles, knowledge base & agent memory"}
     ],
     youName: "You",
     friendName: "Friend",

@@ -983,6 +983,7 @@ dialog{
   width:min(680px,92vw);
   box-shadow:0 32px 90px rgba(0,0,0,.78);
 }
+dialog.is-wide{width:min(800px,94vw)}
 dialog::backdrop{background:rgba(3,4,6,.76);backdrop-filter:blur(8px)}
 dialog h2{font-size:19px;font-weight:560}
 dialog form button{
@@ -1007,6 +1008,95 @@ dialog form button:hover{border-color:var(--line-gold);color:var(--gold-bright)}
 .comparison b{display:block;font-size:21px;font-weight:560;margin:8px 0 4px;color:var(--gold-bright)}
 .comparison p{color:var(--silver);font-size:13.5px}
 .comparison small{display:block;color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.55}
+
+/* VoxLock Anti-Overlap A/B Audio Compare inside #dialog */
+#isolate{
+  border-color:rgba(230,209,171,.30);
+  color:var(--gold);
+  background:rgba(230,209,171,.06);
+}
+#isolate:hover{border-color:var(--line-gold);color:var(--gold-bright);background:rgba(230,209,171,.13)}
+.vl-tabs{display:inline-flex;gap:6px;flex-wrap:wrap}
+.vl-tab{
+  padding:6px 13px;
+  border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.025);
+  color:var(--silver);
+  font-size:12px;
+}
+.vl-tab[aria-pressed=true]{
+  border-color:var(--line-gold);
+  background:rgba(230,209,171,.15);
+  color:var(--gold-bright);
+  font-weight:520;
+}
+.vl-card{
+  border-radius:12px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--line);
+  padding:15px 17px;
+  display:grid;
+  gap:10px;
+}
+.vl-card.is-raw{
+  border-left:2px solid #e06b5c;
+  background:linear-gradient(180deg, rgba(224,107,92,.075) 0%, rgba(255,255,255,.018) 100%);
+}
+.vl-card.is-clean{
+  border-left:2px solid var(--gold);
+  background:linear-gradient(180deg, rgba(230,209,171,.065) 0%, rgba(255,255,255,.018) 100%);
+}
+.vl-tracks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vl-badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.vl-card.is-raw .vl-badge{color:#f29c91}
+.vl-score{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.vl-playrow{display:flex;align-items:center;gap:10px}
+.vl-play{
+  height:32px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid var(--line-gold);
+  background:rgba(230,209,171,.12);
+  color:var(--gold-bright);
+  font-size:12px;
+  font-weight:520;
+  white-space:nowrap;
+  flex:none;
+}
+.vl-card.is-raw .vl-play{border-color:rgba(224,107,92,.48);background:rgba(224,107,92,.14);color:#ffd2cc}
+.vl-play[aria-pressed=true]{background:var(--gold-bright);color:#12100d;border-color:var(--gold-bright)}
+.vl-card.is-raw .vl-play[aria-pressed=true]{background:#e87b6c;color:#140907;border-color:#e87b6c}
+.vl-prog{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+.vl-prog i{display:block;height:100%;width:0;background:var(--gold-bright);transition:width .08s linear}
+.vl-card.is-raw .vl-prog i{background:#e87b6c}
+.vl-quote{margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
+.vl-card.is-raw .vl-quote{color:#d8b8b3}
+.vl-verdict{font-family:var(--mono);font-size:11px;color:var(--gold)}
+.vl-card.is-raw .vl-verdict{color:#f29c91}
+.vl-foot{
+  display:grid;
+  gap:8px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+  color:var(--muted);
+}
+.vl-foot pre{
+  margin:0;
+  padding:9px 12px;
+  border-radius:8px;
+  background:#07080c;
+  border:1px solid var(--line);
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--gold);
+  overflow-x:auto;
+}
+@media(max-width:720px){
+  .vl-tracks{grid-template-columns:1fr}
+}
 
 /* ============================================================================
  * RESPONSIVE BREAKPOINTS (Tablet & Mobile)
