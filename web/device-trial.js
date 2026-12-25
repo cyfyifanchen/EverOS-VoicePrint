@@ -169,22 +169,30 @@ const deviceTrial = (() => {
   }
 
   function slides() {
-    const pages = [
-      [t("分版本崩溃率", "Crashes by version"), t("Android 14 为 0.7%，高于 0.5% 的放量门槛。先核对全新安装与升级安装的差异。", "Android 14 is at 0.7%, above the 0.5% threshold. Compare clean installs with upgrades.")],
-      [t("灰度计划", "Rollout plan"), t("维持 10% 灰度。只有崩溃率连续 24 小时低于门槛，才进入下一轮评审。", "Keep rollout at 10%. Review again after 24 continuous hours below the crash threshold.")],
-      [t("回滚预案", "Rollback plan"), t("Priya 验证上一稳定版本，Jules 复测两种安装路径。发布负责人确认后执行回滚。", "Priya verifies the stable build. Jules checks both install paths. The release owner approves the rollback.")]
+    const builds = [
+      [t("冰霜双刃 · 熔岩巨像 P2", "Frost Blades · Colossus P2"), t("Boss 二阶段 38% 血量抬手前摇 0.8s 弱冰（×2.4）。切冰霜双刃 + 抗火药剂，侧闪绕背打断全屏震波。", "Obsidian Colossus P2 (38% HP) exposes a 0.8s frost weakpoint (×2.4). Equip Frost Blades + Fire Ward and flank-dodge to cancel the shockwave.")],
+      [t("雷霆战斧 · 爆发硬直", "Storm Greataxe · Stagger"), t("高韧性蓄力重击压制 Boss 护甲条，适合双人联机时由前排强行打出倒地硬直窗口。", "Heavy charged stagger breaks armor poise fast, opening a knockdown burst window during co-op raids.")],
+      [t("烈焰长弓 · 霜狼神殿破盾", "Ember Longbow · Frostwolf"), t("霜狼神殿护盾吃火伤。站 2 号石柱后蓄力抛射破盾，再二连跳躲冲锋，全程无伤风筝。", "Frostwolf’s barrier melts to fire. Hold behind Pillar 02 for charged ballistic breaks, then double-jump the lunge.")]
     ];
     const slide = element("div", "");
     slide.className = "slide";
     function showPage() {
-      const [title, text] = pages[draft.page - 6];
+      const idx = Math.min(2, Math.max(0, draft.page - 6));
+      const [title, text] = builds[idx];
       if (phase === "recalled") heading(summary());
-      slide.replaceChildren(element("small", t("发布评审 · 示例", "Release review · Example") + "  /  0" + draft.page),
-        element("h3", title), element("p", text));
+      slide.replaceChildren(
+        element("small", t("战备配装 · EVEROS 战术方案", "TACTICAL LOADOUT · EVEROS") + "  /  0" + (idx + 1)),
+        element("h3", title),
+        element("p", text)
+      );
       display();
     }
     fields.append(slide);
-    selectors(t("跳转到页", "Go to slide"), ["06", "07", "08"], draft.page - 6, i => { draft.page = 6 + i; showPage(); });
+    selectors(t("切换武器与破防流派", "Choose combat loadout"), [
+      t("冰霜双刃", "Frost Blades"),
+      t("雷霆战斧", "Storm Axe"),
+      t("烈焰长弓", "Ember Bow")
+    ], draft.page - 6, i => { draft.page = 6 + i; showPage(); });
     showPage();
   }
   function arm() {
@@ -197,7 +205,10 @@ const deviceTrial = (() => {
     if (scene === "drive") return [draft.degrees + " °C", draft.vent ? t("座椅通风", "Ventilated seats") : t("风量一档", "Fan 1"),
       draft.avoid ? t("避开高速", "Avoid highways") : t("高速优先", "Prefer highways")].join(" · ");
     if (scene === "glasses") return draft.bay ? floorName(draft) + " · " + elevator(draft) : t("请填写有效车位号", "Enter a valid space");
-    if (scene === "pc") return t("发布评审 · 第 " + draft.page + " 页", "Release review · Slide " + draft.page);
+    if (scene === "pc") {
+      const names = [t("冰霜双刃 · 熔岩巨像 P2", "Frost Blades · Colossus P2"), t("雷霆战斧 · 爆发硬直", "Storm Axe · Stagger"), t("烈焰长弓 · 霜狼神殿", "Ember Bow · Frostwolf")];
+      return names[Math.min(2, Math.max(0, draft.page - 6))];
+    }
     return t("交接区 · ", "Tray · ") + zoneName(draft.zone);
   }
   function display() {

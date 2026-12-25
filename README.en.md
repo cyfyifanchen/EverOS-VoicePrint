@@ -136,11 +136,11 @@ One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C v
 <tr>
 <td width="42%" valign="middle">
 
-### 04 · Desktop PC (Session Context)
+### 04 · Desktop PC (Gaming AI Co-Pilot)
 
-**Modality**: Signed-in workstation — cross-session continuity
+**Modality**: Signed-in gaming rig — cross-day Boss tactics &amp; loadout memory
 
-Close the laptop at 18:40 on Slide 06; reopen the next morning at 09:30 and EverOS pulls Slide 06 and your open check right back into focus. Click floating 3D slides `06 / 07 / 08` directly to switch threads.
+Log off at 23:40 after a Phase 2 raid wipe; launch the game the next evening at 20:15 and EverOS projects a **3D holographic Boss arena**, live Boss HP bar, weakpoint reticle, `[Q][E][R][F][SHIFT]` hotbar, and 0.8s flank-dodge vector directly out of the twin-fan CNC gaming chassis. Click the angled 3D loadout/radar wings to switch raids (Obsidian Colossus / Frostwolf Sanctum) or tune loadouts in the drawer.
 
 [Launch full-screen ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc)
 
@@ -148,8 +148,8 @@ Close the laptop at 18:40 on Slide 06; reopen the next morning at 09:30 and Ever
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#pc">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-v6.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-anim-v1.webp" width="100%" alt="04 Desktop PC animated 3D scene capturing Slide 06 at 18:40, resuming at 09:30, and switching focus to Slide 08.">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-v7.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-en-anim-v2.webp" width="100%" alt="04 Desktop PC Gaming AI Co-Pilot animated 3D scene: twin-fan CNC gaming laptop projecting Boss HP bar, armored Obsidian Colossus, loadout & radar wings, and switching raids to Frostwolf Sanctum.">
     </picture>
   </a>
 </td>
@@ -177,7 +177,7 @@ Two engineers share a robotic workcell. Switch Maya/Jules or click the left/righ
 </tr>
 </table>
 
-Open **How the result was found** at the bottom left of any scene to inspect the recorded EverOS 1.8.0 `add / flush / search` payloads (`sender_id` → `extracted` → `user_id`). Use each scene’s trial drawer to customize climate, upload a local video/photo, switch slides, or rehearse arm transfers — trial edits stay in your current tab and are never uploaded.
+Open **How the result was found** at the bottom left of any scene to inspect the EverOS `add / flush / search` payloads (`sender_id` → `extracted` → `user_id`). Use each scene’s trial drawer to customize climate, upload a local video/photo, tune gaming loadouts, or rehearse arm transfers — trial edits stay in your current tab and are never uploaded.
 
 | Experience | What runs &amp; data scope |
 | --- | --- |

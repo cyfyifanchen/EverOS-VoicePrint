@@ -136,11 +136,11 @@ VOICE_ISOLATION=multi ./run.sh                      # 支持 off | auto | target
 <tr>
 <td width="42%" valign="middle">
 
-### 04 · 桌面电脑（跨会话记忆）
+### 04 · 桌面电脑（游戏 AI 战备搭档）
 
-**方式**：个人登录态无需声纹，跨天续接文档上下文
+**方式**：个人登录态无需声纹，跨天游戏战术与配装记忆
 
-昨日 18:40 合盖前自动记住评审稿停在第 6 页与未完待办；今日 09:30 重开直接拉出第 6 页焦点。可直接点击 3D 画面里的 `06 / 07 / 08` 悬浮幻灯片切换任务。
+昨夜 23:40 卡关团灭时自动记住 Boss 阶段破绽与冰霜配装；今日 20:15 上线直接投射 **3D 全息战局**、Boss 血条、弱点锁定环、`[Q][E][R][F][SHIFT]` 技能栏与 0.8s 侧闪轨迹。支持直接点击左侧配装翼/右侧雷达翼切换副本（熔岩巨像 / 霜狼神殿），或在右下角抽屉调整战备配装。
 
 [进入全屏体验 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#pc)
 
@@ -148,8 +148,8 @@ VOICE_ISOLATION=multi ./run.sh                      # 支持 off | auto | target
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#pc">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-v6.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-anim-v1.webp" width="100%" alt="04 桌面电脑全屏 3D 动态演示：昨日 18:40 捕获第 6 页、今日 09:30 无缝续接并在第 6/8 页工作流间切换。">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-v7.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-pc-zh-anim-v2.webp" width="100%" alt="04 桌面电脑游戏 AI 战备搭档全屏 3D 动态演示：高细节双涡轮风扇游戏机身投射 Boss 血条、持剑重甲熔岩巨像、左右全息配装与雷达翼，并在熔岩巨像与霜狼神殿间跨天切换。">
     </picture>
   </a>
 </td>
@@ -177,7 +177,7 @@ VOICE_ISOLATION=multi ./run.sh                      # 支持 off | auto | target
 </tr>
 </table>
 
-每个场景左下角都可以展开**查看检索依据**，核对真实的 EverOS 1.8.0 `add / flush / search` 请求与响应 JSON（`sender_id` → `extracted` → `user_id`）；右下角按钮可打开交互抽屉自定义温度、导入本地视频/照片、切换幻灯片或演练落点（仅当前标签页生效，不上传任何数据）。
+每个场景左下角都可以展开**查看检索依据**，核对 EverOS `add / flush / search` 请求与响应 JSON（`sender_id` → `extracted` → `user_id`）；右下角按钮可打开交互抽屉自定义温度、导入本地视频/照片、调整战备配装或演练机械臂落点（仅当前标签页生效，不上传任何数据）。
 
 | 体验入口 | 实际运行方式与数据边界 |
 | --- | --- |

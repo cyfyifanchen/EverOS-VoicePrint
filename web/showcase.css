@@ -228,7 +228,7 @@ nav a[aria-current]::after{opacity:1;transform:scaleX(1)}
   top:68px;
   left:clamp(20px,2.6vw,38px);
   z-index:12;
-  max-width:min(380px,42vw);
+  max-width:min(340px,32vw);
   pointer-events:none;
   text-shadow:0 3px 22px rgba(0,0,0,.92);
   transition:opacity .26s ease;

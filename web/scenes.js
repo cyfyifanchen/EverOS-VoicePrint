@@ -4,7 +4,7 @@
 //   01 release — VOICEPRINT (multi-speaker shared mic)
 //   02 drive   — VOICEPRINT + CABIN (shared car, driver voiceprint + climate/route state)
 //   03 glasses — EGOCENTRIC VIDEO (personal AR glasses, first-person video keyframes -> EverOS)
-//   04 pc      — WORKSPACE CONTEXT (personal workstation, cross-day slide/task continuity)
+//   04 pc      — GAME AI CO-PILOT (gaming rig, cross-session boss weakness, loadout & raid tactics)
 //   05 robot   — VOICEPRINT + SPATIAL (shared lab/home robot arm, voiceprint + spatial handoff)
 const cases = {
   release: {
@@ -47,18 +47,18 @@ const cases = {
   },
   pc: {
     modality: "context",
-    code: "04   /   WORKSPACE CONTEXT", device: "pc",
-    tag: ["屏幕文档 · 跨会话记忆", "Cross-session memory"],
-    title: ["昨天的评审文稿，接着往下看", "Pick up where you left off"],
-    intro: ["无需重新翻找进度。合上电脑时 EverOS 自动记住当前页码与待办，第二天重新打开直接恢复上下文。", "No voiceprint required. EverOS saves your active slide and open action item across sessions, restoring your workspace the next morning."],
-    question: "Which slide did I leave open?",
-    when: ["跨会话工作记录", "Saved session note"],
-    model: ["显示空间演示文稿的笔记本电脑", "Laptop with floating spatial review slides"],
-    action: ["继续阅读", "Open slides"],
+    code: "04   /   GAME AI CO-PILOT", device: "pc",
+    tag: ["游戏画面 · 跨天战术记忆", "Gaming AI Co-Pilot"],
+    title: ["昨夜卡关的 Boss，上线直接破防", "Resume last night’s raid with instant tactics"],
+    intro: ["无需翻攻略或重调配装。昨夜 23:40 团灭时 EverOS 自动记住 Boss 二阶段破绽与冰霜配装；今日上线进入游戏，AI 战备 HUD 直接弹出克制方案。", "No wiki tabs or guesswork. EverOS remembers last night’s Phase 2 boss tell and frost loadout, projecting live counter-tactics the moment you log back in."],
+    question: "What beats the Phase 2 Boss tonight?",
+    when: ["跨会话游戏复盘记忆", "Saved raid memory"],
+    model: ["带全息 Boss 战局与战术 HUD 的旗舰游戏笔记本", "Flagship gaming laptop projecting a 3D holographic Boss arena and tactical HUD"],
+    action: ["调整战备配装", "Tune loadout"],
     moments: [
-      {label: ["昨日 18:40 评审中", "Yesterday 18:40"], traceSlot: 0, mode: "write", step: "add"},
-      {label: ["今日 09:30 继续", "Today 09:30"], traceSlot: 0, mode: "recall", step: "search"},
-      {label: ["另一任务 · 第 8 页", "Rollback · Slide 08"], traceSlot: 1, mode: "recall", step: "search"}
+      {label: ["昨夜 23:40 团灭复盘", "Last Night 23:40"], traceSlot: 0, mode: "write", step: "add"},
+      {label: ["今日 20:15 重开战局", "Tonight 20:15"], traceSlot: 0, mode: "recall", step: "search"},
+      {label: ["霜狼神殿 · 远程破盾", "Frostwolf · Shield Break"], traceSlot: 1, mode: "recall", step: "search"}
     ]
   },
   robot: {

@@ -39,7 +39,7 @@ const translations = new Map([
     ["Right tray", "Next to the test fixture.", "Place my part in the right tray so I can load it directly into the fixture."]]
 ]);
 let scene, clip = 0, step = "search", samples, traces, result, draw;
-let audio, playing, timeout, warmup, queued, robotMoveTimer;
+let audio, playing, timeout, warmup, queued, robotMoveTimer, gameTimelineRaf = 0;
 let povPlayer = null, povIntroDone = false;
 let voxlockAudio = null, voxlockActiveBtn = null, voxlockOpenedOnce = false;
 
@@ -236,6 +236,62 @@ function openVoxLockModal(activeKey) {
     tabs, sub, rawCard, tracksWrap, foot);
 }
 
+// EverOS v2 API memory records for the PC Gaming AI Co-Pilot scenario
+function gameTraceFor(raidKey) {
+  const isFrostwolf = raidKey === "frostwolf";
+  const sessionId = isFrostwolf ? "raid-frostwolf-sanctum-2026-12-23" : "raid-obsidian-colossus-2026-12-24";
+  const episodeId = isFrostwolf ? "ep_raid_frostwolf_bow" : "ep_raid_colossus_p2";
+  const content = isFrostwolf
+    ? t("霜狼神殿护盾吃火伤，站 2 号石柱后用烈焰长弓蓄力抛射破盾，再二连跳躲冲锋。",
+        "Frostwolf Sanctum shield breaks to fire — hold behind Pillar 02 with Ember Longbow charged arc, double-jump the lunge.")
+    : t("熔岩巨像二阶段 38% 血量抬手前摇 0.8s 弱冰（×2.4），换冰霜双刃 + 抗火药剂侧闪绕背可打断全屏震波。",
+        "Obsidian Colossus Phase 2 (38% HP) opens a 0.8s frost weakpoint (x2.4) — equip Frost Blades + Fire Ward and flank-dodge the shockwave.");
+  const query = isFrostwolf
+    ? t("霜狼神殿破盾配装与站位", "Frostwolf Sanctum shield-break loadout and positioning")
+    : t("熔岩巨像二阶段破防配装与躲避时机", "Obsidian Colossus Phase 2 counter loadout and dodge timing");
+  const subject = isFrostwolf
+    ? t("Boss 战术复盘 · 霜狼神殿", "Boss Tactical Review · Frostwolf Sanctum")
+    : t("Boss 战术复盘 · 熔岩巨像二阶段", "Boss Tactical Review · Obsidian Colossus P2");
+  return {
+    add: {
+      endpoint: "POST /api/v2/memory/add",
+      status_code: 200,
+      request: {
+        session_id: sessionId,
+        app_id: "everos_gaming_copilot",
+        project_id: "pc_game_memory",
+        messages: [{sender_id: "player_001", sender_name: "Local Account", role: "user", content}]
+      },
+      response: {status: "ok", data: {status: "accumulated", count: 1}}
+    },
+    flush: {
+      endpoint: "POST /api/v2/memory/flush",
+      status_code: 200,
+      request: {session_id: sessionId, app_id: "everos_gaming_copilot", project_id: "pc_game_memory"},
+      response: {status: "ok", data: {status: "extracted", episode_id: episodeId}}
+    },
+    search: {
+      endpoint: "POST /api/v2/memory/search",
+      status_code: 200,
+      request: {
+        app_id: "everos_gaming_copilot",
+        project_id: "pc_game_memory",
+        user_id: "player_001",
+        query,
+        method: "hybrid",
+        top_k: 1,
+        include_profile: true
+      },
+      response: {
+        status: "ok",
+        data: {
+          episodes: [{id: episodeId, user_id: "player_001", subject, summary: content, score: isFrostwolf ? 0.95 : 0.96}]
+        }
+      }
+    }
+  };
+}
+
 function ensurePovPlayer() {
   if (!povPlayer && typeof PovVideo === "object" && $("#povCanvas")) {
     povPlayer = PovVideo.createPovPlayer($("#povCanvas"), {
@@ -249,7 +305,7 @@ function ensurePovPlayer() {
 
 function defaultClipFor(key) {
   if (key === "glasses") return 2; // Open on 14:30 Cross-Modal Recall (with captured 09:16 POV frame)
-  if (key === "pc") return 1;      // Open on Today 09:30 Session Resume (Slide 06)
+  if (key === "pc") return 1;      // Open on Today 20:15 Boss Raid Tactical Recall
   return new URLSearchParams(location.search).get("speaker") === "002" ? 1 : 0;
 }
 
@@ -273,6 +329,10 @@ function stopAudio() {
   clearTimeout(timeout);
   clearTimeout(warmup);
   clearTimeout(robotMoveTimer);
+  if (gameTimelineRaf) {
+    cancelAnimationFrame(gameTimelineRaf);
+    gameTimelineRaf = 0;
+  }
   if (queued) {
     queued.replaceChildren();
     queued.load();
@@ -291,10 +351,49 @@ function stopAudio() {
   }
   playing = audio = null;
   pressed($("#play"), false);
-  const isVideo = cases[scene]?.modality === "video";
-  $("#play").setAttribute("aria-label", isVideo ? t("播放第一视角视频", "Play POV video") : t("播放提问", "Play question"));
+  const mod = cases[scene]?.modality;
+  const isVideo = mod === "video";
+  $("#play").setAttribute("aria-label",
+    isVideo ? t("播放第一视角视频", "Play POV video")
+    : mod === "context" ? t("播放跨天战术回放", "Play tactical replay")
+    : t("播放提问", "Play question"));
   $("#original").textContent = isVideo ? t("听 14:30 提问", "Hear 14:30 ask") : t("播放原话", "Play statement");
   $$(".wave i").forEach(i => i.classList.remove("played"));
+}
+
+function playGameTimeline(durationSec = 5.2) {
+  const same = playing === "game";
+  stopAudio();
+  if (same) return;
+  playing = "game";
+  pressed($("#play"), true);
+  $("#play").setAttribute("aria-label", t("停止播放", "Stop playback"));
+  const bars = $$(".wave i");
+  const start = performance.now();
+  let lastStage = -1;
+  function tick(now) {
+    if (playing !== "game") return;
+    const p = Math.min(1, (now - start) / (durationSec * 1000));
+    bars.forEach((bar, i) => bar.classList.toggle("played", i / bars.length < p));
+    const stageIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+    if (stageIdx !== lastStage) {
+      lastStage = stageIdx;
+      clip = stageIdx;
+      applyContextMomentUI(stageIdx);
+    }
+    if (p < 1) {
+      gameTimelineRaf = requestAnimationFrame(tick);
+    } else {
+      gameTimelineRaf = 0;
+      playing = null;
+      pressed($("#play"), false);
+      $("#play").setAttribute("aria-label", t("播放跨天战术回放", "Play tactical replay"));
+      bars.forEach(bar => bar.classList.remove("played"));
+      clip = 1;
+      applyContextMomentUI(1);
+    }
+  }
+  gameTimelineRaf = requestAnimationFrame(tick);
 }
 
 function playPovTimeline(durationSec = 5.4) {
@@ -334,6 +433,9 @@ function playPovTimeline(durationSec = 5.4) {
 function listen(kind, track) {
   if (kind === "question" && cases[scene]?.modality === "video") {
     return playPovTimeline();
+  }
+  if (kind === "question" && cases[scene]?.modality === "context") {
+    return playGameTimeline();
   }
   const same = playing === kind;
   const prepared = kind === "question" && queued && !queued.error && !queued.dataset.failed ? queued : null;
@@ -405,17 +507,18 @@ function inspect() {
   }
 
   if (config.modality === "context") {
+    const gameTrace = gameTraceFor(clip === 2 ? "frostwolf" : "colossus");
     $("#method").textContent = t(
-      "个人电脑已自带系统登录态，无需声纹区分：EverOS 持续记录你在文稿中的阅读页码与未完待办，跨会话打开时直接按主题恢复。",
-      "A personal workstation already knows who is signed in. EverOS stores your active slide and open action item across sessions, restoring your workflow the next day.");
+      "游戏 PC 已自带本机登录态，无需声纹区分：EverOS 自动记录昨夜 Boss 阶段血线、弱点属性与有效配装，跨天重开或切副本时直接按战局召回战术与全息 HUD。",
+      "A personal gaming PC already knows who is signed in. EverOS remembers Boss phase thresholds, elemental weakpoints, and working loadouts across days, restoring tactics and HUD cues automatically.");
     $("#scores").textContent = clip === 2
-      ? t("工作流上下文：回滚预案 · 第 8 页", "Workspace context: Rollback plan · Slide 8")
-      : t("工作流上下文：发布评审 · 第 6 页（间隔 14h 50m）", "Workspace context: Release review · Slide 6 (14h 50m gap)");
-    $("#provenance").textContent = t("下方为 EverOS 开源版 1.8.0 真实写入、抽取与检索运行记录（非实时请求）。", "Recorded EverOS 1.8.0 write, extraction, and search trace (not a live server call).");
-    $("#requests").hidden = !trace;
-    $("#route").textContent = (clip === 0 ? "session 18:40" : "resume 09:30") + "   →   " + trace.add.response.data.status + "   →   " + trace.flush.response.data.status + "   →   slide 0" + SpeakerMemory.describe(result.hit.summary).page;
+      ? t("游戏战术上下文：霜狼神殿 · 烈焰长弓破盾", "Game context: Frostwolf Sanctum · Ember Longbow")
+      : t("游戏战术上下文：熔岩巨像 P2 · 弱冰 ×2.4（间隔 20h 35m）", "Game context: Obsidian Colossus P2 · Ice ×2.4 (20h 35m gap)");
+    $("#provenance").textContent = t("下方展示 PC 游戏 AI 战备搭档写入、抽取与跨天检索的 EverOS v2 API 记忆数据结构。", "EverOS v2 API write, extraction, and hybrid search payload for the PC gaming co-pilot memory flow.");
+    $("#requests").hidden = false;
+    $("#route").textContent = (clip === 0 ? "raid 23:40" : "resume 20:15") + "   →   " + gameTrace.add.response.data.status + "   →   " + gameTrace.flush.response.data.status + "   →   " + (clip === 2 ? "frostwolf-bow" : "colossus-p2-frost");
     $$("[data-step]").forEach(b => pressed(b, b.dataset.step === step));
-    const call = trace[step];
+    const call = gameTrace[step];
     $("#trace").textContent = call.endpoint + "\n\n" + JSON.stringify(call.request, null, 2) +
       "\n\nHTTP " + call.status_code + "\n" + JSON.stringify(call.response, null, 2);
     $("#trace").scrollTop = 0;
@@ -543,11 +646,71 @@ function applyVideoMomentUI(stageIdx, fromPlayback = false) {
   inspect();
 }
 
+function applyContextMomentUI(stageIdx) {
+  const config = cases.pc;
+  const moment = config.moments[stageIdx] || config.moments[1];
+  const traceSlot = moment.traceSlot;
+  result = SpeakerMemory.replay(samples, traces, "pc", traceSlot);
+  step = moment.step;
+
+  $("#question").textContent = t(
+    stageIdx === 2 ? "霜狼神殿的破盾配装怎么打？" : "熔岩巨像二阶段怎么破防？",
+    stageIdx === 2 ? "Loadout for Frostwolf shield?" : "How to break Colossus P2?"
+  );
+  $("#length").textContent = stageIdx === 0 ? "23:40" : stageIdx === 1 ? "20:15" : "RAID B";
+  $$("[data-clip]").forEach(b => pressed(b, Number(b.dataset.clip) === stageIdx));
+
+  $("#match").classList.remove("miss");
+  $(".recall")?.classList.remove("miss");
+  if (stageIdx === 0) {
+    $("#owner").textContent = t("游戏画面捕获 · 昨夜 23:40", "Game Telemetry Capture · 23:40");
+    $("#match").textContent = t("熔岩巨像 · 二阶段 38% → 写入 EverOS", "Obsidian Colossus · P2 38% → EverOS");
+    renderTagPills([["BOSS P2 · 38%", ""], [t("弱冰 ×2.4", "ICE ×2.4"), "win"], [t("战术已沉淀", "TACTIC SAVED"), "win"]]);
+    $("#resultLabel").textContent = t("EverOS 战术记忆写入", "EverOS combat write");
+    $("#filter").textContent = "raid = 23:40";
+    $("#answer").textContent = t("冰霜双刃 · 0.8s 侧闪破防", "Frost Blades · 0.8s Flank Break");
+    $("#detail").textContent = t("第 3 次卡关自动复盘：Boss 二阶段抬手前摇 0.8s 弱冰，侧闪绕背可打断全屏熔岩震波。", "Auto-logged after wipe #3: 0.8s wind-up exposes frost weakness; flanking dodge cancels the arena shockwave.");
+    $("#source").textContent = t(
+      "“熔岩巨像二阶段 38% 血量抬手前摇 0.8s 弱冰（×2.4），换冰霜双刃 + 抗火药剂侧闪破防。”",
+      "“Obsidian Colossus Phase 2 (38% HP) opens a 0.8s frost weakpoint (×2.4) — equip Frost Blades + Fire Ward and flank-dodge.”"
+    );
+  } else if (stageIdx === 1) {
+    $("#owner").textContent = t("跨天战术召回 · 今日 20:15", "Cross-Day Tactical Recall · 20:15");
+    $("#match").textContent = t("上线即召回 · 间隔 20h 35m", "20h 35m later · Instant HUD");
+    renderTagPills([[t("AI 战备搭档", "CO-PILOT HUD"), "win"], [t("冰霜双刃", "FROST BLADES"), "win"], ["EVEROS · 001", "win"]]);
+    $("#resultLabel").textContent = t("EverOS 战术召回", "EverOS tactical recall");
+    $("#filter").textContent = "boss → phase 2";
+    $("#answer").textContent = t("冰霜双刃 · 0.8s 侧闪破防", "Frost Blades · 0.8s Flank Break");
+    $("#detail").textContent = t("自动恢复冰霜双刃 + 抗火药剂配装，并在全息战局中投射弱点锁定环与金色侧闪破防轨迹。", "Restores Frost Blades + Fire Ward automatically and projects weakpoint lock + golden flank-dodge vectors onto the HUD.");
+    $("#source").textContent = t(
+      "“熔岩巨像二阶段 38% 血量抬手前摇 0.8s 弱冰（×2.4），换冰霜双刃 + 抗火药剂侧闪破防。”",
+      "“Obsidian Colossus Phase 2 (38% HP) opens a 0.8s frost weakpoint (×2.4) — equip Frost Blades + Fire Ward and flank-dodge.”"
+    );
+  } else {
+    $("#owner").textContent = t("副本上下文切换 · 霜狼神殿", "Raid Switch · Frostwolf Sanctum");
+    $("#match").textContent = t("烈焰长弓 · 远程破盾", "Ember Longbow · Shield Break");
+    renderTagPills([[t("副本切换", "RAID B"), "win"], [t("烈焰长弓", "EMBER BOW"), "win"], ["EVEROS · 002", "win"]]);
+    $("#resultLabel").textContent = t("EverOS 战术召回", "EverOS tactical recall");
+    $("#filter").textContent = "raid → frostwolf";
+    $("#answer").textContent = t("烈焰长弓 · 2 号石柱破盾", "Ember Longbow · Pillar 02 Break");
+    $("#detail").textContent = t("切入霜狼神殿自动切换烈焰长弓破冰盾，并标注上次验证通过的 2 号石柱卡视角抛物线射界。", "Switches to Ember Longbow for frost-shield break and restores your verified Pillar 02 cover & ballistic arc.");
+    $("#source").textContent = t(
+      "“霜狼神殿护盾吃火伤，站 2 号石柱后用烈焰长弓蓄力抛射破盾，再二连跳躲冲锋。”",
+      "“Frostwolf Sanctum shield breaks to fire — hold behind Pillar 02 with Ember Longbow charged arc, double-jump the lunge.”"
+    );
+  }
+  $("#when").textContent = t(...config.when);
+  $("#evidence").hidden = false;
+  inspect();
+  if (!deviceTrial.active) paintScene(result.hit, moment.mode || "recall");
+}
+
 function renderCase(animateAction = false) {
   stopAudio();
   const config = cases[scene];
   const modality = config.modality || "voiceprint";
   $("#cases").dataset.modality = modality;
+  $("#original").hidden = modality === "context";
   $("#audioStatus").hidden = true;
   $("#headline").textContent = t(...config.title);
   $("#intro").textContent = t(...config.intro);
@@ -617,69 +780,25 @@ function renderCase(animateAction = false) {
     return;
   }
 
-  // 2. WORKSPACE CONTEXT MODALITY (04 Desktop PC)
+  // 2. GAME AI CO-PILOT MODALITY (04 Gaming PC)
   if (modality === "context") {
-    const moment = config.moments[clip] || config.moments[1];
-    const traceSlot = moment.traceSlot;
-    const track = samples[traceSlot].pc;
-    if (!deviceTrial.active) prepareQuestion(track);
-    result = SpeakerMemory.replay(samples, traces, "pc", traceSlot);
-    const content = words(result);
-    step = moment.step;
-
-    $("#question").textContent = t(traces.pc["001"].search.request.query, config.question);
-    const max = Math.max(...track.wave, 1);
-    const bars48 = [];
-    for (let i = 0; i < track.wave.length; i += 2) bars48.push(Math.max(track.wave[i], track.wave[i + 1] ?? 0));
-    $(".wave").replaceChildren(...bars48.map(val => {
-      const bar = element("i", "");
-      bar.style.height = (2 + Math.round(12 * Math.sqrt(val / max))) + "px";
-      return bar;
-    }));
-    $("#length").textContent = track.seconds.toFixed(1) + " s";
-    $$("[data-clip]").forEach(b => pressed(b, Number(b.dataset.clip) === clip));
-
-    $("#match").classList.remove("miss");
-    $(".recall")?.classList.remove("miss");
-    if (clip === 0) {
-      $("#owner").textContent = t("工作区上下文捕获 · 昨日 18:40", "Workspace Capture · Yesterday 18:40");
-      $("#match").textContent = t("Keynote · 第 6 页 → 写入 EverOS", "Keynote · Slide 06 → EverOS");
-      renderTagPills([["APP KEYNOTE", ""], ["SLIDE 06", "win"], [t("待办已捕获", "TODO SAVED"), "win"]]);
-      $("#resultLabel").textContent = t("EverOS 上下文写入", "EverOS context write");
-      $("#filter").textContent = "session = 18:40";
-      $("#answer").textContent = content.title;
-      $("#detail").textContent = t("合上电脑前自动记录：", "Saved before closing laptop: ") + content.detail;
-    } else if (clip === 1) {
-      $("#owner").textContent = t("跨会话无缝恢复 · 今日 09:30", "Session Resume · Today 09:30");
-      $("#match").textContent = t("间隔 14 小时 50 分", "14h 50m later");
-      renderTagPills([[t("恢复工作流", "RESUME"), "win"], ["SLIDE 06", "win"], ["EVEROS · 001", "win"]]);
-      $("#resultLabel").textContent = t("EverOS 记忆回放", "EverOS memory replay");
-      $("#filter").textContent = "session → slide 06";
-      $("#answer").textContent = content.title;
-      $("#detail").textContent = content.detail;
-    } else {
-      $("#owner").textContent = t("工作流切换 · 回滚预案", "Context Switch · Rollback Plan");
-      $("#match").textContent = t("Keynote · 第 8 页", "Keynote · Slide 08");
-      renderTagPills([[t("切换上下文", "CONTEXT"), "win"], ["SLIDE 08", "win"], ["EVEROS · 002", "win"]]);
-      $("#resultLabel").textContent = t("EverOS 记忆回放", "EverOS memory replay");
-      $("#filter").textContent = "session → slide 08";
-      $("#answer").textContent = content.title;
-      $("#detail").textContent = content.detail;
-    }
-    $("#when").textContent = t(...config.when);
-    $("#source").textContent = "“" + content.quote + "”";
-    $("#evidence").hidden = false;
+    const bars = Array.from({length: 48}, (_, i) => {
+      const b = element("i", "");
+      const peak = (i >= 14 && i <= 21) ? 12 : (i >= 30 && i <= 38) ? 10 : 3 + ((i * 5) % 6);
+      b.style.height = peak + "px";
+      return b;
+    });
+    $(".wave").replaceChildren(...bars);
     $("#tryDevice").textContent = t(...config.action);
     $("#tryDevice").hidden = false;
     $("#swap").hidden = true;
     $("#compare").hidden = false;
-    $("#compare").textContent = t("对比两条任务", "Compare tasks");
-    $("#notice").textContent = t("跨会话工作流记忆 · EverOS 1.8.0 记录 · 点 3D 幻灯片切换 · 拖动旋转", "Cross-session workspace memory · Recorded EverOS 1.8.0 trace · Click 3D slides · Drag to orbit");
-    inspect();
+    $("#compare").textContent = t("对比两场 Boss 战术", "Compare raids");
+    $("#notice").textContent = t("跨会话游戏 AI 战备记忆 · 点左侧配装/右侧雷达切副本 · 拖动旋转机身与全息战局", "Cross-session gaming memory · Click 3D HUD wings · Drag to orbit");
     $("#loading").hidden = true;
     $("#content").hidden = false;
+    applyContextMomentUI(clip);
     if (deviceTrial.active) deviceTrial.render();
-    else paintScene(result.hit, moment.mode || "recall");
     return;
   }
 
@@ -775,19 +894,31 @@ $("#compare").onclick = () => {
   const labels = config.modality === "video"
     ? [t("今日上午 · B2 车库视频记忆", "Morning trip · B2 video memory"), t("上次行程 · B3 车库视频记忆", "Earlier trip · B3 video memory")]
     : config.modality === "context"
-      ? [t("工作流 A · 发布崩溃率评审", "Workflow A · Crash rate review"), t("工作流 B · 回滚预案确认", "Workflow B · Rollback sign-off")]
+      ? [t("副本 A · 熔岩巨像二阶段", "Raid A · Obsidian Colossus P2"), t("副本 B · 霜狼神殿破盾", "Raid B · Frostwolf Sanctum")]
       : null;
+  const gameCompare = [
+    {
+      title: t("冰霜双刃 · 0.8s 侧闪破防", "Frost Blades · 0.8s Flank Break"),
+      detail: t("弱冰 ×2.4 · 抗火药剂 · 绕背打断全屏震波", "Ice ×2.4 · Fire Ward · Flank-dodge arena shockwave"),
+      quote: t("熔岩巨像二阶段 38% 血量抬手前摇 0.8s 弱冰（×2.4），换冰霜双刃 + 抗火药剂侧闪破防。", "Obsidian Colossus Phase 2 opens a 0.8s frost weakpoint — equip Frost Blades + Fire Ward and flank-dodge.")
+    },
+    {
+      title: t("烈焰长弓 · 2 号石柱破盾", "Ember Longbow · Pillar 02 Break"),
+      detail: t("火伤破盾 · 远程抛射 · 二连跳躲冲锋", "Fire shield break · Ballistic arc · Double-jump lunge"),
+      quote: t("霜狼神殿护盾吃火伤，站 2 号石柱后用烈焰长弓蓄力抛射破盾，再二连跳躲冲锋。", "Frostwolf shield breaks to fire — hold behind Pillar 02 with Ember Longbow charged arc and double-jump the lunge.")
+    }
+  ];
   for (let i = 0; i < 2; ++i) {
     const row = SpeakerMemory.replay(samples, traces, scene, i);
     const col = element("div", labels ? labels[i] : (row.message.sender_name + " · " + row.hit.user_id));
-    const out = words(row);
+    const out = config.modality === "context" ? gameCompare[i] : words(row);
     col.append(element("b", out.title), element("p", out.detail), element("small", "“" + out.quote + "”"));
     both.append(col);
   }
   const subtitle = config.modality === "video"
     ? t("不同时间的第一视角视频关键帧分别沉淀为独立情景记忆，随时按问题召回。", "Each parking trip’s video keyframes are stored as distinct episodic memories in EverOS.")
     : config.modality === "context"
-      ? t("同一份评审文稿下的两条独立工作流上下文，互不混淆。", "Two distinct workspace threads preserved cleanly in EverOS.")
+      ? t("同一台游戏主机在不同副本沉淀的两套 Boss 破防与配装记忆，上线自动切换互不混淆。", "Two distinct raid & boss counter-tactic profiles saved in EverOS, auto-recalled per arena.")
       : t("同一项目，按说话人的 user_id 分别检索。", "One project, two searches scoped by user_id.");
   dialog(t(...config.title), element("p", subtitle), both);
 };
@@ -861,7 +992,7 @@ function route() {
   }
   scene = next;
   document.documentElement.lang = t("zh-CN", "en");
-  document.title = "EverOS · " + t("声纹与多模态端侧记忆", "Voiceprint & multimodal memory");
+  document.title = "EverOS · " + t("端侧多模态记忆五场景", "Multimodal edge memory");
   $$("[data-en]").forEach(n => {
     n.dataset.zh ??= n.textContent;
     n.textContent = t(n.dataset.zh, n.dataset.en);

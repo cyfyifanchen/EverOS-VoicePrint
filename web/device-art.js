@@ -3,7 +3,7 @@
 // Sculptural 3D point-cloud worlds for all four EverOS Voiceprint device scenes:
 //   02 cockpit  — Panoramic EV Sanctuary (sweeping wing dash, thermal airflow, route horizon)
 //   03 glasses  — Minimalist Titanium AR Optics + floating 3D holographic underground garage
-//   04 pc       — Chamfered Unibody Workstation + EverOS puck + floating 3D spatial slide arc
+//   04 pc       — Flagship CNC Gaming Laptop + Mouse + EverOS Puck + 3D Holographic Boss Arena & Game HUD
 //   05 robot    — Biomorphic 6-DOF Cobot + optical analyzer workcell + parabolic transfer arc
 // Uses true 3D surface normals (key + Fresnel rim shading) and animated spatial flow streams
 // via the shared WebGL OpticalStage engine, with automatic 2D Canvas fallback.
@@ -552,149 +552,427 @@ function deviceArt(canvas, choose, opts = {}) {
   }
 
   /* ============================================================================
-   * 04 · DESKTOP / PC — Sculptural Unibody Workstation + Floating 3D Spatial Deck
-   * Pure personal workspace continuity (no voiceprint mic needed): chamfered
-   * unibody aluminum laptop with true surface normals and three translucent
-   * spatial review slides (06 / 07 / 08) fanning in 3D depth. Differentiates
-   * "write" capture (slide seated closer to screen with upward memory-save flow)
-   * from "recall" resume (active slide pulled boldly forward in golden focus).
+   * 04 · GAMING PC — Flagship CNC Gaming Rig + 3D Holographic Boss Arena & HUD
+   * Intricate multi-tier gaming laptop chassis (stepped chamfered deck, rear
+   * thermal overhang with 20 CNC heatsink fins, dual visible turbo cooling fans,
+   * side cooling louvers, dual torque-hinge barrels, backlit mechanical keycap
+   * matrix with glowing champagne-gold WASD cluster, glass trackpad, ergonomic
+   * wireless gaming mouse, and EverOS desktop telemetry puck) projecting a live
+   * 3D holographic Boss Battle Arena, curved Loadout & Radar HUD wings, Boss HP
+   * bar, and [Q][E][R][SHIFT] ability hotbar directly out of the screen.
    * ========================================================================== */
   function pc() {
-    yaw = -0.26; pitch = 0.28; center = 1.24; width = 6.0; floorY = -0.02;
+    yaw = -0.28; pitch = 0.34; center = 1.14; width = 6.9; floorY = -0.02;
     const active = value >= 0;
-    const activeIdx = active ? Math.min(2, Math.max(0, value)) : -1;
+    const activeIdx = active ? Math.min(2, Math.max(0, value)) : 0;
     const isWrite = sceneMode === "write";
 
-    const panel = (x, y, lift = 0) => [x, 0.20 + y, -1.04 - 0.22 * y + lift];
+    const panel = (x, y, lift = 0) => [x, 0.26 + y, -1.08 - 0.22 * y + lift];
     const rect = (p, x, y, w, h, light, warm = false) =>
       path([p(x, y), p(x + w, y), p(x + w, y + h), p(x, y + h), p(x, y)], light, warm);
 
-    // 1. Chamfered Unibody Aluminum Deck (normal-lit beveled perimeter + precision surface)
-    const bw = 3.56, bd = 2.30, bh = 0.085;
-    const deckTop = (u, v) => [(u - 0.5) * bw, 0.14 + bh, -1.04 + v * bd];
-    surface(deckTop, 114, 74, 0.58, false, true);
-    // Chamfered perimeter rim tubes catching brushed aluminum Fresnel highlight
-    const dc = [
-      [-bw / 2, 0.18, -1.04], [bw / 2, 0.18, -1.04],
-      [bw / 2, 0.18, -1.04 + bd], [-bw / 2, 0.18, -1.04 + bd],
-    ];
-    for (let i = 0; i < 4; i++) tube(dc[i], dc[(i + 1) % 4], 0.044, 0.044, 44, 10, 1.06);
+    // ------------------------------------------------------------------------
+    // 1. MULTI-TIER SCULPTED FLAGSHIP CNC GAMING CHASSIS (Intricate Hardware)
+    // ------------------------------------------------------------------------
+    const bw = 4.02, bd = 2.56;
+    const zBack = -1.12, zFront = zBack + bd; // -1.12 .. +1.44
+    // Lower tapered CNC belly + brushed upper palmrest deck
+    surface((u, v) => [(u - 0.5) * (bw - 0.18), 0.085, zBack + 0.06 + v * (bd - 0.10)], 68, 42, 0.34, false, false);
+    surface((u, v) => [(u - 0.5) * bw, 0.225, zBack + v * bd], 132, 82, 0.68, false, true);
 
-    // Minimalist backlit keycap matrix shimmer & wide glass trackpad
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 13; c++) {
-        const kx = -1.46 + c * 0.234;
-        const kz = -0.82 + r * 0.21;
-        line([kx, 0.232, kz], [kx + 0.178, 0.232, kz], 0.68);
-        line([kx, 0.232, kz + 0.145], [kx + 0.178, 0.232, kz + 0.145], 0.40);
+    // Double-tier chamfered perimeter rim tubes + front corner architectural bevels
+    const upperRim = [
+      [-bw / 2, 0.225, zBack], [bw / 2, 0.225, zBack],
+      [bw / 2, 0.225, zFront - 0.08], [bw / 2 - 0.08, 0.225, zFront],
+      [-bw / 2 + 0.08, 0.225, zFront], [-bw / 2, 0.225, zFront - 0.08],
+    ];
+    const lowerRim = [
+      [-bw / 2 + 0.09, 0.092, zBack + 0.06], [bw / 2 - 0.09, 0.092, zBack + 0.06],
+      [bw / 2 - 0.09, 0.092, zFront - 0.06], [-bw / 2 + 0.09, 0.092, zFront - 0.06],
+    ];
+    for (let i = 0; i < upperRim.length; i++) {
+      tube(upperRim[i], upperRim[(i + 1) % upperRim.length], 0.044, 0.044, 34, 10, 1.24);
+    }
+    for (let i = 0; i < 4; i++) {
+      tube(lowerRim[i], lowerRim[(i + 1) % 4], 0.028, 0.028, 34, 8, 0.68);
+    }
+    // Corner vertical CNC chamfer struts linking upper & lower rails
+    for (const [cx, cz] of [[-bw / 2, zBack], [bw / 2, zBack], [bw / 2, zFront - 0.08], [-bw / 2, zFront - 0.08]]) {
+      line([cx, 0.225, cz], [cx * 0.96, 0.092, cz + (cz > 0 ? -0.02 : 0.05)], 1.05);
+    }
+    // Signature champagne-gold front chassis underglow blade + center thumb-lift notch
+    stream(u => [-1.52 + u * 3.04, 0.112, zFront + 0.01], 68, 1.48, true, 0.28);
+    path([[-0.30, 0.228, zFront], [-0.22, 0.195, zFront + 0.02], [0.22, 0.195, zFront + 0.02], [0.30, 0.228, zFront]], 1.25, true);
+
+    // Protruding Wide Rear Thermal Exhaust Wing + Twin Flared Corner Exhaust Pods
+    const rw = 4.30, rz0 = zBack, rz1 = -1.62;
+    surface((u, v) => [(u - 0.5) * (rw - 0.22), 0.238, rz0 + v * (rz1 - rz0)], 96, 24, 0.62, false, true);
+    const rearWing = [
+      [-bw / 2, 0.23, rz0], [-rw / 2, 0.23, rz0 - 0.14], [-rw / 2 + 0.18, 0.23, rz1],
+      [rw / 2 - 0.18, 0.23, rz1], [rw / 2, 0.23, rz0 - 0.14], [bw / 2, 0.23, rz0],
+    ];
+    path(rearWing, 1.24);
+    for (let i = 0; i < rearWing.length - 1; i++) {
+      tube(rearWing[i], rearWing[i + 1], 0.036, 0.036, 26, 9, 1.12);
+    }
+    // 24 Rear Heatsink Fins + Flared Corner Golden Exhaust Louvers (visibly sticking out past lid!)
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 12; k++) {
+        const fx = side * (0.34 + k * 0.145);
+        const warmFin = k % 3 === 0 || k >= 9;
+        line([fx, 0.11, rz1 + 0.02], [fx, 0.235, rz1 + 0.02], warmFin ? 1.18 : 0.82, warmFin);
+        line([fx, 0.242, rz0 - 0.04], [fx, 0.242, rz1 + 0.03], warmFin ? 0.88 : 0.56, warmFin);
+      }
+      // Sculpted stepped side chassis intake vents + illuminated Thunderbolt / USB-C / HDMI ports
+      for (let k = 0; k < 6; k++) {
+        const lz = -0.96 + k * 0.18;
+        line([side * (bw / 2 + 0.015), 0.115, lz], [side * (bw / 2 + 0.015), 0.205, lz + 0.10], 1.12, k < 2);
+      }
+      // Side precision I/O port slots with champagne-gold micro-bevels
+      for (let p = 0; p < 3; p++) {
+        const pz = 0.22 + p * 0.22;
+        path([
+          [side * (bw / 2 + 0.012), 0.14, pz], [side * (bw / 2 + 0.012), 0.18, pz],
+          [side * (bw / 2 + 0.012), 0.18, pz + 0.12], [side * (bw / 2 + 0.012), 0.14, pz + 0.12],
+          [side * (bw / 2 + 0.012), 0.14, pz],
+        ], 1.15, p === 0);
       }
     }
-    rect((x, z) => [x, 0.234, z], -0.64, 0.38, 1.28, 0.72, 1.04);
 
-    // 2. Sculpted Ultra-Thin Display Lid (normal-lit matte glass plane + beveled aluminum rim)
-    surface((u, v) => panel((u - 0.5) * bw, v * 2.22, 0), 112, 70, 0.34, false, false);
-    const sc = [panel(-bw / 2, 0), panel(bw / 2, 0), panel(bw / 2, 2.22), panel(-bw / 2, 2.22)];
-    for (let i = 0; i < 4; i++) tube(sc[i], sc[(i + 1) % 4], 0.034, 0.034, 40, 10, 1.12);
-    rect(panel, -1.66, 0.10, 3.32, 2.02, 0.80);
+    // VISIBLE FRONT-DECK DUAL TURBO COOLING FANS (mounted inside perforated CNC bridge right ahead of hinge!)
+    rect((x, z) => [x, 0.236, z], -1.86, -1.07, 3.72, 0.34, 0.92);
+    for (const sx of [-1.18, 1.18]) {
+      const fz = -0.90;
+      curve(t => [sx + 0.24 * cos(t * tau), 0.244, fz + 0.145 * sin(t * tau)], 48, 1.38, true);
+      curve(t => [sx + 0.15 * cos(t * tau), 0.245, fz + 0.09 * sin(t * tau)], 32, 0.78);
+      curve(t => [sx + 0.055 * cos(t * tau), 0.248, fz + 0.036 * sin(t * tau)], 20, 1.55, true);
+      for (let b = 0; b < 9; b++) {
+        const a = (b / 9) * tau;
+        line(
+          [sx + 0.055 * cos(a), 0.246, fz + 0.036 * sin(a)],
+          [sx + 0.23 * cos(a + 0.42), 0.246, fz + 0.14 * sin(a + 0.42)],
+          0.95, b % 3 === 0
+        );
+      }
+    }
+    // Dual copper/gold heatpipe rails & center status LED telemetry bar linking both fans
+    stream(u => [-0.88 + u * 1.76, 0.246, -0.94], 36, 1.28, true, 0.40);
+    stream(u => [-0.88 + u * 1.76, 0.246, -0.86], 36, 0.96, true, -0.32);
+    // Machined knurled macro/volume roller wheel on top-right thermal bridge + power halo
+    tube([1.56, 0.252, -0.90], [1.80, 0.252, -0.90], 0.042, 0.042, 16, 14, 1.48, true);
+    curve(t => [-1.68 + 0.062 * cos(t * tau), 0.246, -0.90 + 0.062 * sin(t * tau)], 28, 1.58, true);
 
-    // Subtle workspace timeline rail along bottom edge of laptop screen
-    stream(u => panel(-1.42 + u * 2.84, 0.22, 0.04), 52, active ? 0.96 : 0.28, active, isWrite ? 0.32 : 0.48);
+    // Dual Heavy CNC Torque-Hinge Barrels bridging thermal shelf & lid
+    for (const hx of [-1.24, 1.24]) {
+      tube([hx - 0.30, 0.268, zBack + 0.02], [hx + 0.30, 0.268, zBack + 0.02], 0.052, 0.052, 24, 14, 1.38);
+    }
 
-    // 3. FLOATING 3D SPATIAL REVIEW SLIDE CONSTELLATION (Slides 06, 07, 08 fanning in depth!)
-    const slideSpecs = [
-      {idx: 0, num: "06", cx: -1.16, cy: 1.28, yawOff: 0.15},
-      {idx: 1, num: "07", cx:  0.00, cy: 1.36, yawOff: 0.00},
-      {idx: 2, num: "08", cx:  1.16, cy: 1.28, yawOff: -0.15},
+    // Recessed Precision Mechanical Keyboard Deck + Glowing WASD, ESC & Arrow Clusters
+    rect((x, z) => [x, 0.232, z], -1.68, -0.68, 3.36, 1.18, 0.94);
+    for (let r = 0; r < 5; r++) {
+      const cols = r === 4 ? 11 : 14;
+      for (let c = 0; c < cols; c++) {
+        const isSpace = r === 4 && c === 3;
+        const kx = r === 4
+          ? (-1.60 + (c <= 3 ? c * 0.228 : 0.684 + 0.96 + (c - 4) * 0.222))
+          : (-1.60 + c * 0.232);
+        const kw = isSpace ? 0.90 : 0.176;
+        const kz = -0.62 + r * 0.212;
+        const isWASD = (r === 1 && c === 2) || (r === 2 && (c === 1 || c === 2 || c === 3));
+        const isEsc = r === 0 && c === 0;
+        const isArrow = (r === 3 && c === 12) || (r === 4 && c >= 8);
+        if (isWASD || isEsc) {
+          surface((u, v) => [kx + u * kw, 0.244, kz + v * 0.152], 7, 6, 1.48, true, false);
+          rect((x, z) => [x, 0.248, z], kx, kz, kw, 0.152, 1.92, true);
+        } else if (isArrow || isSpace) {
+          rect((x, z) => [x, 0.240, z], kx, kz, kw, 0.148, isSpace ? 1.12 : 1.05, isArrow);
+        } else {
+          rect((x, z) => [x, 0.236, z], kx, kz, kw, 0.145, 0.64);
+        }
+      }
+    }
+    // Left & Right CNC Acoustic Speaker Micro-Grilles
+    for (const sx of [-1.84, 1.84]) {
+      for (let k = 0; k < 12; k++) {
+        line([sx - 0.075, 0.234, -0.60 + k * 0.095], [sx + 0.075, 0.234, -0.60 + k * 0.095], 0.64);
+      }
+    }
+    // Sculpted Chamfered Glass Haptic Trackpad + Subtle Center Palm Rest Seam
+    rect((x, z) => [x, 0.238, z], -0.68, 0.60, 1.36, 0.72, 1.18);
+    rect((x, z) => [x, 0.240, z], -0.64, 0.64, 1.28, 0.64, 0.56, true);
+    line([-0.26, 0.242, 1.29], [0.26, 0.242, 1.29], 1.15, true);
+
+    // ------------------------------------------------------------------------
+    // 2. DESK PERIPHERALS: Sculpted Wireless Gaming Mouse + EverOS DAC Puck
+    // ------------------------------------------------------------------------
+    // Right: Sculpted Ergonomic Wireless Gaming Mouse (arched shell + thumb buttons + gold wheel)
+    const mx = 2.66, mz = 0.26;
+    surface((u, v) => {
+      const lx = (u - 0.5) * 0.60;
+      const lz = (v - 0.5) * 0.98;
+      const dome = Math.max(0, 1 - (lx / 0.32) ** 2 - (lz / 0.52) ** 2);
+      const arch = 0.075 + 0.26 * Math.sqrt(dome) * (0.86 + 0.24 * (1 - v));
+      return [mx + lx, arch, mz + lz];
+    }, 38, 52, 0.92, false, true);
+    curve(t => [mx + 0.30 * cos(t * tau), 0.085, mz + 0.49 * sin(t * tau)], 52, 1.12);
+    // Split trigger seams + glowing notched scroll wheel + twin left-flank thumb macro buttons
+    line([mx, 0.26, mz - 0.44], [mx, 0.31, mz - 0.04], 1.05);
+    line([mx - 0.26, 0.24, mz - 0.04], [mx + 0.26, 0.24, mz - 0.04], 0.76);
+    curve(t => [mx, 0.275 + 0.06 * sin(t * tau), mz - 0.22 + 0.095 * cos(t * tau)], 32, 1.85, true);
+    line([mx - 0.28, 0.16, mz - 0.16], [mx - 0.29, 0.16, mz + 0.02], 1.45, true);
+    line([mx - 0.28, 0.16, mz + 0.06], [mx - 0.29, 0.16, mz + 0.22], 1.45, true);
+    // Precision mousemat calibration corner brackets
+    path([[2.16, 0.02, -0.56], [3.14, 0.02, -0.56], [3.14, 0.02, 1.12], [2.16, 0.02, 1.12]], 0.44);
+
+    // Left: Machined EverOS Desktop Acoustic/Telemetry Puck (tiered knurled cylinder + optical tether)
+    const px = -2.58, pz = -0.10;
+    surface((u, v) => {
+      const a = u * tau, r = 0.29 - v * 0.02;
+      return [px + r * cos(a), 0.06 + v * 0.18, pz + r * sin(a)];
+    }, 44, 14, 0.88, false, true);
+    curve(t => [px + 0.27 * cos(t * tau), 0.24, pz + 0.27 * sin(t * tau)], 48, 1.65, true);
+    curve(t => [px + 0.15 * cos(t * tau), 0.252, pz + 0.15 * sin(t * tau)], 32, 1.28, true);
+    curve(t => [px + 0.29 * cos(t * tau), 0.075, pz + 0.29 * sin(t * tau)], 44, 0.85);
+    // Animated optical telemetry beam linking EverOS puck directly into laptop left I/O port
+    stream(u => [px + 0.27 + u * 0.30, 0.17 + 0.05 * sin(u * PI), pz + u * (0.22 - pz)], 28, 1.55, true, 0.48);
+
+    // ------------------------------------------------------------------------
+    // 3. SCULPTED FLAGSHIP GAMING DISPLAY LID (Chamfered Top Corners + Spine)
+    // ------------------------------------------------------------------------
+    const lidH = 2.38;
+    const lidW = bw;
+    surface((u, v) => panel((u - 0.5) * lidW, v * lidH, 0), 120, 74, 0.38, false, false);
+    const ch = 0.18; // Top-corner CNC chamfer cuts
+    const lidPoly = [
+      panel(-lidW / 2, 0), panel(lidW / 2, 0),
+      panel(lidW / 2, lidH - ch), panel(lidW / 2 - ch, lidH),
+      panel(-lidW / 2 + ch, lidH), panel(-lidW / 2, lidH - ch),
     ];
-    anchors = [];
-    metaState = {slides: []};
+    for (let i = 0; i < lidPoly.length; i++) {
+      tube(lidPoly[i], lidPoly[(i + 1) % lidPoly.length], 0.038, 0.038, 36, 10, 1.28);
+    }
+    // Ultra-slim active screen viewport frame + top sensor bar + subtle diagonal corner reticles
+    rect(panel, -1.84, 0.12, 3.68, 2.14, 0.96);
+    line(panel(-0.28, 2.26, 0.01), panel(0.28, 2.26, 0.01), 1.35, true);
 
-    for (const sl of slideSpecs) {
-      const isHit = sl.idx === activeIdx;
-      const lift = isHit ? (isWrite ? 0.38 : 0.88) : 0.20;
-      const w = isHit ? (isWrite ? 1.34 : 1.52) : 0.94;
-      const h = isHit ? (isWrite ? 0.90 : 1.02) : 0.66;
-      const ca = cos(sl.yawOff), sa = sin(sl.yawOff);
-      const slidePt = (lx, ly) => {
-        const base = panel(sl.cx, sl.cy, lift);
-        return [base[0] + lx * ca, base[1] + ly, base[2] - lx * sa - 0.12 * ly];
+    // Top-Screen Boss Health Gauge 3D anchor rail (crisp bar graphics also rendered in 2D overlay)
+    const hpFill = activeIdx === 2 ? 0.62 : 0.38;
+    rect(panel, -1.12, 2.02, 2.24, 0.085, 0.92);
+    surface((u, v) => panel(-1.11 + u * (2.22 * hpFill), 2.026 + v * 0.072, 0.02), 38, 5, 1.72, true, false);
+    line(panel(-1.11 + 2.22 * 0.40, 1.98, 0.03), panel(-1.11 + 2.22 * 0.40, 2.14, 0.03), 1.85, true);
+
+    // Bottom-Screen 5-Slot Ability Hotbar lifted cleanly above hinge (y = 0.24 .. 0.46)
+    const hotSlots = [-0.72, -0.36, 0.00, 0.36, 0.72];
+    const litHot = activeIdx === 2 ? 2 : 1;
+    hotSlots.forEach((hx, idx) => {
+      const lit = idx === litHot;
+      rect(panel, hx - 0.12, 0.25, 0.24, 0.21, lit ? 1.85 : 0.76, lit);
+      if (lit) surface((u, v) => panel(hx - 0.10 + u * 0.20, 0.27 + v * 0.17, 0.02), 10, 8, 1.05, true, false);
+    });
+
+    // ------------------------------------------------------------------------
+    // 4. FLOATING 3D AAA BOSS BATTLE ARENA (Armored Colossus + Molten Greatsword)
+    // ------------------------------------------------------------------------
+    const arenaLift = isWrite ? 0.54 : 0.88;
+    const arenaC = panel(0, 1.04, arenaLift);
+    const aR = isWrite ? 0.76 : 0.88;
+    const arenaPt = (rx, ry, rz) => [arenaC[0] + rx, arenaC[1] + ry, arenaC[2] + rz];
+
+    // Circular 3D Holographic Battle Arena Floor (concentric distance rings + compass ticks)
+    curve(t => arenaPt(aR * cos(t * tau), -0.34, aR * 0.56 * sin(t * tau)), 92, 1.56, true);
+    curve(t => arenaPt(aR * 0.66 * cos(t * tau), -0.34, aR * 0.66 * 0.56 * sin(t * tau)), 64, 0.92, true);
+    curve(t => arenaPt(aR * 0.32 * cos(t * tau), -0.34, aR * 0.32 * 0.56 * sin(t * tau)), 40, 0.72);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * tau;
+      line(arenaPt(0.16 * cos(a), -0.34, 0.16 * 0.56 * sin(a)), arenaPt(aR * cos(a), -0.34, aR * 0.56 * sin(a)), 0.44);
+    }
+    // Volumetric projection beams rising out of the gaming screen
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * tau + PI * 0.25;
+      const dst = arenaPt(aR * cos(a), -0.34, aR * 0.56 * sin(a));
+      const src = panel(0.82 * cos(a), 1.08 + 0.44 * sin(a), 0.02);
+      stream(u => [src[0] + (dst[0] - src[0]) * u, src[1] + (dst[1] - src[1]) * u, src[2] + (dst[2] - src[2]) * u], 22, 0.80, true, 0.36);
+    }
+
+    // 3D Sculpted Towering Armored Boss Silhouette (Horned Crown + Armor Torso + Raised Greatsword!)
+    const bossY = 0.16;
+    // Lower armored greaves & stance base
+    for (const sx of [-1, 1]) {
+      tube(arenaPt(sx * 0.16, -0.34, 0.02), arenaPt(sx * 0.12, bossY - 0.18, 0), 0.068, 0.082, 16, 10, 1.12);
+    }
+    // Sculpted layered chestplate & angular armored torso
+    tube(arenaPt(0, bossY - 0.20, 0), arenaPt(0, bossY + 0.36, 0), 0.15, 0.27, 26, 20, 1.16);
+    for (let r = 0; r < 3; r++) {
+      const ry = bossY - 0.06 + r * 0.15;
+      const rr = 0.18 + r * 0.05;
+      curve(t => arenaPt(rr * cos(t * tau), ry, rr * 0.68 * sin(t * tau)), 32, 1.24);
+    }
+    // Horned Crowned Boss Helm + Glowing Visor Slit
+    sphere(arenaPt(0, bossY + 0.50, 0.02), 0.11, 0.13, 0.11, 16, 18, 1.38);
+    line(arenaPt(-0.075, bossY + 0.50, 0.13), arenaPt(0.075, bossY + 0.50, 0.13), 1.95, true);
+    for (const sx of [-1, 1]) {
+      // Swept curved obsidian crown horns
+      curve(t => arenaPt(sx * (0.08 + 0.22 * t), bossY + 0.56 + 0.24 * Math.pow(t, 1.3), -0.02 - 0.08 * t), 22, 1.62, true);
+      // Massive angular floating shoulder pauldrons with tiered edge plates
+      path([
+        arenaPt(sx * 0.22, bossY + 0.32, 0.02),
+        arenaPt(sx * 0.52, bossY + 0.44, -0.05),
+        arenaPt(sx * 0.56, bossY + 0.16, 0.06),
+        arenaPt(sx * 0.26, bossY + 0.10, 0.08),
+        arenaPt(sx * 0.22, bossY + 0.32, 0.02),
+      ], 1.42);
+      path([
+        arenaPt(sx * 0.32, bossY + 0.42, -0.02),
+        arenaPt(sx * 0.58, bossY + 0.54, -0.08),
+        arenaPt(sx * 0.52, bossY + 0.32, 0.02),
+      ], 1.18, true);
+    }
+    // Left armored gauntlet guarding forward
+    tube(arenaPt(-0.38, bossY + 0.18, 0.04), arenaPt(-0.46, bossY - 0.06, 0.22), 0.072, 0.058, 16, 10, 1.18);
+    // Right armored arm RAISED HIGH wielding a huge luminous Molten Greatsword in mid-swing wind-up!
+    const rHand = arenaPt(0.46, bossY + 0.48, 0.12);
+    tube(arenaPt(0.36, bossY + 0.24, 0.02), rHand, 0.072, 0.058, 16, 10, 1.24);
+    const bladeTip = arenaPt(0.76, bossY + 0.86, 0.28);
+    const bladeGuardA = arenaPt(0.36, bossY + 0.56, 0.08);
+    const bladeGuardB = arenaPt(0.56, bossY + 0.40, 0.16);
+    line(bladeGuardA, bladeGuardB, 1.75, true);
+    tube(rHand, bladeTip, 0.044, 0.012, 26, 8, 1.85, true);
+    stream(u => [
+      rHand[0] + (bladeTip[0] - rHand[0]) * u,
+      rHand[1] + (bladeTip[1] - rHand[1]) * u,
+      rHand[2] + (bladeTip[2] - rHand[2]) * u,
+    ], 28, 1.95, true, 0.62);
+
+    // Blazing Champagne-Gold Chest Weak-Point Core + Precision Rotating 3D Target Lock Reticle!
+    const coreP = arenaPt(0, bossY + 0.18, 0.16);
+    surface((u, v) => {
+      const th = u * tau, ph = (v - 0.5) * PI;
+      const r = 0.092;
+      return [coreP[0] + r * cos(ph) * cos(th), coreP[1] + r * sin(ph), coreP[2] + r * cos(ph) * sin(th)];
+    }, 24, 14, 2.0, true, false);
+    curve(t => [coreP[0] + 0.22 * cos(t * tau), coreP[1] + 0.22 * sin(t * tau), coreP[2] + 0.05], 44, 1.95, true);
+    curve(t => [coreP[0] + 0.30 * cos(t * tau), coreP[1] + 0.30 * sin(t * tau), coreP[2] + 0.05], 32, 0.96, true);
+    line([coreP[0] - 0.37, coreP[1], coreP[2] + 0.05], [coreP[0] - 0.23, coreP[1], coreP[2] + 0.05], 1.85, true);
+    line([coreP[0] + 0.23, coreP[1], coreP[2] + 0.05], [coreP[0] + 0.37, coreP[1], coreP[2] + 0.05], 1.85, true);
+    line([coreP[0], coreP[1] - 0.37, coreP[2] + 0.05], [coreP[0], coreP[1] - 0.23, coreP[2] + 0.05], 1.85, true);
+    line([coreP[0], coreP[1] + 0.23, coreP[2] + 0.05], [coreP[0], coreP[1] + 0.37, coreP[2] + 0.05], 1.85, true);
+
+    // Tactic-Specific 3D Combat Geometry inside the Boss Arena!
+    if (activeIdx === 2) {
+      // Raid B (Frostwolf Sanctum): Twin stone cover pillars + hexagonal Ice Shield + soaring Ember Longbow arc!
+      for (const [pxp, pzp] of [[-0.66, 0.24], [0.66, 0.20]]) {
+        tube(arenaPt(pxp, -0.34, pzp), arenaPt(pxp, 0.36, pzp), 0.082, 0.068, 22, 12, 1.38);
+      }
+      curve(t => arenaPt(0.44 * cos(t * tau), bossY + 0.12 + 0.34 * sin(t * tau), 0.38), 6, 1.65, true);
+      stream(u => arenaPt(-0.58 + u * 0.58, 0.10 + 0.48 * sin(u * PI) + u * 0.22, 0.24 - u * 0.16), 58, 2.0, true, 0.58);
+    } else if (activeIdx === 1) {
+      // Build 2 (Storm Greataxe): Twin poise-break shockwave rings + vertical stagger cleave arc
+      curve(t => arenaPt(0.60 * cos(t * tau), -0.14, 0.34 * sin(t * tau)), 58, 1.75, true);
+      stream(u => arenaPt(-0.50 * cos(u * PI), 0.56 * sin(u * PI) + 0.02, 0.28 * sin(u * PI)), 52, 1.92, true, 0.52);
+    } else {
+      // Raid A (Obsidian Colossus P2 — Default Hero!): Sweeping 0.8s golden flank-dodge & rear-strike trajectory!
+      stream(u => {
+        const ang = PI * 0.74 - u * PI * 0.96;
+        const rad = aR * (0.88 - 0.18 * u);
+        return arenaPt(rad * cos(ang), -0.26 + 0.18 * sin(u * PI), rad * 0.56 * sin(ang));
+      }, 68, 2.0, true, 0.56);
+      // Boss sweeping magma AoE hazard ring along arena perimeter
+      stream(u => arenaPt(aR * 0.94 * cos(u * tau), -0.31, aR * 0.94 * 0.56 * sin(u * tau)), 68, 1.18, true, 0.24);
+    }
+    if (isWrite) {
+      for (let k = -1; k <= 1; k++) {
+        stream(u => arenaPt(k * 0.26, bossY + 0.54 + u * 0.48, -0.02), 24, 1.55, true, 0.60);
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. FLOATING CURVED SIDE GAME HUD WINGS (Left: Loadout | Right: Tactical Radar)
+    // ------------------------------------------------------------------------
+    const wingSpecs = [
+      {idx: 0, side: -1, cx: -1.48, cy: 1.24, yawOff: 0.26},
+      {idx: 2, side:  1, cx:  1.48, cy: 1.24, yawOff: -0.26},
+    ];
+    anchors = [null, arenaC, null];
+    metaState = {
+      gameHud: {
+        topCenter: panel(0, 2.18, 0.04),
+        hpLeft: panel(-1.12, 2.06, 0.04),
+        hpRight: panel(1.12, 2.06, 0.04),
+        coreTop: arenaPt(0, bossY + 0.84, 0.06),
+        hotbarSlots: hotSlots.map(hx => panel(hx, 0.355, 0.04)),
+        activeIdx,
+        litHot,
+        hpFill,
+        isWrite,
+        wings: [],
+      },
+    };
+
+    for (const wg of wingSpecs) {
+      const w = 1.04, h = 0.92;
+      const ca = cos(wg.yawOff), sa = sin(wg.yawOff);
+      const wPt = (lx, ly) => {
+        const base = panel(wg.cx, wg.cy, 0.60);
+        return [base[0] + lx * ca, base[1] + ly, base[2] - lx * sa - 0.10 * ly];
       };
-      const center3 = slidePt(0, 0);
-      anchors.push(center3);
-      metaState.slides.push({
-        num: sl.num, isHit,
-        origin: slidePt(w * 0.34, h * 0.34),
-        uPt: slidePt(w * 0.34 + 1, h * 0.34),
-        dPt: slidePt(w * 0.34, h * 0.34 - 1),
+      const wCenter = wPt(0, 0);
+      anchors[wg.idx] = wCenter;
+      metaState.gameHud.wings.push({
+        side: wg.side,
+        topPt: wPt(0, h * 0.56),
+        bottomPt: wPt(0, -h * 0.56),
       });
 
-      // Translucent floating spatial card border & subtle glass surface
+      // Angled holographic glass HUD frame + bright corner brackets
+      const isLitWing = (wg.side === -1 && activeIdx !== 2) || (wg.side === 1 && activeIdx === 2);
       path([
-        slidePt(-w / 2, -h / 2), slidePt(w / 2, -h / 2),
-        slidePt(w / 2, h / 2), slidePt(-w / 2, h / 2), slidePt(-w / 2, -h / 2),
-      ], isHit ? 1.65 : 0.62, isHit);
-      surface((u, v) => slidePt((u - 0.5) * w, (v - 0.5) * h), isHit ? 48 : 22, isHit ? 32 : 14, isHit ? 0.28 : 0.13, isHit, false);
+        wPt(-w / 2, -h / 2), wPt(w / 2, -h / 2),
+        wPt(w / 2, h / 2), wPt(-w / 2, h / 2), wPt(-w / 2, -h / 2),
+      ], isLitWing ? 1.62 : 1.02, isLitWing);
+      surface((u, v) => wPt((u - 0.5) * w, (v - 0.5) * h), 32, 24, isLitWing ? 0.24 : 0.15, isLitWing, false);
 
-      // Write mode: upward session-save streams into EverOS memory; Recall mode: forward focus tethers!
-      if (isHit) {
-        if (isWrite) {
-          for (let k = -2; k <= 2; k++) {
-            const topP = slidePt(k * w * 0.16, h * 0.5);
-            stream(u => [topP[0], topP[1] + u * 0.68, topP[2] - u * 0.18], 26, 1.35, true, 0.52 + Math.abs(k) * 0.04);
-          }
+      if (wg.side === -1) {
+        // LEFT WING: Mode-Specific Weapon Vector Silhouette + 3 Labeled Stat Telemetry Bars
+        if (activeIdx === 2) {
+          // Sculpted Recurve Ember Longbow + Drawn Arrow
+          curve(t => wPt(-0.16 + 0.24 * sin(t * PI), -0.02 + 0.38 * t), 26, 1.75, true);
+          line(wPt(-0.16, -0.02), wPt(-0.16, 0.36), 0.78);
+          line(wPt(-0.24, 0.17), wPt(0.28, 0.17), 1.85, true);
+        } else if (activeIdx === 1) {
+          // Heavy Double-Headed Storm Greataxe
+          line(wPt(-0.02, -0.02), wPt(-0.02, 0.38), 1.65, true);
+          curve(t => wPt(-0.02 + 0.26 * sin(t * PI), 0.14 + 0.22 * t), 20, 1.75, true);
+          curve(t => wPt(-0.02 - 0.26 * sin(t * PI), 0.14 + 0.22 * t), 20, 1.75, true);
         } else {
-          const backC = panel(sl.cx * 0.85, sl.cy, 0.02);
-          for (const [cx, cy] of [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]) {
-            const dst = slidePt(cx, cy);
-            const src = [backC[0] + cx * 0.68, backC[1] + cy * 0.68, backC[2]];
-            stream(u => [
-              src[0] + (dst[0] - src[0]) * u,
-              src[1] + (dst[1] - src[1]) * u,
-              src[2] + (dst[2] - src[2]) * u,
-            ], 28, 1.05, true, 0.44);
-          }
+          // Crossed Curved Twin Frost Blades
+          curve(t => wPt(-0.26 + t * 0.52, 0.02 + t * 0.34 + 0.06 * sin(t * PI)), 22, 1.78, true);
+          curve(t => wPt(0.26 - t * 0.52, 0.02 + t * 0.34 + 0.06 * sin(t * PI)), 22, 1.78, true);
+          curve(t => wPt(0.21 * cos(t * tau), 0.20 + 0.15 * sin(t * tau)), 32, 0.94, true);
         }
-        // Refined slide-specific golden data visualization floating directly inside the active slide!
-        // Header lines
-        line(slidePt(-w * 0.42, h * 0.34), slidePt(w * 0.06, h * 0.34), 1.35, true);
-        line(slidePt(-w * 0.42, h * 0.22), slidePt(-w * 0.08, h * 0.22), 0.72, true);
-        if (sl.idx === 0) {
-          // Slide 06: Android crash rate curve + glowing 0.5% threshold hairline
-          const vals = [0.22, 0.36, 0.28, 0.44, 0.78, 0.68, 0.88];
-          vals.forEach((v, k) => {
-            const bx = -w * 0.38 + k * (w * 0.125);
-            const bhBar = v * h * 0.54;
-            surface((u, t) => slidePt(bx + u * 0.075, -h * 0.36 + t * bhBar), 8, 16, 1.05, true);
-            line(slidePt(bx, -h * 0.36 + bhBar), slidePt(bx + 0.075, -h * 0.36 + bhBar), 1.65, true);
-          });
-          // Glowing 0.5% threshold dashed horizon
-          stream(u => slidePt(-w * 0.40 + u * w * 0.80, -h * 0.08), 38, 1.45, true, 0.32);
-        } else if (sl.idx === 1) {
-          // Slide 07: Smooth ascending rollout stability wave
-          stream(u => slidePt(-w * 0.40 + u * w * 0.80, -h * 0.24 + 0.42 * h * (0.25 + 0.65 * u + 0.12 * sin(u * PI * 3))), 58, 1.45, true, 0.38);
-          for (let k = 0; k < 5; k++) {
-            const bx = -w * 0.36 + k * (w * 0.17);
-            line(slidePt(bx, -h * 0.34), slidePt(bx, -h * 0.26 + k * 0.09), 0.95, true);
-          }
-        } else {
-          // Slide 08: Rollback ownership 3-node decision topology
-          const nodes = [[-0.36, -0.08], [0.0, 0.04], [0.36, -0.08]];
-          nodes.forEach(([nx, ny]) => {
-            curve(t => slidePt(nx + 0.11 * cos(t * tau), ny + 0.11 * sin(t * tau)), 36, 1.55, true);
-          });
-          stream(u => slidePt(-0.25 + u * 0.16, -0.08 + u * 0.10), 22, 1.45, true, 0.48);
-          stream(u => slidePt(0.11 + u * 0.16, 0.02 - u * 0.08), 22, 1.45, true, 0.48);
-          line(slidePt(-w * 0.38, -h * 0.32), slidePt(w * 0.38, -h * 0.32), 0.72, true);
-        }
-        target = center3;
+        const stats = activeIdx === 2 ? [0.94, 0.80, 0.86] : activeIdx === 1 ? [0.92, 0.88, 0.76] : [0.96, 0.84, 0.90];
+        stats.forEach((sv, k) => {
+          const sy = -0.09 - k * 0.125;
+          line(wPt(-0.38, sy), wPt(0.38, sy), 0.48);
+          line(wPt(-0.38, sy), wPt(-0.38 + sv * 0.76, sy), 1.78, true);
+        });
       } else {
-        // Minimal ghost bars on recessed background slides
-        line(slidePt(-w * 0.34, h * 0.22), slidePt(w * 0.12, h * 0.22), 0.48);
-        line(slidePt(-w * 0.34, 0.0), slidePt(w * 0.28, 0.0), 0.34);
-        line(slidePt(-w * 0.34, -h * 0.18), slidePt(w * 0.18, -h * 0.18), 0.30);
+        // RIGHT WING: Circular Tactical Mini-Map Radar + Boss Threat Cone + Safe Flank Vector
+        curve(t => wPt(0.31 * cos(t * tau), 0.06 + 0.29 * sin(t * tau)), 48, 1.48, true);
+        curve(t => wPt(0.16 * cos(t * tau), 0.06 + 0.15 * sin(t * tau)), 30, 0.76);
+        line(wPt(-0.34, 0.06), wPt(0.34, 0.06), 0.38);
+        line(wPt(0, -0.25), wPt(0, 0.37), 0.38);
+        // Boss frontal cleave threat cone wedge
+        path([wPt(0, 0.06), wPt(-0.22, -0.17), wPt(0.22, -0.17), wPt(0, 0.06)], 1.45, true);
+        // Animated golden flank-dodge vector arc
+        stream(u => {
+          const a = -0.35 + u * 2.05;
+          return wPt(0.24 * cos(a), 0.06 + 0.22 * sin(a));
+        }, 28, 1.88, true, 0.50);
+        line(wPt(-0.36, -0.34), wPt(0.36, -0.34), 0.82, true);
       }
     }
-    if (!active) target = panel(0, 1.25, 0.25);
+
+    target = coreP;
   }
 
   /* ============================================================================
@@ -1077,18 +1355,105 @@ function deviceArt(canvas, choose, opts = {}) {
       return;
     }
 
-    if (name === "pc" && forward > 0.16 && metaState.slides) {
+    if (name === "pc" && forward > 0.16 && metaState.gameHud) {
+      const gh = metaState.gameHud;
       ctx.save();
-      for (const sl of metaState.slides) {
-        if (setPlaneTransform(sl.origin, sl.uPt, sl.dPt)) {
-          ctx.globalAlpha = (sl.isHit ? 0.96 : 0.42) * fade;
-          ctx.fillStyle = sl.isHit ? "#faedd6" : "#c3c6cd";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.font = `${sl.isHit ? 650 : 500} ${sl.isHit ? 0.24 : 0.18}px ui-monospace, SFMono-Regular, monospace`;
-          ctx.fillText(sl.num, 0, 0);
+      ctx.globalAlpha = fade;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+
+      // Crisp diegetic Boss Health Gauge rendered cleanly along top of laptop display
+      const pTop = proj(gh.topCenter);
+      const pHpL = proj(gh.hpLeft);
+      const pHpR = proj(gh.hpRight);
+      if (pHpL && pHpR) {
+        const barW = Math.max(80 * dpr, pHpR[0] - pHpL[0]);
+        const barH = 7 * dpr;
+        const bx = pHpL[0], by = (pHpL[1] + pHpR[1]) * 0.5 - barH * 0.5;
+        ctx.fillStyle = "rgba(8,10,14,.78)";
+        ctx.strokeStyle = "rgba(230,209,171,.42)";
+        ctx.lineWidth = 1 * dpr;
+        ctx.fillRect(bx, by, barW, barH);
+        ctx.strokeRect(bx, by, barW, barH);
+        const grad = ctx.createLinearGradient(bx, by, bx + barW * gh.hpFill, by);
+        grad.addColorStop(0, "#d9a959");
+        grad.addColorStop(1, "#faedd6");
+        ctx.fillStyle = grad;
+        ctx.fillRect(bx + 1 * dpr, by + 1 * dpr, (barW - 2 * dpr) * gh.hpFill, barH - 2 * dpr);
+        // Phase 2 threshold tick at 40%
+        const notchX = bx + barW * 0.40;
+        ctx.strokeStyle = "#faedd6";
+        ctx.beginPath();
+        ctx.moveTo(notchX, by - 3 * dpr);
+        ctx.lineTo(notchX, by + barH + 3 * dpr);
+        ctx.stroke();
+      }
+
+      if (pTop) {
+        ctx.font = `600 ${9.5 * dpr}px ui-monospace, SFMono-Regular, system-ui, sans-serif`;
+        ctx.fillStyle = "#faedd6";
+        const bossTitle = gh.activeIdx === 2
+          ? (langEn ? "BOSS · FROSTWOLF GUARDIAN   LV.82   [SHIELD 62%]" : "BOSS · 霜狼守卫   LV.82   [冰盾 62%]")
+          : (langEn ? "BOSS · OBSIDIAN COLOSSUS   LV.78   [PHASE 2 · 38%]" : "BOSS · 熔岩巨像   LV.78   [二阶段 · 38%]");
+        ctx.fillText(bossTitle, pTop[0], pTop[1] - 5 * dpr);
+      }
+
+      const pCore = proj(gh.coreTop);
+      if (pCore) {
+        ctx.font = `600 ${9.5 * dpr}px ui-monospace, SFMono-Regular, system-ui, sans-serif`;
+        ctx.fillStyle = "#ffc53d";
+        const lockText = gh.isWrite
+          ? (langEn ? "CAPTURE · PHASE 2 WEAKPOINT → EVEROS" : "捕获破绽 · 二阶段弱冰 → 写入 EVEROS")
+          : gh.activeIdx === 2
+            ? (langEn ? "SHIELD BREAK · PILLAR 02 ARC" : "破盾弹道 · 2 号石柱抛射")
+            : gh.activeIdx === 1
+              ? (langEn ? "STAGGER WINDOW · POISE BREAK" : "韧性压制 · 蓄力破甲窗口")
+              : (langEn ? "WEAKPOINT LOCK · ICE ×2.4" : "弱点锁定 · 冰伤 ×2.4");
+        ctx.fillText(lockText, pCore[0], pCore[1] - 4 * dpr);
+      }
+
+      for (const wg of gh.wings) {
+        const pw = proj(wg.topPt);
+        if (pw) {
+          ctx.font = `500 ${9 * dpr}px ui-monospace, SFMono-Regular, system-ui, sans-serif`;
+          ctx.fillStyle = "rgba(230,209,171,.92)";
+          const label = wg.side === -1
+            ? (gh.activeIdx === 2
+                ? (langEn ? "LOADOUT · EMBER BOW" : "配装 · 烈焰长弓")
+                : gh.activeIdx === 1
+                  ? (langEn ? "LOADOUT · STORM AXE" : "配装 · 雷霆战斧")
+                  : (langEn ? "LOADOUT · FROST BLADES" : "配装 · 冰霜双刃"))
+            : (gh.activeIdx === 2
+                ? (langEn ? "RADAR · PILLAR 02 COVER" : "雷达 · 2 号石柱卡位")
+                : (langEn ? "RADAR · 0.8s FLANK DODGE" : "雷达 · 0.8s 侧闪破防"));
+          ctx.fillText(label, pw[0], pw[1] - 5 * dpr);
+        }
+        const pb = proj(wg.bottomPt);
+        if (pb) {
+          ctx.textBaseline = "top";
+          ctx.font = `500 ${8 * dpr}px ui-monospace, SFMono-Regular, monospace`;
+          ctx.fillStyle = "rgba(195,198,205,.62)";
+          const foot = wg.side === -1
+            ? (gh.activeIdx === 2 ? "FIRE ×2.6 · COVER +90%" : "ICE ×2.4 · WARD +85%")
+            : (gh.activeIdx === 2 ? "ARC 42° · SAFE ZONE" : "WINDOW 0.8s · REAR ×2");
+          ctx.fillText(foot, pb[0], pb[1] + 5 * dpr);
+          ctx.textBaseline = "bottom";
         }
       }
+
+      // Crisp 5-slot Action Skill Bar cleanly centered inside each 3D hotbar frame above the hinge
+      const slotKeys = gh.activeIdx === 2
+        ? (langEn ? ["Q", "E", "R·BOW", "F", "SHIFT"] : ["Q·闪避", "E·装填", "R·烈焰矢", "F·药剂", "SHIFT"])
+        : (langEn ? ["Q·ICE", "E·FLANK", "R·BURST", "F·WARD", "SHIFT"] : ["Q·冰刃", "E·侧闪", "R·霜爆", "F·抗火", "SHIFT"]);
+      ctx.textBaseline = "middle";
+      gh.hotbarSlots?.forEach((pt, idx) => {
+        const sp = proj(pt);
+        if (!sp) return;
+        const lit = idx === gh.litHot;
+        ctx.font = `${lit ? 650 : 500} ${(lit ? 8.5 : 8) * dpr}px ui-monospace, SFMono-Regular, system-ui, sans-serif`;
+        ctx.fillStyle = lit ? "#faedd6" : "rgba(195,198,205,.72)";
+        ctx.fillText(slotKeys[idx], sp[0], sp[1]);
+      });
       ctx.restore();
     }
 
@@ -1153,22 +1518,23 @@ function deviceArt(canvas, choose, opts = {}) {
       const fullScreen = canvas.dataset.fullscreen === "1" && window.innerWidth > 860;
       const fov = (fullScreen ? 40 : 38) * (PI / 180);
       const baseDist = fullScreen
-        ? (name === "glasses" ? 7.45 : name === "cockpit" ? 7.65 : name === "pc" ? 7.55 : 7.85)
-        : (name === "glasses" ? 7.35 : name === "cockpit" ? 7.15 : name === "pc" ? 7.05 : 7.45);
+        ? (name === "glasses" ? 7.45 : name === "cockpit" ? 7.65 : name === "pc" ? 8.85 : 7.85)
+        : (name === "glasses" ? 7.35 : name === "cockpit" ? 7.15 : name === "pc" ? 7.75 : 7.45);
       const dist = baseDist / Math.min(1.18, Math.max(fullScreen ? 0.62 : 0.56, aspect * (fullScreen ? 0.84 : 0.78)));
       const breathe = reduced.matches ? 0 : sin(now * 0.00045) * 0.025;
       const camYaw = -(yaw + turn + 0.11 * scatter) + ptrYaw + breathe;
       const camPitch = Math.max(0.14, Math.min(0.88, pitch + tilt + 0.04 * scatter + ptrPitch));
-      const aim = [0, name === "pc" && fullScreen ? 1.06 : center, 0];
-      // Lift sculpture cleanly above bottom floating Leica dock (and keep glasses hologram clear of top-right POV monitor)
-      const shiftY = fullScreen ? (name === "cockpit" ? -0.15 : name === "pc" ? -0.18 : name === "glasses" ? -0.04 : -0.16) : -0.02;
+      const aim = [0, name === "pc" && fullScreen ? 1.12 : center, 0];
+      // Lift sculpture cleanly above bottom floating Leica dock & give PC rig balanced rightward breathing room from top-left editorial copy
+      const shiftY = fullScreen ? (name === "cockpit" ? -0.15 : name === "pc" ? -0.11 : name === "glasses" ? -0.04 : -0.16) : -0.02;
+      const effectiveShiftX = shiftX + (name === "pc" && fullScreen ? -0.11 : 0);
       const cam = stage.render({
         aim,
         dist,
         yaw: camYaw,
         pitch: camPitch,
         fov,
-        shiftX,
+        shiftX: effectiveShiftX,
         shiftY,
         lightTarget: target,
         time: now * 0.001,
