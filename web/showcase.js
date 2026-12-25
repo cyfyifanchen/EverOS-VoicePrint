@@ -765,6 +765,7 @@ $("#dialog")?.addEventListener("close", () => {
   $("#dialog").classList.remove("is-wide");
 });
 $("#isolate")?.addEventListener("click", () => openVoxLockModal(scene === "drive" ? "drive" : "release"));
+$("#topIsolate")?.addEventListener("click", () => openVoxLockModal(scene === "drive" ? "drive" : "release"));
 $("#compare").onclick = () => {
   stopAudio();
   $("#dialog").classList.remove("is-wide");

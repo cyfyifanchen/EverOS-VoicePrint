@@ -11,11 +11,11 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/"><strong>3D 语音房 ↗</strong></a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#release"><strong>Voice Isolator 抗叠音 ↗</strong></a> &nbsp;·&nbsp;
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html"><strong>五大全屏场景 ↗</strong></a> &nbsp;·&nbsp;
+  <a href="#voice-isolator--抗叠音与目标人声隔离">抗叠音实测</a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
   <a href="#即刻复用模块">即刻复用</a> &nbsp;·&nbsp;
-  <a href="#一次发布交接">发布交接</a> &nbsp;·&nbsp;
-  <a href="#数据流向">数据流向</a> &nbsp;·&nbsp;
   <a href="docs/gallery.md">演示集</a>
 </p>
 
@@ -28,11 +28,38 @@
   </a>
 </p>
 
-[**进入 3D 粒子语音房**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) · [**五大全屏端侧场景**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html) · [发布交接单](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=zh)
+[**进入 3D 粒子语音房**](https://cyfyifanchen.github.io/EverOS-VoicePrint/) · [**Voice Isolator 抗叠音实听**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#release) · [**五大全屏端侧场景**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html) · [发布交接单](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=zh)
 
 点开 3D 语音房里的「三人轮问同一句」，可以直接看到林月、周言和小满共用一支麦克风时如何各自召回偏好；也可以点「走进房间 · 3 秒亲测」录一段自己的声音。自动演示用合成录音特征匹配声纹，并展示 [EverOS 1.8.0 真实运行记录](web/room-traces.json)。浏览器录音和键盘输入仅留在当前页面；可选转写可能将音频发往浏览器的语音服务商。
 
 主语音房预设回答与五场景全部 27 条示范音频均由开源 [Qwen3-TTS 1.7B CustomVoice](https://github.com/QwenLM/Qwen3-TTS) 提前合成（中文 Serena / Dylan / Uncle_Fu，英文 Aiden），播放时只加载短音频。朗读自定义文字可点击「本地合成」在浏览器端下载约 370 MB 的 [Kokoro 模型与运行库](docs/showcase.md#spoken-replies)，无需 TTS API 密钥。
+
+<br>
+
+## Voice Isolator · 抗叠音与目标人声隔离
+
+在真实会议室、车内主副驾或嘈杂办公区，**多人同时开口**会让传统声纹拒识、更会把旁人说的话串写进当前用户的长期记忆。本仓库现已集成开源 [VoxLock](https://github.com/arbazsiddiqui/voxlock) Voice Isolator（Apache-2.0，74 MB `int8` ONNX，24 ms 算法延迟，纯 CPU 单核实测 **RTF 0.30**）：直接复用 `/api/enroll` 保存的 3 秒参考音，支持 **`auto`（去背景串音）**、**`target`（锁目标人，`<3s` 短指令首帧即隔离）** 与 **`multi`（0 dB 叠音自动拆轨，把一段混音拆成多条干净记忆分别写入各自 `sender_id`）**。
+
+<p align="center">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#release">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voxlock-isolator-zh-v1.webp" width="960" alt="VoxLock 抗叠音与目标人声隔离在线 A/B 实听界面：0 dB 会议室双人叠音一键拆出林月（CAM++ 0.773, CER 0.0%）与周言（CAM++ 0.804, CER 0.0%）各自独立记忆。">
+  </a>
+</p>
+
+[**▶ 在线实听：会议室 0 dB 双人叠音拆轨 ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#release) &nbsp;·&nbsp; [**▶ 在线实听：智能座舱 +3 dB 主副驾抗串音 ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#drive)
+
+| 本地中文实测场景（CAM++ + Paraformer ZH + VoxLock `int8` 单核 CPU） | 未开隔离 Raw | 开启 VoxLock 后 |
+| --- | --- | --- |
+| **会议室 0 dB 等音量同时插话**（林月 + 周言） | ❌ 林月丢失（`0.254`），ASR 揉成假记忆（CER `65.5%`） | ✅ **同一段录音拆出双轨**：林月 `0.773`（**CER 0.0%**）+ 周言 `0.804`（**CER 0.0%**） |
+| **智能座舱 +3 dB 主副驾插话**（21°C vs 23°C） | ❌ 误认成副驾（`0.608`），9 处串词覆盖主驾偏好 | ✅ 锁定主驾 `0.707`（0 串词），且可反向提取 `-3 dB` 副驾 `0.731`（0 串词） |
+| **短指令 `1.87s`（`< 3s`）+ 0 dB 强干扰** | ❌ 拒识（margin `0.043`），盲模式 `< 3s` 会跳过 | ✅ 复用 3 秒注册音首帧隔离，CAM++ **`0.751`**（margin `+0.651`） |
+| **安静原声回归（无干扰）** | CAM++ `0.810` | ✅ CAM++ **`0.813`**，ASR 逐字无损（`multi` 模式单人更走零延迟快通道） |
+
+```bash
+# 本地服务一键开启 Voice Isolator（可选依赖，未安装时自动零侵入回退）
+.venv/bin/pip install -r requirements-voxlock.txt   # Windows: .venv\Scripts\pip install -r requirements-voxlock.txt
+VOICE_ISOLATION=multi ./run.sh                      # 支持 off | auto | target | multi
+```
 
 <br>
 
@@ -194,20 +221,7 @@ uv run scripts/capture_showcase.py --serve
 
 启动后打开 [http://127.0.0.1:8765](http://127.0.0.1:8765)，等待 **Voiceprint** 和 **Transcription** 加载就绪。首次启动会自动创建 `.venv`、安装 CPU 版依赖、拉取 3D-Speaker 并缓存约 2 GB 语音模型，后续启动直接复用缓存。
 
-在 **EverOS offline** 模式下可以先试声纹录入、离线转写和本地交接单；要检索历史记忆，按下方[数据流向](#数据流向)填入 EverOS Cloud 密钥或指向本机开源版即可。[平台与测试范围](docs/guide.md#platforms) · [常见问题](docs/guide.md#troubleshooting)
-
-### 可选增强 · VoxLock 抗叠音与目标人声隔离（纯 CPU ONNX）
-
-如果部署在嘈杂办公区、车内主副驾或多说话人同时插话的会议室，可按需开启开源 [VoxLock](https://github.com/arbazsiddiqui/voxlock)（Apache-2.0，74 MB `int8` ONNX，算法延迟 24 ms，单核 CPU 实测 RTF 0.30）：
-
-```bash
-.venv/bin/pip install -r requirements-voxlock.txt   # Windows: .venv\Scripts\pip install -r requirements-voxlock.txt
-# 在 .env 中设置：
-VOICE_ISOLATION=multi    # off | auto（去背景串音）| target（锁 3s 注册音）| multi（叠音自动拆轨写各自 EverOS）
-```
-
-- **零额外延迟与零损伤**：`multi` 模式下单人安静发言走原速通道；实测干净中文原声过 VoxLock 时 CAM++ 得分 `0.810 → 0.813`、Paraformer ASR 逐字无损。
-- **0 dB 会议室双人叠音实测**：原始混音 CAM++ 丢失林月（`0.254`）且 ASR 串味（CER `65.5%`）；复用 `/api/enroll` 保存的 3 秒参考音跑 VoxLock 后，同一段混音分别拆出林月（CAM++ `0.773`, **CER 0.0%**）与周言（CAM++ `0.804`, **CER 0.0%**），精准写入各自 `sender_id`。[在线试听原声 vs 拆轨效果 ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?voxlock=1#release)
+在 **EverOS offline** 模式下可以先试声纹录入、离线转写和本地交接单；要检索历史记忆，按下方[数据流向](#数据流向)填入 EverOS Cloud 密钥或指向本机开源版即可。[平台与测试范围](docs/guide.md#platforms) · [常见问题](docs/guide.md#troubleshooting) · [开启 VoxLock 抗叠音](#voice-isolator--抗叠音与目标人声隔离)
 
 <br>
 

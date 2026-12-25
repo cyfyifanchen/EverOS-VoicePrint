@@ -12,6 +12,7 @@ const I18N = {
     stepStore: "存入 EverOS",
     stepRecall: "按 ID 检索",
     stepReply: "语音回答",
+    navIsolator: "抗叠音 · VoxLock ↗",
     navShowcase: "五场景 ↗",
     navDevices: "四设备 ↗",
     navHandoff: "交接单 ↗",
@@ -131,6 +132,7 @@ const I18N = {
     stepStore: "Save to EverOS",
     stepRecall: "Search by ID",
     stepReply: "Spoken reply",
+    navIsolator: "Voice Isolator ↗",
     navShowcase: "5 scenes ↗",
     navDevices: "Devices ↗",
     navHandoff: "Handoff ↗",
@@ -1826,6 +1828,7 @@ function applyLocale() {
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   $("#langBtn").textContent = t().langBtn;
   $("#samplesLink").href = lang === "en" ? "showcase.html?lang=en" : "showcase.html";
+  if ($("#navIsolatorLink")) $("#navIsolatorLink").href = lang === "en" ? "showcase.html?lang=en&voxlock=1#release" : "showcase.html?voxlock=1#release";
   if ($("#navShowcaseLink")) $("#navShowcaseLink").href = lang === "en" ? "showcase.html?lang=en#drive" : "showcase.html#drive";
   if ($("#navHandoffLink")) $("#navHandoffLink").href = lang === "en" ? "web/handoff.html?example=1&lang=en" : "web/handoff.html?example=1&lang=zh";
   document.querySelectorAll("[data-i18n]").forEach(node => {

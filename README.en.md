@@ -11,11 +11,11 @@
 
 <p align="center">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en"><strong>3D Voice Room ↗</strong></a> &nbsp;·&nbsp;
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#release"><strong>Voice Isolator ↗</strong></a> &nbsp;·&nbsp;
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en"><strong>5 Full-Screen Scenes ↗</strong></a> &nbsp;·&nbsp;
+  <a href="#voice-isolator--overlap--target-speaker-isolation">Isolation Benchmark</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#reuse-in-your-own-project">Reuse modules</a> &nbsp;·&nbsp;
-  <a href="#a-release-review">Project handoff</a> &nbsp;·&nbsp;
-  <a href="#where-your-data-goes">Data flow</a> &nbsp;·&nbsp;
   <a href="docs/gallery.md">Gallery</a>
 </p>
 
@@ -28,11 +28,38 @@
   </a>
 </p>
 
-[**Open the 3D particle room**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) · [**5 full-screen edge scenes**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en) · [Project handoff](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en)
+[**Open the 3D particle room**](https://cyfyifanchen.github.io/EverOS-VoicePrint/?lang=en) · [**Hear Voice Isolator A/B**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#release) · [**5 full-screen edge scenes**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en) · [Project handoff](https://cyfyifanchen.github.io/EverOS-VoicePrint/web/handoff.html?example=1&lang=en)
 
 Choose **Ask all 3 the same question** in the 3D room to see how Lin Yue, Zhou Yan and Xiaoman recover separate preferences from one shared mic, or click **Step in · Try your voice (3s)** to test with your own voice. Automatic playback compares acoustic features from synthetic clips and replays [recorded EverOS 1.8.0 traces](web/room-traces.json). Live microphone and keyboard notes stay in the current tab; optional browser dictation may send audio to the browser’s speech provider.
 
 Both the voice-room preset replies and all 27 five-scene showcase clips are pre-rendered with open-source [Qwen3-TTS 1.7B CustomVoice](https://github.com/QwenLM/Qwen3-TTS) (Serena / Dylan / Uncle_Fu for Mandarin, Aiden for English). To synthesize your own custom notes offline in the browser, choose **Local voice** to download the ~370 MB [Kokoro model and runtime](docs/showcase.md#spoken-replies) with no TTS API key required.
+
+<br>
+
+## Voice Isolator · Overlap &amp; Target-Speaker Isolation
+
+In real meeting rooms, car cabins, or noisy offices, **overlapping speech** causes voiceprint verification to fail and leaks background speakers straight into the wrong person’s EverOS memory. EverOS Voiceprint now integrates open-source [VoxLock](https://github.com/arbazsiddiqui/voxlock) (Apache-2.0, 74 MB `int8` ONNX, 24 ms algorithmic latency, **0.30 RTF** on a single CPU thread): it reuses the 3 s reference clips already captured by `/api/enroll` to support **`auto`** (foreground isolation), **`target`** (frame-1 locking even on `<3 s` short commands), and **`multi`** (automatically splits a **0 dB overlapping recording** into separate clean tracks written to each speaker’s own `sender_id`).
+
+<p align="center">
+  <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#release">
+    <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/voxlock-isolator-en-v1.webp" width="960" alt="VoxLock Voice Isolator live A/B audio compare in macOS Safari showing 0 dB overlapping meeting audio split into clean Maya (0.773, 0.0% CER) and Jules (0.804, 0.0% CER) EverOS memories.">
+  </a>
+</p>
+
+[**▶ Hear live A/B: 0 dB Meeting Overlap Splitting ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#release) &nbsp;·&nbsp; [**▶ Hear live A/B: +3 dB Cabin Crosstalk Lock ↗**](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#drive)
+
+| Local Mandarin Benchmark (CAM++ + Paraformer ZH + VoxLock `int8`, 1 CPU thread) | No Isolation (Raw) | With VoxLock |
+| --- | --- | --- |
+| **0 dB Equal-Volume Meeting Overlap** (Maya + Jules) | ❌ Maya dropped (`0.254`), ASR garbled (`65.5%` CER) | ✅ **Split into both tracks**: Maya `0.773` (**0.0% CER**) + Jules `0.804` (**0.0% CER**) |
+| **+3 dB Smart Cockpit Crosstalk** (21 °C vs 23 °C) | ❌ Misidentified passenger (`0.608`), 9 leaked n-grams | ✅ Locks driver `0.707` (0 leaks) &amp; extracts `-3 dB` passenger `0.731` (0 leaks) |
+| **Short Command `1.87 s` (`< 3 s`) + 0 dB Noise** | ❌ Rejected (margin `0.043`); blind auto skips `< 3 s` | ✅ Reuses enrolled 3 s ref from frame 1: CAM++ **`0.751`** (margin `+0.651`) |
+| **Clean Speech Regression (Quiet Room)** | CAM++ `0.810` | ✅ CAM++ **`0.813`**, verbatim ASR parity (`multi` fast-paths clean turns) |
+
+```bash
+# Enable optional Voice Isolator locally (zero impact when not installed)
+.venv/bin/pip install -r requirements-voxlock.txt   # Windows: .venv\Scripts\pip install -r requirements-voxlock.txt
+VOICE_ISOLATION=multi ./run.sh                      # off | auto | target | multi
+```
 
 <br>
 
@@ -194,20 +221,7 @@ Install **Git**, **64-bit Python 3.11** (with `venv` and `pip`), and use **Chrom
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and wait for **Voiceprint** and **Transcription** to finish loading. First launch creates `.venv`, installs CPU dependencies, fetches 3D-Speaker and caches ~2 GB of speech models; subsequent launches reuse the cache.
 
-With **EverOS offline**, you can enroll voices, transcribe turns and draft local handoffs. To retrieve persistent history, [connect a backend](#where-your-data-goes). [Platform notes](docs/guide.md#platforms) · [Troubleshooting](docs/guide.md#troubleshooting)
-
-### Optional upgrade · VoxLock voice isolation &amp; overlap splitting (CPU ONNX)
-
-For noisy offices, shared car cabins, or overlapping meeting speech, enable optional [VoxLock](https://github.com/arbazsiddiqui/voxlock) (Apache-2.0, 74 MB `int8` ONNX, 24 ms algorithmic latency, single-thread CPU RTF 0.30):
-
-```bash
-.venv/bin/pip install -r requirements-voxlock.txt   # Windows: .venv\Scripts\pip install -r requirements-voxlock.txt
-# In .env:
-VOICE_ISOLATION=multi    # off | auto (primary foreground) | target (enrolled 3 s sample) | multi (split overlapping speakers)
-```
-
-- **Zero clean-speech penalty**: `multi` mode fast-paths clean single-speaker turns; on quiet Mandarin speech, CAM++ scores stay intact (`0.810 → 0.813`) with verbatim Paraformer ASR parity.
-- **0 dB overlapping meeting benchmark**: Raw mix drops Maya (`0.254`) with `65.5%` CER cross-talk; reusing each speaker’s 3 s `/api/enroll` clip splits the same recording into clean Maya (`0.773`, **0.0% CER**) and Jules (`0.804`, **0.0% CER**) tracks written to their respective EverOS `sender_id`s. [Hear live raw vs. isolated A/B ↗](https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en&voxlock=1#release)
+With **EverOS offline**, you can enroll voices, transcribe turns and draft local handoffs. To retrieve persistent history, [connect a backend](#where-your-data-goes). [Platform notes](docs/guide.md#platforms) · [Troubleshooting](docs/guide.md#troubleshooting) · [Enable VoxLock Voice Isolator](#voice-isolator--overlap--target-speaker-isolation)
 
 <br>
 
