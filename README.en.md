@@ -85,8 +85,8 @@ Two colleagues share a meeting microphone and ask “What did I agree to follow 
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#release">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v5.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-anim-v1.webp" width="100%" alt="01 Voiceprint animated 3D meeting room cycling through Maya, Jules and an unenrolled guest with isolated EverOS recall.">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-v8.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-en-anim-v2.webp" width="100%" alt="01 Voiceprint animated 3D meeting room cycling through Maya, Jules and an unenrolled guest with isolated EverOS recall.">
     </picture>
   </a>
 </td>
@@ -106,8 +106,8 @@ One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C v
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#drive">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-v6.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-anim-v1.webp" width="100%" alt="02 Smart cockpit animated 3D scene switching between Maya's 21 C scenic AR-HUD and Jules's 23 C expressway guidance.">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-v8.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-en-anim-v2.webp" width="100%" alt="02 Smart cockpit animated 3D scene switching between Maya's 21 C scenic AR-HUD and Jules's 23 C expressway guidance.">
     </picture>
   </a>
 </td>
@@ -127,8 +127,8 @@ One family EV, two driver profiles. Speak naturally to restore Maya’s 21 °C v
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#glasses">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v7.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-anim-v1.webp" width="100%" alt="03 Smart glasses animated 3D scene: 09:14 garage walk-in, 09:16 frame-locked OCR on pillar B2-18, and 14:30 holographic AR walking route.">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-v8.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-en-anim-v2.webp" width="100%" alt="03 Smart glasses animated 3D scene: 09:14 garage walk-in, 09:16 frame-locked OCR on pillar B2-18, and 14:30 holographic AR walking route.">
     </picture>
   </a>
 </td>
@@ -169,8 +169,8 @@ Two engineers share a robotic workcell. Switch Maya/Jules or click the left/righ
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html?lang=en#robot">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-v6.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-anim-v1.webp" width="100%" alt="05 Embodied robot arm animated 3D scene transferring a specimen along a parabolic IK path between Maya's left tray and Jules's right fixture.">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-v8.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-en-anim-v2.webp" width="100%" alt="05 Embodied robot arm animated 3D scene transferring a specimen along a parabolic IK path between Maya's left tray and Jules's right fixture.">
     </picture>
   </a>
 </td>

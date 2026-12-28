@@ -85,8 +85,8 @@ VOICE_ISOLATION=multi ./run.sh                      # 支持 off | auto | target
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#release">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-v5.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-anim-v1.webp" width="100%" alt="01 声纹识别全屏 3D 粒子会议室动态演示：Maya、Jules 与未登记访客按声纹隔离检索。">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-v8.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-release-zh-anim-v2.webp" width="100%" alt="01 声纹识别全屏 3D 粒子会议室动态演示：Maya、Jules 与未登记访客按声纹隔离检索。">
     </picture>
   </a>
 </td>
@@ -106,8 +106,8 @@ VOICE_ISOLATION=multi ./run.sh                      # 支持 off | auto | target
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#drive">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-v6.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-anim-v1.webp" width="100%" alt="02 智能座舱全屏 3D 动态演示：Maya 21°C 景观避高速与 Jules 23°C 高速优先 AR-HUD 实时切换。">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-v8.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-drive-zh-anim-v2.webp" width="100%" alt="02 智能座舱全屏 3D 动态演示：Maya 21°C 景观避高速与 Jules 23°C 高速优先 AR-HUD 实时切换。">
     </picture>
   </a>
 </td>
@@ -127,8 +127,8 @@ VOICE_ISOLATION=multi ./run.sh                      # 支持 off | auto | target
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#glasses">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-v7.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-anim-v1.webp" width="100%" alt="03 智能眼镜全屏 3D 动态演示：09:14 实景第一视角步入地库、09:16 帧同步 OCR 锁定 B2·18 写入 EverOS、14:30 右镜片投射 3D 步行路线。">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-v8.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-glasses-zh-anim-v2.webp" width="100%" alt="03 智能眼镜全屏 3D 动态演示：09:14 实景第一视角步入地库、09:16 帧同步 OCR 锁定 B2·18 写入 EverOS、14:30 右镜片投射 3D 步行路线。">
     </picture>
   </a>
 </td>
@@ -169,8 +169,8 @@ VOICE_ISOLATION=multi ./run.sh                      # 支持 off | auto | target
 <td width="58%" valign="middle">
   <a href="https://cyfyifanchen.github.io/EverOS-VoicePrint/showcase.html#robot">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-v6.webp">
-      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-anim-v1.webp" width="100%" alt="05 具身机械臂全屏 3D 动态演示：机械臂按声纹识别沿抛物线轨迹在左侧交接区与右侧夹具间实时运送样件。">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-v8.webp">
+      <img src="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/series-robot-zh-anim-v2.webp" width="100%" alt="05 具身机械臂全屏 3D 动态演示：机械臂按声纹识别沿抛物线轨迹在左侧交接区与右侧夹具间实时运送样件。">
     </picture>
   </a>
 </td>
