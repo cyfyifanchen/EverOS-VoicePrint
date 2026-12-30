@@ -935,9 +935,36 @@ $("#local").onclick = () => {
     element("pre", "git clone --depth 1 " + repo + ".git\ncd EverOS-VoicePrint\nuv run scripts/capture_showcase.py --serve"),
     element("p", t("打开下方地址试用实时写入和检索。浏览器负责声纹比对，服务器用原话作摘要，停止服务后删除临时数据。", "Use the link below for live writes and searches. Matching runs in the browser. The server uses verbatim summaries and removes temporary data on normal shutdown.")), address, element("p", ""), link);
 };
+function setDetailDrawer(open) {
+  const drawer = $("#detailDrawer");
+  const btn = $("#toggleDetailBtn");
+  if (!drawer) return;
+  drawer.hidden = !open;
+  document.body.classList.toggle("has-detail-open", open);
+  if (btn) btn.setAttribute("aria-expanded", String(open));
+}
+
+function syncMiniWhisper() {
+  const mw = $("#miniWhisper");
+  if (!mw) return;
+  const ownerTxt = ($("#owner")?.textContent || "").trim();
+  const ansTxt = ($("#answer")?.textContent || "").trim();
+  const isMiss = $("#recorded .recall")?.classList.contains("miss");
+  $("#mwOwner").textContent = ownerTxt;
+  $("#mwAnswer").textContent = ansTxt;
+  mw.classList.toggle("is-miss", Boolean(isMiss));
+  mw.hidden = !ansTxt;
+}
+
+$("#toggleDetailBtn")?.addEventListener("click", () => {
+  setDetailDrawer($("#detailDrawer")?.hidden);
+});
+$("#closeDetailBtn")?.addEventListener("click", () => setDetailDrawer(false));
+
 $("#tryDevice").onclick = () => {
   stopAudio();
   setPovExpanded(false);
+  setDetailDrawer(false);
   $("#audioStatus").hidden = true;
   if (scene === "release") location.href = "web/handoff.html?example=1&source=showcase&speaker=" + result.hit.user_id + t("&lang=zh", "&lang=en");
   else deviceTrial.enter();
@@ -972,6 +999,7 @@ document.addEventListener("keydown", e => {
     $("#play")?.click();
   } else if (e.key === "Escape") {
     if ($("#povMonitor")?.classList.contains("is-expanded")) { setPovExpanded(false); e.preventDefault(); }
+    else if (!$("#detailDrawer")?.hidden) { setDetailDrawer(false); e.preventDefault(); }
     else if ($("#inspect")?.open) { $("#inspect").open = false; e.preventDefault(); }
     else if (deviceTrial.active) { $("#leaveTrial")?.click(); e.preventDefault(); }
   }
@@ -1011,8 +1039,10 @@ function route() {
   });
   $("#cases").hidden = scene === "studio";
   $("#sandbox").hidden = scene !== "studio";
-  if (scene === "studio") window.studio.render();
-  else renderCase(scene === "robot");
+  if (scene === "studio") {
+    setDetailDrawer(false);
+    window.studio.render();
+  } else renderCase(scene === "robot");
 }
 $("#language").onclick = () => {
   english = !english;
@@ -1040,10 +1070,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (scene !== "studio") {
       renderCase();
+      syncMiniWhisper();
+      if (new URLSearchParams(location.search).get("open") === "memory") {
+        setDetailDrawer(true);
+      }
       if (!voxlockOpenedOnce && new URLSearchParams(location.search).get("voxlock") === "1" && (scene === "release" || scene === "drive")) {
         voxlockOpenedOnce = true;
         openVoxLockModal(scene);
       }
+    }
+    // Keep minimal 1-line bottom whisper continuously synced with #answer/#owner updates
+    const obsTarget = $("#recorded");
+    if (obsTarget && typeof MutationObserver !== "undefined") {
+      new MutationObserver(syncMiniWhisper).observe(obsTarget, { childList: true, subtree: true, characterData: true, attributes: true });
     }
   } catch (error) {
     console.error(error);

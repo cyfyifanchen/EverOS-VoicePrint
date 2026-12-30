@@ -17,7 +17,7 @@
   <meta name="twitter:description" content="5 full-screen 3D optical scenes: shared-mic voiceprint, smart cockpit, egocentric AR glasses video, PC gaming AI co-pilot, and embodied robot arm.">
   <meta name="twitter:image" content="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/og-card-v1.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060709'/%3E%3Cg fill='%23e6d1ab'%3E%3Crect x='6' y='13' width='2.6' height='6' rx='1.3'/%3E%3Crect x='10.4' y='9' width='2.6' height='14' rx='1.3'/%3E%3Crect x='14.7' y='5' width='2.6' height='22' rx='1.3' fill='%23faedd6'/%3E%3Crect x='19' y='9.5' width='2.6' height='13' rx='1.3'/%3E%3Crect x='23.4' y='13' width='2.6' height='6' rx='1.3'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="web/showcase.css?v=12">
+  <link rel="stylesheet" href="web/showcase.css?v=13">
   <script defer src="web/voice-engine.js?v=12"></script>
   <script defer src="web/optical-stage.js?v=5"></script>
   <script defer src="web/pov-video.js?v=3"></script>
@@ -26,7 +26,7 @@
   <script defer src="web/scenes.js?v=6"></script>
   <script defer src="web/memory.js"></script>
   <script defer src="web/answer-voice.js?v=3"></script>
-  <script defer src="web/showcase.js?v=16"></script>
+  <script defer src="web/showcase.js?v=17"></script>
   <script defer src="web/device-trial.js?v=6"></script>
   <script defer src="web/studio.js?v=3"></script>
 </head>
@@ -35,19 +35,15 @@
   <div class="bar">
     <a class="brand" id="brandLink" href="./" aria-label="EverOS"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>EverOS</a>
     <nav aria-label="Showcases">
-      <a href="#release"><em class="idx">01</em><span data-en="Voiceprint">声纹识别</span></a>
-      <a href="#drive"><em class="idx">02</em><span data-en="Car">智能座舱</span></a>
-      <a href="#glasses"><em class="idx">03</em><span data-en="Glasses">智能眼镜</span></a>
+      <a href="#release"><em class="idx">01</em><span data-en="Voice">声纹</span></a>
+      <a href="#drive"><em class="idx">02</em><span data-en="Car">座舱</span></a>
+      <a href="#glasses"><em class="idx">03</em><span data-en="Glasses">眼镜</span></a>
       <a href="#pc"><em class="idx">04</em><span data-en="PC">电脑</span></a>
-      <a href="#robot"><em class="idx">05</em><span data-en="Robot arm">具身机械臂</span></a>
+      <a href="#robot"><em class="idx">05</em><span data-en="Robot">机械臂</span></a>
     </nav>
     <div class="tools">
-      <button id="topIsolate" type="button" data-en="Voice Isolator">抗叠音 · VoxLock</button>
-      <a id="studioLink" href="#studio" data-en="Try your voice">亲自试试</a>
-      <a id="roomPageLink" href="./" data-en="3D room ↗">3D 语音房 ↗</a>
-      <a id="github" href="https://github.com/cyfyifanchen/EverOS-VoicePrint" target="_blank" rel="noopener">GitHub ↗</a>
-      <button id="local" data-en="Run locally">本地运行</button>
-      <button id="language">EN</button>
+      <button id="toggleDetailBtn" class="hud-pill" type="button" aria-expanded="false" data-en="Memory">记忆</button>
+      <button id="language" class="hud-pill mono" type="button">EN</button>
     </div>
   </div>
 </header>
@@ -65,11 +61,10 @@
       </div>
     </div>
 
-    <!-- Borderless Upper-Left Editorial Whisper -->
+    <!-- Whisper-Light Upper-Left Scene Title (Zero Paragraph Clutter) -->
     <div class="heading">
-      <div class="heading-meta"><span class="mono" id="scene"></span><span class="dot">·</span><span id="sampleLabel" data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
+      <div class="heading-meta"><span class="mono" id="scene"></span><span class="dot" hidden>·</span><span id="sampleLabel" hidden data-en="Synthetic voices · Mandarin">合成语音 · 普通话</span></div>
       <h1 id="headline"></h1>
-      <p id="intro"></p>
     </div>
 
     <!-- Floating Top-Right Egocentric POV Video Monitor (Smart Glasses Multimodal Scene) -->
@@ -107,78 +102,108 @@
         </form>
       </section>
 
-      <!-- Floating Bottom Leica Dialogue, Recall Whisper, Spotlight Island & Trace Bar -->
+      <!-- HIDDEN BY DEFAULT: Frosted-Glass Slide-Over EverOS Memory, Evidence & Tools Drawer -->
+      <aside class="detail-drawer" id="detailDrawer" hidden aria-label="EverOS Memory and Tools">
+        <div class="drawer-head">
+          <span class="mono drawer-kicker">EVEROS MEMORY &amp; TRACE</span>
+          <button type="button" class="drawer-close" id="closeDetailBtn" aria-label="Close">✕</button>
+        </div>
+
+        <div class="drawer-scroll">
+          <p id="intro" class="drawer-intro"></p>
+
+          <!-- Full Recall Card + Original Quote + Cosine Lock Telemetry -->
+          <section class="result drawer-recall" id="recorded">
+            <div class="lock-strip" aria-live="polite" aria-atomic="true">
+              <span class="lock-owner" id="owner"></span>
+              <span id="match" class="mono"></span>
+              <div id="lockHud" class="lock-hud" aria-hidden="true"></div>
+            </div>
+
+            <div class="recall">
+              <div class="recall-main">
+                <div class="recall-head">
+                  <span class="caption" id="resultLabel"></span>
+                  <span class="mono" id="filter"></span>
+                </div>
+                <div class="recall-body">
+                  <h2 id="answer"></h2>
+                  <p id="detail"></p>
+                </div>
+              </div>
+              <div id="evidence">
+                <div class="evidence-top"><span class="caption" id="when"></span><button id="original" class="text-link"></button></div>
+                <blockquote id="source"></blockquote>
+              </div>
+            </div>
+          </section>
+
+          <!-- Scene Interactive Tools (Neatly tucked inside drawer) -->
+          <div class="drawer-tools">
+            <button class="primary" id="tryDevice" type="button"></button>
+            <button id="swap" type="button" hidden></button>
+            <button id="isolate" type="button" hidden data-en="VoxLock isolation">抗叠音 · VoxLock</button>
+            <button id="compare" type="button" data-en="Compare both">并排对比</button>
+            <a id="extend"></a>
+          </div>
+
+          <!-- EverOS Write / Extract / Search Evidence Trace -->
+          <div class="drawer-inspect">
+            <details id="inspect">
+              <summary><b data-en="EverOS API trace">查看检索依据</b><span id="route" class="mono"></span></summary>
+              <div class="inspector">
+                <div><p id="method"></p><p id="scores" class="mono"></p><p id="provenance"></p></div>
+                <div id="requests">
+                  <div class="steps">
+                    <button type="button" data-step="add" data-en="Write">写入</button>
+                    <button type="button" data-step="flush" data-en="Extract">提取</button>
+                    <button type="button" data-step="search" data-en="Search">检索</button>
+                  </div>
+                  <pre id="trace" tabindex="0"></pre>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="drawer-foot">
+          <div class="drawer-links">
+            <button id="topIsolate" type="button" hidden data-en="Voice Isolator">VoxLock</button>
+            <a id="studioLink" href="#studio" data-en="Try mic">亲自试麦</a>
+            <a id="roomPageLink" href="./" data-en="3D room ↗">3D 语音房 ↗</a>
+            <button id="local" type="button" data-en="Run locally">本地运行</button>
+            <a id="github" href="https://github.com/cyfyifanchen/EverOS-VoicePrint" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+          <p id="notice"></p>
+        </div>
+      </aside>
+
+      <!-- MINIMALIST FLOATING BOTTOM: 1-Line Whisper + Single Unmistakable Capsule -->
       <div class="hud-bottom">
         <div id="previewHint" role="status" hidden></div>
 
-        <!-- Leica Lock Telemetry + Luminous Smoked-Glass Recall Whisper Banner -->
-        <section class="result hud-recall" id="recorded">
-          <div class="lock-strip" aria-live="polite" aria-atomic="true">
-            <span class="lock-owner" id="owner"></span>
-            <span id="match" class="mono"></span>
-            <div id="lockHud" class="lock-hud" aria-hidden="true"></div>
-          </div>
+        <!-- Borderless 1-line live EverOS recall whisper -->
+        <div class="mini-whisper" id="miniWhisper" aria-live="polite">
+          <span class="mw-owner" id="mwOwner"></span>
+          <span class="mw-dot" aria-hidden="true">·</span>
+          <span class="mw-answer" id="mwAnswer"></span>
+        </div>
 
-          <div class="recall">
-            <div class="recall-main">
-              <div class="recall-head">
-                <span class="caption" id="resultLabel"></span>
-                <span class="mono" id="filter"></span>
-              </div>
-              <div class="recall-body">
-                <h2 id="answer"></h2>
-                <p id="detail"></p>
-              </div>
-            </div>
-            <div id="evidence">
-              <div class="evidence-top"><span class="caption" id="when"></span><button id="original" class="text-link"></button></div>
-              <blockquote id="source"></blockquote>
-            </div>
-          </div>
-        </section>
-
-        <!-- Machined Champagne-Titanium Spotlight Island -->
+        <!-- Single Clean Floating Capsule: ONE Hero Play Button + 3 Speaker/Scene Pills -->
         <div class="stage-dock">
           <div class="player">
-            <button type="button" id="play" class="play" aria-pressed="false"><span></span></button>
+            <button type="button" id="play" class="play" aria-pressed="false" aria-label="Play voice"><span></span></button>
             <div class="track"><strong id="question"></strong><div class="wave" aria-hidden="true"></div></div>
             <time class="mono" id="length"></time>
           </div>
           <span class="dock-sep" aria-hidden="true"></span>
           <div class="voices">
-            <button data-clip="0">Maya</button><button data-clip="1">Jules</button>
-            <button data-clip="2" data-en="Guest">未登记访客</button>
-          </div>
-          <span class="dock-sep dock-sep-act" aria-hidden="true"></span>
-          <div class="actions">
-            <button class="primary" id="tryDevice"></button>
-            <button id="swap" hidden></button>
-            <button id="isolate" hidden data-en="VoxLock isolation">抗叠音 · VoxLock</button>
-            <button id="compare" data-en="Compare both">并排对比</button>
-            <a id="extend"></a>
+            <button type="button" data-clip="0">Maya</button><button type="button" data-clip="1">Jules</button>
+            <button type="button" data-clip="2" data-en="Guest">访客</button>
           </div>
         </div>
 
         <p id="audioStatus" class="warning" role="status" hidden></p>
-
-        <!-- Bottom Micro-Trace & Floating Upward Evidence Drawer -->
-        <div class="hud-foot">
-          <details id="inspect">
-            <summary><b data-en="How the result was found">查看检索依据</b><span id="route" class="mono"></span></summary>
-            <div class="inspector">
-              <div><p id="method"></p><p id="scores" class="mono"></p><p id="provenance"></p></div>
-              <div id="requests">
-                <div class="steps">
-                  <button data-step="add" data-en="Write">写入</button>
-                  <button data-step="flush" data-en="Extract">提取</button>
-                  <button data-step="search" data-en="Search">检索</button>
-                </div>
-                <pre id="trace" tabindex="0"></pre>
-              </div>
-            </div>
-          </details>
-          <p id="notice"></p>
-        </div>
       </div>
     </div>
   </section>

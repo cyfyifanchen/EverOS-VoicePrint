@@ -1162,3 +1162,303 @@ dialog form button:hover{border-color:var(--line-gold);color:var(--gold-bright)}
   nav{gap:8px;font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ============================================================================
+ * RADICAL SUBTRACTION OVERRIDES (v13 — Pure Fullscreen + Hidden Memory Drawer)
+ * ========================================================================== */
+.hud-pill{
+  height:30px;
+  padding:0 13px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(10,12,17,.48);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  color:rgba(234,236,244,.86);
+  font-size:12px;
+  letter-spacing:.01em;
+}
+.hud-pill:hover{
+  border-color:var(--line-gold);
+  color:var(--gold-bright);
+  background:rgba(14,16,22,.72);
+}
+.hud-pill[aria-expanded="true"]{
+  border-color:var(--line-gold);
+  background:rgba(230,209,171,.18);
+  color:var(--gold-bright);
+  box-shadow:0 0 18px rgba(230,209,171,.22);
+}
+#language.hud-pill{
+  border-left:1px solid rgba(255,255,255,.14);
+  padding:0 12px;
+  min-width:auto;
+}
+
+/* Lighter, calmer top-left title (no multi-line intro essay on canvas) */
+.heading{
+  top:68px;
+  max-width:min(360px,42vw);
+}
+.heading h1{
+  font-size:clamp(18px,1.55vw,23px);
+  font-weight:480;
+  color:rgba(243,240,233,.92);
+}
+
+/* Minimal borderless 1-line EverOS recall whisper right above bottom dock */
+.hud-bottom{
+  margin:0 auto 22px;
+  gap:11px;
+  width:min(760px,calc(100% - 32px));
+  transition:opacity .26s ease, transform .24s cubic-bezier(.22,1,.36,1);
+}
+.mini-whisper{
+  display:inline-flex;
+  align-items:baseline;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px 9px;
+  max-width:min(680px,92vw);
+  text-align:center;
+  text-shadow:0 2px 18px rgba(0,0,0,.95);
+  pointer-events:none;
+}
+.mw-owner{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.08em;
+  color:rgba(230,209,171,.82);
+}
+.mw-dot{color:rgba(255,255,255,.28);font-size:11px}
+.mw-answer{
+  font-size:clamp(15px,1.35vw,18.5px);
+  font-weight:500;
+  letter-spacing:-.015em;
+  color:var(--gold-bright);
+}
+.mini-whisper.is-miss .mw-owner,
+.mini-whisper.is-miss .mw-answer{
+  color:var(--rec);
+}
+
+/* Streamlined bottom capsule: ONE unmistakable Play button + 3 speaker/scene pills */
+.stage-dock{
+  padding:5px 7px 5px 6px;
+  gap:8px 10px;
+  background:rgba(10,12,17,.66);
+  border-color:rgba(255,255,255,.13);
+}
+.track{min-width:140px;max-width:220px}
+#cases.testing .mini-whisper{display:none}
+
+/* Frosted-Glass Slide-Over Memory, Evidence & Tools Drawer */
+.detail-drawer{
+  position:fixed;
+  top:64px;
+  right:20px;
+  bottom:22px;
+  width:min(416px,calc(100vw - 32px));
+  z-index:22;
+  border-radius:16px;
+  background:rgba(10,12,18,.88);
+  border:1px solid var(--line-strong);
+  backdrop-filter:blur(26px);
+  -webkit-backdrop-filter:blur(26px);
+  box-shadow:0 28px 80px rgba(0,0,0,.74), inset 0 1px 0 rgba(230,209,171,.18);
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr);
+  overflow:hidden;
+  animation:drawerIn .22s cubic-bezier(.16,1,.3,1);
+}
+.drawer-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 16px 11px;
+  border-bottom:1px solid var(--line);
+}
+.drawer-kicker{
+  font-size:10px;
+  letter-spacing:.15em;
+  color:var(--gold);
+}
+.drawer-close{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-size:11px;
+}
+.drawer-close:hover{color:var(--ink);border-color:var(--line-gold)}
+.drawer-scroll{
+  padding:14px 16px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  min-height:0;
+}
+.drawer-intro{
+  font-size:12.5px;
+  line-height:1.55;
+  color:rgba(195,198,205,.78);
+}
+.drawer-recall{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:0;
+  background:none;
+  border:none;
+  box-shadow:none;
+}
+.drawer-recall .lock-strip{
+  justify-content:flex-start;
+  gap:6px 10px;
+  font-size:10.5px;
+  text-shadow:none;
+}
+.drawer-recall .lock-hud{
+  border-left:none;
+  padding-left:0;
+  flex-wrap:wrap;
+  gap:6px 10px;
+}
+.drawer-recall .recall{
+  width:100%;
+  flex-direction:column;
+  align-items:stretch;
+  gap:12px;
+  padding:13px 14px;
+  box-shadow:none;
+}
+.drawer-recall #answer{
+  font-size:18px;
+  white-space:normal;
+}
+.drawer-recall #evidence{
+  flex:none;
+  min-width:0;
+  padding-left:0;
+  padding-top:10px;
+  border-left:none;
+  border-top:1px solid rgba(255,255,255,.09);
+}
+.drawer-recall blockquote{
+  -webkit-line-clamp:unset;
+}
+
+.drawer-tools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.drawer-tools button,
+.drawer-tools a{
+  height:32px;
+  padding:0 13px;
+  border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.035);
+  color:var(--silver);
+  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.drawer-tools button:hover,
+.drawer-tools a:hover{
+  border-color:var(--line-gold);
+  color:var(--gold-bright);
+  background:rgba(230,209,171,.10);
+}
+.drawer-tools button.primary{
+  border-color:transparent;
+  background:linear-gradient(180deg, #f5e5c7 0%, #dac091 100%);
+  color:#14110c;
+}
+.drawer-tools button.primary:hover{
+  filter:brightness(1.06);
+  color:#14110c;
+  background:linear-gradient(180deg, #f8ecd5 0%, #e0c89c 100%);
+}
+.drawer-tools #isolate{
+  border-color:rgba(230,209,171,.38);
+  color:var(--gold-bright);
+  background:rgba(230,209,171,.09);
+}
+
+.drawer-inspect{
+  border-top:1px solid var(--line);
+  padding-top:12px;
+}
+.drawer-inspect details#inspect summary{
+  justify-content:space-between;
+  gap:8px;
+}
+.drawer-inspect #route{
+  max-width:210px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.drawer-inspect details#inspect[open] .inspector{
+  position:static;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-top:10px;
+  padding:12px;
+  box-shadow:none;
+  animation:none;
+}
+
+.drawer-foot{
+  padding:11px 16px 13px;
+  border-top:1px solid var(--line);
+  background:rgba(6,7,11,.68);
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.drawer-links{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 12px;
+  font-size:11.5px;
+  color:var(--silver);
+}
+.drawer-links a:hover,
+.drawer-links button:hover{color:var(--gold-bright)}
+.drawer-links #studioLink{
+  padding:0;
+  border:none;
+  background:none;
+  backdrop-filter:none;
+  color:var(--gold);
+}
+.drawer-foot #notice{
+  font-size:10px;
+  white-space:normal;
+  line-height:1.45;
+  color:rgba(195,198,205,.46);
+}
+
+/* Smoothly shift POV monitor & bottom capsule left when right drawer opens on desktop */
+@media (min-width: 1120px){
+  body.has-detail-open .pov-monitor:not(.is-expanded){
+    right:452px;
+  }
+  body.has-detail-open .hud-bottom{
+    transform:translateX(-214px);
+  }
+}

@@ -765,6 +765,168 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   .jsonbox{position:static;grid-template-columns:1fr;max-height:220px}
   .compare{grid-template-columns:1fr}
 }
+.hud-pill{
+  height:30px;
+  padding:0 13px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(10,12,17,.48);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  color:rgba(234,236,244,.86);
+  font-size:12px;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  white-space:nowrap;
+}
+.hud-pill:hover{border-color:var(--line-gold);color:var(--gold-bright);background:rgba(14,16,22,.72)}
+.hud-pill[aria-expanded="true"]{
+  border-color:var(--line-gold);
+  background:rgba(230,209,171,.18);
+  color:var(--gold-bright);
+  box-shadow:0 0 18px rgba(230,209,171,.22);
+}
+
+/* Minimalist top bar: two clean corners */
+.topbar{
+  grid-template-columns:1fr auto;
+  padding:16px 26px 8px;
+}
+.navright{gap:8px}
+.langbtn{border-left:none;padding:0 12px}
+
+/* Bottom spotlight dock (radical subtraction: clean floating capsule only!) */
+.dock{
+  width:auto;
+  margin:0 auto 22px;
+  transition:opacity .26s ease, transform .24s cubic-bezier(.22,1,.36,1);
+}
+.mid{
+  padding:0 24px 14px;
+  transition:opacity .26s ease, transform .24s cubic-bezier(.22,1,.36,1);
+}
+
+/* Hidden by default: Frosted-glass right-hand EverOS Memory & Controls Drawer */
+.room-drawer{
+  position:fixed;
+  top:60px;
+  right:20px;
+  bottom:22px;
+  width:min(420px,calc(100vw - 32px));
+  z-index:22;
+  border-radius:16px;
+  background:rgba(10,12,18,.88);
+  border:1px solid var(--line-strong);
+  backdrop-filter:blur(26px);
+  -webkit-backdrop-filter:blur(26px);
+  box-shadow:0 28px 80px rgba(0,0,0,.74), inset 0 1px 0 rgba(230,209,171,.18);
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr);
+  overflow:hidden;
+  animation:roomDrawerIn .22s cubic-bezier(.16,1,.3,1);
+}
+@keyframes roomDrawerIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.rd-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 16px 11px;
+  border-bottom:1px solid var(--line);
+}
+.rd-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--gold)}
+.rd-close{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-size:11px;
+}
+.rd-close:hover{color:var(--ink);border-color:var(--line-gold)}
+.rd-scroll{
+  padding:13px 16px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+  min-height:0;
+}
+.rd-scroll .flowbar{
+  flex-wrap:wrap;
+  gap:6px;
+  padding:0;
+}
+.rd-scroll .farrow{width:10px}
+.rd-scroll .fstep{font-size:11px}
+.rd-scroll .utterance-badge{
+  justify-content:flex-start;
+  padding:6px 10px;
+  border-radius:9px;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--line);
+  text-shadow:none;
+  opacity:1;
+  transform:none;
+}
+.rd-scroll .lock-bars{border-left:none;padding-left:0;flex-wrap:wrap;gap:6px 10px}
+.rd-scroll .vaults{
+  grid-template-columns:1fr;
+  gap:9px;
+}
+.rd-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.rd-scroll .composer-pop{
+  position:static;
+  transform:none;
+  width:100%;
+  box-shadow:none;
+  animation:none;
+  padding:10px;
+}
+.rd-trace{
+  border-top:1px solid var(--line);
+  padding-top:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.rd-trace .trace{padding:0;flex-wrap:wrap;gap:6px 10px}
+.rd-trace .jsonbox{
+  position:static;
+  grid-template-columns:1fr;
+  max-height:200px;
+  box-shadow:none;
+}
+.rd-foot{
+  padding:11px 16px 13px;
+  border-top:1px solid var(--line);
+  background:rgba(6,7,11,.68);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 12px;
+}
+@media (min-width:1120px){
+  body.has-room-drawer .mid,
+  body.has-room-drawer .dock{
+    transform:translateX(-214px);
+  }
+}
+@media (max-width:720px){
+  .topbar{padding:12px 14px 4px}
+  .dock{margin:0 auto 14px}
+  .room-drawer{top:54px;right:10px;bottom:10px;width:calc(100vw - 20px)}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -782,32 +944,15 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
       <span class="mode-pill" id="modeBadge" data-i18n="badgeDemo">浏览器体验版</span>
     </div>
 
-    <div class="flowbar" id="flowbar" role="status" aria-live="polite">
-      <span class="fstep" data-step="speak"><i></i><span data-i18n="stepSpeak">说话 · 声纹识别</span></span>
-      <span class="farrow">→</span>
-      <span class="fstep" data-step="store"><i></i><span data-i18n="stepStore">存入 EverOS</span></span>
-      <span class="farrow">→</span>
-      <span class="fstep" data-step="recall"><i></i><span data-i18n="stepRecall">按 ID 检索</span></span>
-      <span class="farrow">→</span>
-      <span class="fstep" data-step="reply"><i></i><span data-i18n="stepReply">吐出回答</span></span>
-    </div>
-
     <nav class="navright" aria-label="Links">
-      <a class="navlink" href="showcase.html?voxlock=1#release" id="navIsolatorLink" data-i18n="navIsolator" style="color:var(--gold)">抗叠音 · VoxLock ↗</a>
-      <a class="navlink" href="showcase.html#drive" id="navShowcaseLink" data-i18n="navShowcase">五场景 ↗</a>
-      <a class="navlink" href="web/handoff.html?example=1&lang=zh" id="navHandoffLink" data-i18n="navHandoff">交接单 ↗</a>
-      <button class="deploy-pill" id="openSheetTop" type="button" data-i18n="btnLocalFull">本地完整版 ↗</button>
-      <button class="langbtn" id="langBtn" type="button">EN</button>
+      <a class="hud-pill" href="showcase.html#release" id="navShowcaseLink" data-i18n="navShowcase">五场景 ↗</a>
+      <button class="hud-pill" id="toggleRoomDrawer" type="button" aria-expanded="false" data-i18n="btnRoomMemory">记忆</button>
+      <button class="hud-pill mono langbtn" id="langBtn" type="button">EN</button>
     </nav>
   </header>
 
   <main class="mid">
     <div class="dialogue">
-      <div class="utterance-badge" id="badge">
-        <span id="badgeWho"></span>
-        <span class="score" id="badgeMeta"></span>
-        <span class="lock-bars" id="lockBars" hidden></span>
-      </div>
       <div class="speech-line" id="speechLine"></div>
       <div class="reply-card" id="replyCard" hidden>
         <span class="reply-tag" id="replyTag">EVEROS</span>
@@ -817,30 +962,14 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
     </div>
   </main>
 
+  <!-- Minimal Single Floating Capsule: ONE Unmistakable Hero CTA + Sound + Auto -->
   <section class="dock" aria-label="Interactive controls">
-    <div class="vaults" id="vaults"></div>
-
-    <!-- Expandable custom keyboard composer (hidden by default for clean hero gallery look) -->
-    <div class="composer-pop" id="composerPop" hidden>
-      <div class="seg" role="group" aria-label="Mode">
-        <button type="button" id="modeRemember" aria-pressed="true" data-i18n="modeRemember">记住 Remember</button>
-        <button type="button" id="modeAsk" aria-pressed="false" data-i18n="modeAsk">提问 Ask</button>
-      </div>
-      <form class="sayform" id="sayForm" autocomplete="off">
-        <input class="sayinput" id="sayInput" maxlength="120" type="text">
-        <button class="sendbtn" id="sendBtn" type="submit"></button>
-      </form>
-      <div class="presets" id="presets"></div>
-    </div>
-
-    <!-- Minimal Spotlight Floating Pill -->
     <div class="island" id="island">
-      <!-- Demo-mode hero buttons -->
+      <!-- Demo-mode hero CTA -->
       <button class="hero-cta" id="stepInBtn" type="button">
         <span class="pulse-dot" aria-hidden="true"></span>
         <span id="stepInLabel">走进房间 · 3 秒亲测</span>
       </button>
-      <button class="pill-act" id="compareBtn" type="button" data-i18n="btnCompareAll">三人轮问同一句</button>
 
       <!-- Live-mic hero buttons (shown once user steps into room) -->
       <button class="hero-cta" id="liveMicAction" type="button" hidden>
@@ -853,25 +982,76 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 
       <span class="sep" aria-hidden="true"></span>
 
-      <button class="icon-btn" id="composerBtn" type="button" aria-expanded="false" data-i18n="btnType">键盘输入</button>
       <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" data-i18n="btnSoundOff">静音</button>
       <button class="icon-btn" id="autoBtn" type="button" aria-pressed="true"><span class="dot"></span><span data-i18n="btnAuto">自动</span></button>
     </div>
+  </section>
 
-    <div class="trace">
-      <div class="trace-line" id="traceLine"></div>
-      <label class="trace-link" id="dictateOption" hidden><input type="checkbox" id="dictate"> <span data-i18n="dictate"></span></label>
-      <div class="trace-right">
-        <button class="trace-link" id="openSheetFoot" type="button" data-i18n="traceDeploy">想要真 CAM++ 与真 EverOS？部署本地版 ↗</button>
-        <button class="trace-toggle" id="jsonToggle" type="button" aria-expanded="false">JSON ▾</button>
+  <!-- HIDDEN BY DEFAULT: Frosted-Glass Slide-Over EverOS Speaker Vaults, Type & API Drawer -->
+  <aside class="room-drawer" id="roomDrawer" hidden aria-label="EverOS Voiceprint Vaults and Controls">
+    <div class="rd-head">
+      <span class="rd-kicker">EVEROS VOICEPRINT VAULT</span>
+      <button type="button" class="rd-close" id="closeRoomDrawer" aria-label="Close">✕</button>
+    </div>
+
+    <div class="rd-scroll">
+      <div class="flowbar" id="flowbar" role="status" aria-live="polite">
+        <span class="fstep" data-step="speak"><i></i><span data-i18n="stepSpeak">说话 · 声纹识别</span></span>
+        <span class="farrow">→</span>
+        <span class="fstep" data-step="store"><i></i><span data-i18n="stepStore">存入 EverOS</span></span>
+        <span class="farrow">→</span>
+        <span class="fstep" data-step="recall"><i></i><span data-i18n="stepRecall">按 ID 检索</span></span>
+        <span class="farrow">→</span>
+        <span class="fstep" data-step="reply"><i></i><span data-i18n="stepReply">吐出回答</span></span>
+      </div>
+
+      <div class="utterance-badge" id="badge">
+        <span id="badgeWho"></span>
+        <span class="score" id="badgeMeta"></span>
+        <span class="lock-bars" id="lockBars" hidden></span>
+      </div>
+
+      <div class="vaults" id="vaults"></div>
+
+      <div class="rd-actions">
+        <button class="pill-act" id="compareBtn" type="button" data-i18n="btnCompareAll">三人轮问同一句</button>
+        <button class="pill-act" id="composerBtn" type="button" aria-expanded="false" data-i18n="btnType">键盘输入</button>
+      </div>
+
+      <div class="composer-pop" id="composerPop" hidden>
+        <div class="seg" role="group" aria-label="Mode">
+          <button type="button" id="modeRemember" aria-pressed="true" data-i18n="modeRemember">记住 Remember</button>
+          <button type="button" id="modeAsk" aria-pressed="false" data-i18n="modeAsk">提问 Ask</button>
+        </div>
+        <form class="sayform" id="sayForm" autocomplete="off">
+          <input class="sayinput" id="sayInput" maxlength="120" type="text">
+          <button class="sendbtn" id="sendBtn" type="submit"></button>
+        </form>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="rd-trace">
+        <div class="trace">
+          <div class="trace-line" id="traceLine"></div>
+          <label class="trace-link" id="dictateOption" hidden><input type="checkbox" id="dictate"> <span data-i18n="dictate"></span></label>
+          <div class="trace-right">
+            <button class="trace-toggle" id="jsonToggle" type="button" aria-expanded="false">JSON ▾</button>
+          </div>
+        </div>
+        <div class="jsonbox" id="jsonBox" hidden>
+          <div><h3 id="reqHead">Input</h3><pre id="reqJson">{}</pre></div>
+          <div><h3 id="resHead">Result</h3><pre id="resJson">{}</pre></div>
+        </div>
       </div>
     </div>
 
-    <div class="jsonbox" id="jsonBox" hidden>
-      <div><h3 id="reqHead">Input</h3><pre id="reqJson">{}</pre></div>
-      <div><h3 id="resHead">Result</h3><pre id="resJson">{}</pre></div>
+    <div class="rd-foot">
+      <a class="navlink" href="showcase.html?voxlock=1#release" id="navIsolatorLink" data-i18n="navIsolator" style="color:var(--gold)">抗叠音 · VoxLock ↗</a>
+      <a class="navlink" href="web/handoff.html?example=1&lang=zh" id="navHandoffLink" data-i18n="navHandoff">交接单 ↗</a>
+      <button class="deploy-pill" id="openSheetTop" type="button" data-i18n="btnLocalFull">本地完整版 ↗</button>
+      <button class="trace-link" id="openSheetFoot" type="button" hidden data-i18n="traceDeploy">部署本地版 ↗</button>
     </div>
-  </section>
+  </aside>
 </div>
 
 <dialog class="sheet" id="deploySheet" aria-labelledby="sheetTitle">
@@ -918,6 +1098,25 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 <script src="web/memory.js"></script>
 <script src="web/answer-voice.js?v=3"></script>
 <script src="web/optical-stage.js?v=5"></script>
-<script src="web/playground.js?v=20"></script>
+<script src="web/playground.js?v=21"></script>
+<script>
+(function(){
+  const drawer = document.getElementById("roomDrawer");
+  const toggle = document.getElementById("toggleRoomDrawer");
+  const closeBtn = document.getElementById("closeRoomDrawer");
+  if (!drawer || !toggle) return;
+  function setOpen(open){
+    drawer.hidden = !open;
+    document.body.classList.toggle("has-room-drawer", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+  toggle.addEventListener("click", () => setOpen(drawer.hidden));
+  closeBtn?.addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !drawer.hidden) setOpen(false);
+  });
+  if (new URLSearchParams(location.search).get("open") === "memory") setOpen(true);
+})();
+</script>
 </body>
 </html>
