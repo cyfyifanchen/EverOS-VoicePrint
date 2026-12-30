@@ -916,6 +916,36 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
   flex-wrap:wrap;
   gap:8px 12px;
 }
+.room-mem-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:3px 11px;
+  border-radius:999px;
+  background:rgba(230,209,171,.09);
+  border:1px solid rgba(230,209,171,.24);
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.04em;
+  color:var(--gold-bright);
+  text-shadow:0 1px 10px rgba(0,0,0,.9);
+  max-width:min(680px,92vw);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.room-mem-pill:empty{display:none}
+.mid .utterance-badge{
+  opacity:0;
+  transform:translateY(3px);
+  color:var(--gold-bright);
+}
+.mid .utterance-badge.show{
+  opacity:1;
+  transform:none;
+}
+.mid .lbar{color:rgba(214,218,228,.64)}
+.mid .lbar.win{color:var(--gold-bright)}
 @media (min-width:1120px){
   body.has-room-drawer .mid,
   body.has-room-drawer .dock{
@@ -953,7 +983,15 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
 
   <main class="mid">
     <div class="dialogue">
+      <!-- Borderless Leica Voiceprint Lock Telemetry (Shows real-time acoustic speaker scoring!) -->
+      <div class="utterance-badge" id="badge">
+        <span id="badgeWho"></span>
+        <span class="score" id="badgeMeta"></span>
+        <span class="lock-bars" id="lockBars" hidden></span>
+      </div>
       <div class="speech-line" id="speechLine"></div>
+      <!-- Whisper-light 1-line EverOS Memory action tag (hidden when replyCard is showing) -->
+      <div class="room-mem-pill" id="roomMemPill" aria-live="polite"></div>
       <div class="reply-card" id="replyCard" hidden>
         <span class="reply-tag" id="replyTag">EVEROS</span>
         <span id="replyText"></span>
@@ -1003,12 +1041,6 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
         <span class="fstep" data-step="recall"><i></i><span data-i18n="stepRecall">按 ID 检索</span></span>
         <span class="farrow">→</span>
         <span class="fstep" data-step="reply"><i></i><span data-i18n="stepReply">吐出回答</span></span>
-      </div>
-
-      <div class="utterance-badge" id="badge">
-        <span id="badgeWho"></span>
-        <span class="score" id="badgeMeta"></span>
-        <span class="lock-bars" id="lockBars" hidden></span>
       </div>
 
       <div class="vaults" id="vaults"></div>
@@ -1116,6 +1148,39 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.76);backdrop-filter:blur(6px)}
     if (e.key === "Escape" && !drawer.hidden) setOpen(false);
   });
   if (new URLSearchParams(location.search).get("open") === "memory") setOpen(true);
+
+  // Sync concise EverOS memory pill below spoken quote when replyCard is hidden
+  const pill = document.getElementById("roomMemPill");
+  const traceEl = document.getElementById("traceLine");
+  const replyEl = document.getElementById("replyCard");
+  function syncRoomMemPill(){
+    if (!pill || !traceEl) return;
+    if (replyEl && !replyEl.hidden) { pill.hidden = true; return; }
+    const raw = (traceEl.textContent || "").trim();
+    if (!raw) { pill.hidden = true; return; }
+    const isEn = document.documentElement.lang === "en";
+    const idMatch = raw.match(/(?:ID|sender_id=?|user_id=?)\s*["']?(00[1-4])["']?/i);
+    const idStr = idMatch ? ("ID " + idMatch[1]) : "";
+    if (/\/memory\/add|extracted|accumulated/i.test(raw)) {
+      pill.textContent = isEn
+        ? ("↓ EverOS stored into " + (idStr || "speaker") + " private vault · others isolated")
+        : ("↓ EverOS 已存入 " + (idStr || "该说话人") + " 专属记忆 · 其余 2 人严格隔离");
+      pill.hidden = false;
+    } else if (/\/memory\/search/i.test(raw)) {
+      pill.textContent = isEn
+        ? ("↓ EverOS recalling strictly by voiceprint " + idStr)
+        : ("↓ EverOS 正按声纹 " + idStr + " 隔离检索个人记忆");
+      pill.hidden = false;
+    } else {
+      pill.hidden = true;
+    }
+  }
+  if (traceEl && typeof MutationObserver !== "undefined") {
+    const obs = new MutationObserver(syncRoomMemPill);
+    obs.observe(traceEl, { childList: true, subtree: true, characterData: true });
+    if (replyEl) obs.observe(replyEl, { attributes: true, attributeFilter: ["hidden"] });
+    syncRoomMemPill();
+  }
 })();
 </script>
 </body>

@@ -1462,3 +1462,114 @@ dialog form button:hover{border-color:var(--line-gold);color:var(--gold-bright)}
     transform:translateX(-214px);
   }
 }
+
+
+/* ============================================================================
+ * VOICEPRINT SIGNAL + 2-LINE MEMORY ARC (v14 — Zero-Box Storytelling)
+ * ========================================================================== */
+.hud-pill.is-accent{
+  border-color:rgba(230,209,171,.36);
+  color:var(--gold-bright);
+  background:rgba(230,209,171,.10);
+}
+.hud-pill.is-accent:hover{
+  border-color:var(--gold-bright);
+  background:rgba(230,209,171,.20);
+}
+
+.hud-bottom{
+  margin:0 auto 20px;
+  gap:10px;
+  width:min(820px,calc(100% - 32px));
+}
+.memory-arc{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  width:min(760px,100%);
+  text-align:center;
+  pointer-events:none;
+  text-shadow:0 2px 18px rgba(0,0,0,.96);
+}
+.arc-lock{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.06em;
+  color:rgba(230,209,171,.88);
+}
+.memory-arc.is-miss .arc-lock{color:var(--rec)}
+.arc-lock-bars{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding-left:10px;
+  border-left:1px solid rgba(255,255,255,.14);
+}
+.arc-lock-bars:empty{display:none}
+.arc-lock-bars .lock-row{font-size:10px}
+.arc-lock-bars .lock-bar{width:34px}
+
+.arc-past{
+  display:inline-flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:8px;
+  max-width:min(700px,92vw);
+  font-size:12px;
+  line-height:1.4;
+  color:rgba(195,198,205,.72);
+}
+.arc-when{
+  flex:none;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.06em;
+  color:rgba(230,209,171,.78);
+  padding:1px 7px;
+  border-radius:999px;
+  background:rgba(230,209,171,.08);
+  border:1px solid rgba(230,209,171,.22);
+}
+.arc-quote{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:rgba(214,217,225,.76);
+}
+
+.arc-now{
+  display:inline-flex;
+  align-items:baseline;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px 10px;
+  max-width:min(720px,94vw);
+}
+.arc-tag{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.06em;
+  color:var(--gold);
+}
+.arc-answer{
+  font-size:clamp(16px,1.5vw,21px);
+  font-weight:540;
+  letter-spacing:-.018em;
+  color:var(--gold-bright);
+}
+.memory-arc.is-miss .arc-tag,
+.memory-arc.is-miss .arc-answer{
+  color:var(--rec);
+}
+#cases.testing .memory-arc{display:none}
+@media (max-width:720px){
+  .arc-lock-bars{border-left:none;padding-left:0}
+  .arc-past{flex-wrap:wrap}
+  .arc-quote{white-space:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+}

@@ -17,7 +17,7 @@
   <meta name="twitter:description" content="5 full-screen 3D optical scenes: shared-mic voiceprint, smart cockpit, egocentric AR glasses video, PC gaming AI co-pilot, and embodied robot arm.">
   <meta name="twitter:image" content="https://github.com/cyfyifanchen/EverOS-VoicePrint/releases/download/docs-media-v2/og-card-v1.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060709'/%3E%3Cg fill='%23e6d1ab'%3E%3Crect x='6' y='13' width='2.6' height='6' rx='1.3'/%3E%3Crect x='10.4' y='9' width='2.6' height='14' rx='1.3'/%3E%3Crect x='14.7' y='5' width='2.6' height='22' rx='1.3' fill='%23faedd6'/%3E%3Crect x='19' y='9.5' width='2.6' height='13' rx='1.3'/%3E%3Crect x='23.4' y='13' width='2.6' height='6' rx='1.3'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="web/showcase.css?v=13">
+  <link rel="stylesheet" href="web/showcase.css?v=14">
   <script defer src="web/voice-engine.js?v=12"></script>
   <script defer src="web/optical-stage.js?v=5"></script>
   <script defer src="web/pov-video.js?v=3"></script>
@@ -26,7 +26,7 @@
   <script defer src="web/scenes.js?v=6"></script>
   <script defer src="web/memory.js"></script>
   <script defer src="web/answer-voice.js?v=3"></script>
-  <script defer src="web/showcase.js?v=17"></script>
+  <script defer src="web/showcase.js?v=18"></script>
   <script defer src="web/device-trial.js?v=6"></script>
   <script defer src="web/studio.js?v=3"></script>
 </head>
@@ -42,6 +42,7 @@
       <a href="#robot"><em class="idx">05</em><span data-en="Robot">机械臂</span></a>
     </nav>
     <div class="tools">
+      <button id="topIsolate" class="hud-pill is-accent" type="button" hidden data-en="Voice Isolator">声纹抗叠音</button>
       <button id="toggleDetailBtn" class="hud-pill" type="button" aria-expanded="false" data-en="Memory">记忆</button>
       <button id="language" class="hud-pill mono" type="button">EN</button>
     </div>
@@ -168,7 +169,6 @@
 
         <div class="drawer-foot">
           <div class="drawer-links">
-            <button id="topIsolate" type="button" hidden data-en="Voice Isolator">VoxLock</button>
             <a id="studioLink" href="#studio" data-en="Try mic">亲自试麦</a>
             <a id="roomPageLink" href="./" data-en="3D room ↗">3D 语音房 ↗</a>
             <button id="local" type="button" data-en="Run locally">本地运行</button>
@@ -178,15 +178,24 @@
         </div>
       </aside>
 
-      <!-- MINIMALIST FLOATING BOTTOM: 1-Line Whisper + Single Unmistakable Capsule -->
+      <!-- MINIMALIST FLOATING BOTTOM: Voiceprint Signal + 2-Line Memory Arc + Single Capsule -->
       <div class="hud-bottom">
         <div id="previewHint" role="status" hidden></div>
 
-        <!-- Borderless 1-line live EverOS recall whisper -->
-        <div class="mini-whisper" id="miniWhisper" aria-live="polite">
-          <span class="mw-owner" id="mwOwner"></span>
-          <span class="mw-dot" aria-hidden="true">·</span>
-          <span class="mw-answer" id="mwAnswer"></span>
+        <!-- Borderless Voiceprint Lock Telemetry + Past-to-Now EverOS Memory Arc -->
+        <div class="memory-arc" id="memoryArc" aria-live="polite">
+          <div class="arc-lock" id="arcLock">
+            <span class="arc-lock-label" id="arcLockLabel"></span>
+            <span class="arc-lock-bars" id="arcLockBars"></span>
+          </div>
+          <div class="arc-past" id="arcPast" hidden>
+            <span class="arc-when" id="arcWhen"></span>
+            <span class="arc-quote" id="arcQuote"></span>
+          </div>
+          <div class="arc-now" id="arcNow">
+            <span class="arc-tag" id="arcTag"></span>
+            <strong class="arc-answer" id="mwAnswer"></strong>
+          </div>
         </div>
 
         <!-- Single Clean Floating Capsule: ONE Hero Play Button + 3 Speaker/Scene Pills -->

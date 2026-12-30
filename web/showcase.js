@@ -746,9 +746,15 @@ function renderCase(animateAction = false) {
   $("#extend").textContent = nextLabel + " →";
 
   const isoBtn = $("#isolate");
+  const isVoiceOverlapScene = scene === "release" || scene === "drive";
   if (isoBtn) {
-    isoBtn.hidden = !(scene === "release" || scene === "drive");
+    isoBtn.hidden = !isVoiceOverlapScene;
     isoBtn.textContent = t("抗叠音 · VoxLock", "VoxLock isolation");
+  }
+  const topIso = $("#topIsolate");
+  if (topIso) {
+    topIso.hidden = !isVoiceOverlapScene;
+    topIso.textContent = t("声纹抗叠音 · VoxLock", "VoxLock Isolator");
   }
 
   // 1. EGOCENTRIC VIDEO MODALITY (03 Smart Glasses)
@@ -945,15 +951,57 @@ function setDetailDrawer(open) {
 }
 
 function syncMiniWhisper() {
-  const mw = $("#miniWhisper");
-  if (!mw) return;
+  const arc = $("#memoryArc");
+  if (!arc) return;
+  const isMiss = Boolean($("#recorded .recall")?.classList.contains("miss"));
+  const modality = cases[scene]?.modality || "voiceprint";
   const ownerTxt = ($("#owner")?.textContent || "").trim();
   const ansTxt = ($("#answer")?.textContent || "").trim();
-  const isMiss = $("#recorded .recall")?.classList.contains("miss");
-  $("#mwOwner").textContent = ownerTxt;
-  $("#mwAnswer").textContent = ansTxt;
-  mw.classList.toggle("is-miss", Boolean(isMiss));
-  mw.hidden = !ansTxt;
+  const whenTxt = ($("#when")?.textContent || "").trim();
+  const srcTxt = ($("#source")?.textContent || "").trim();
+  const filterTxt = ($("#filter")?.textContent || "").trim();
+
+  // 1. Line 0: Live Leica Voiceprint Lock Telemetry (or Multimodal Context Signal)
+  const lockLabel = $("#arcLockLabel");
+  const lockBars = $("#arcLockBars");
+  if (lockLabel) {
+    if (modality === "voiceprint") {
+      lockLabel.textContent = isMiss
+        ? t("声纹未匹配 · 拦截隐私记忆", "Voiceprint unmatched · Vault locked")
+        : t("声纹锁定 · ", "Voiceprint lock · ") + ownerTxt.replace(/\s+·\s+/, " ");
+    } else {
+      lockLabel.textContent = ownerTxt;
+    }
+  }
+  if (lockBars && $("#lockHud")) {
+    lockBars.replaceChildren(...[...$("#lockHud").childNodes].map(n => n.cloneNode(true)));
+  }
+
+  // 2. Line 1: Past Memory Bridge ("Remembered from ..." + concise quote)
+  const pastWrap = $("#arcPast");
+  const hasPast = Boolean(!isMiss && srcTxt && !$("#evidence")?.hidden);
+  if (pastWrap) {
+    pastWrap.hidden = !hasPast;
+    if (hasPast) {
+      $("#arcWhen").textContent = t("曾记住 · ", "Remembered · ") + whenTxt;
+      $("#arcQuote").textContent = srcTxt;
+    }
+  }
+
+  // 3. Line 2: Luminous EverOS Recall Connector + Hero Focal Answer
+  const tagEl = $("#arcTag");
+  if (tagEl) {
+    if (isMiss) {
+      tagEl.textContent = t("✕ 拒绝越权读取", "✕ Recall blocked");
+    } else if (modality === "voiceprint") {
+      tagEl.textContent = t("↓ EverOS 隔离召回", "↓ EverOS recall") + (filterTxt ? " · " + filterTxt.replace("user_id = ", "ID ") : "");
+    } else {
+      tagEl.textContent = t("↓ EverOS 记忆召回", "↓ EverOS recall");
+    }
+  }
+  if ($("#mwAnswer")) $("#mwAnswer").textContent = ansTxt;
+  arc.classList.toggle("is-miss", isMiss);
+  arc.hidden = !ansTxt;
 }
 
 $("#toggleDetailBtn")?.addEventListener("click", () => {
